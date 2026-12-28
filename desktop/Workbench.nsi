@@ -22,7 +22,7 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\CStudyWorkbenchDemo"
 Icon "${BUILD}\Workbench.ico"
 UninstallIcon "${BUILD}\Workbench.ico"
-VIProductVersion "2.9.5.0"
+VIProductVersion "2.9.6.0"
 VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
@@ -36,13 +36,14 @@ VIAddVersionKey /LANG=2052 "LegalCopyright" "© 2026 ZhaoBan · C Study Workbenc
 VIAddVersionKey /LANG=2052 "Comments" "Apache-2.0 · 项目自有软件"
 VIAddVersionKey /LANG=1033 "Comments" "Apache-2.0 · original software"
 Page custom Welcome
+Page custom DataOptions
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles
 LoadLanguageFile "${NSISDIR}\Contrib\Language files\English.nlf"
 LoadLanguageFile "${NSISDIR}\Contrib\Language files\SimpChinese.nlf"
 LangString intro ${LANG_ENGLISH} "Install or repair the offline app for this Windows account."
-LangString intro ${LANG_SIMPCHINESE} "为当前 Windows 用户离线安装或修复，保留本机学习数据。"
+LangString intro ${LANG_SIMPCHINESE} "为当前 Windows 用户离线安装或修复，默认保留账号和数据。"
 LangString content ${LANG_ENGLISH} "C17 editor, offline compiler and runtime"
 LangString content ${LANG_SIMPCHINESE} "C17 编辑器、离线编译器和运行组件"
 LangString shortcut ${LANG_ENGLISH} "Create a desktop shortcut"
@@ -76,7 +77,132 @@ Var headingFace
   SetErrorLevel ${code}
   Quit
 !macroend
+Var clearData
+Var keepDataBox
+Var dataStatus
+LangString dataNext ${LANG_SIMPCHINESE} "下一步"
+LangString dataNext ${LANG_ENGLISH} "Next"
+LangString dataHeading ${LANG_SIMPCHINESE} "账号和数据"
+LangString dataHeading ${LANG_ENGLISH} "Accounts and data"
+LangString dataKeep ${LANG_SIMPCHINESE} "保留全部账号和数据（推荐）"
+LangString dataKeep ${LANG_ENGLISH} "Keep all accounts and data (recommended)"
+LangString dataAction ${LANG_SIMPCHINESE} "更新并清除"
+LangString dataAction ${LANG_ENGLISH} "Reset data"
+LangString dataSave ${LANG_SIMPCHINESE} "更新并保留"
+LangString dataSave ${LANG_ENGLISH} "Keep data"
+LangString dataDetails ${LANG_SIMPCHINESE} "• 全部账号、登录信息及各账号的语言、显示、编辑和判分设置$\r$\n• 导入题库与解析、学习进度、练习记录、错题、收藏和笔记$\r$\n• 代码草稿、测试输入、考试记录和未交卷的答案"
+LangString dataDetails ${LANG_ENGLISH} "• All accounts, sign-ins, language, display and editor preferences$\r$\n• Imports, explanations, progress, attempts, mistakes, favorites and notes$\r$\n• Code, test input, exam history and unsubmitted answers"
+LangString dataScope ${LANG_SIMPCHINESE} "影响当前 Windows 用户下所有 Workbench Demo 副本共用的数据。"
+LangString dataScope ${LANG_ENGLISH} "All Workbench Demo copies for this Windows user share this data."
+LangString dataSeparate ${LANG_SIMPCHINESE} "原始导入文件和另存的备份不受影响。"
+LangString dataSeparate ${LANG_ENGLISH} "Original files and separate backups are not affected."
+LangString dataSafe ${LANG_SIMPCHINESE} "默认保留。取消勾选需要输入确认文字。"
+LangString dataSafe ${LANG_ENGLISH} "Kept by default. Clearing this box requires typed confirmation."
+LangString dataWarning ${LANG_SIMPCHINESE} "更新成功后永久删除以上数据。不会创建备份，操作无法撤销。"
+LangString dataWarning ${LANG_ENGLISH} "Setup will permanently delete this data after updating. No backup will be made."
+LangString dataBusy ${LANG_SIMPCHINESE} "暂时无法确认数据状态。已恢复勾选，请关闭应用并检查数据文件后重试。"
+LangString dataBusy ${LANG_ENGLISH} "Could not check the data. Keep is selected again. Close the app and check your files before retrying."
+LangString dataNotCleared ${LANG_SIMPCHINESE} "程序已更新，未清除个人数据。请关闭应用，检查文件是否被占用或发生变化，再运行安装程序。"
+LangString dataNotCleared ${LANG_ENGLISH} "The app was updated. Your data was kept. Close the app, check for changes or files in use, then run setup again."
+LangString dataCheck ${LANG_SIMPCHINESE} "程序已更新，但未能确认清除结果。请检查数据目录，再决定是否重试。"
+LangString dataCheck ${LANG_ENGLISH} "The app was updated, but setup could not verify the reset. Check your data folder before retrying."
+
+Function ShowDataNext
+    ${If} ${FileExists} "$INSTDIR\Workbench.install"
+    ${AndIf} ${FileExists} "$LOCALAPPDATA\CStudyWorkbenchDemo\profiles\workbench.sqlite3"
+        GetDlgItem $0 $HWNDPARENT 1
+        SendMessage $0 ${WM_SETTEXT} 0 "STR:$(dataNext)"
+    ${EndIf}
+FunctionEnd
+Function DataStatusText
+    GetDlgItem $0 $HWNDPARENT 1
+    ${If} $clearData == 1
+        SetCtlColors $dataStatus 0xA82C2C transparent
+        ${NSD_SetText} $dataStatus "$(dataWarning)"
+        SendMessage $0 ${WM_SETTEXT} 0 "STR:$(dataAction)"
+    ${Else}
+        SetCtlColors $dataStatus 0x48566D transparent
+        ${NSD_SetText} $dataStatus "$(dataSafe)"
+        SendMessage $0 ${WM_SETTEXT} 0 "STR:$(dataSave)"
+    ${EndIf}
+FunctionEnd
+Function DataChanged
+    Pop $0
+    StrCpy $clearData 0
+    ${NSD_GetState} $keepDataBox $1
+    ${If} $1 == 0
+        StrCpy $2 2
+        ClearErrors
+        ExecWait '"$PLUGINSDIR\ProfileData.exe" review "$INSTDIR" "$LANGUAGE" "$HWNDPARENT"' $2
+        ${If} $2 == 0
+        ${AndIfNot} ${Errors}
+            StrCpy $clearData 1
+        ${Else}
+            ${NSD_Check} $keepDataBox
+            ${If} $2 != 1
+                MessageBox MB_OK|MB_ICONEXCLAMATION "$(dataBusy)" /SD IDOK
+            ${EndIf}
+        ${EndIf}
+    ${EndIf}
+    Call DataStatusText
+FunctionEnd
+Function DataOptions
+    StrCpy $clearData 0
+    IfSilent nodata
+    IfFileExists "$INSTDIR\Workbench.install" 0 nodata
+    IfFileExists "$LOCALAPPDATA\CStudyWorkbenchDemo\profiles\workbench.sqlite3" 0 nodata
+    InitPluginsDir
+    SetOutPath "$PLUGINSDIR"
+    File "/oname=ProfileData.exe" "${BUILD}\ProfileData.exe"
+    nsDialogs::Create 1018
+    Pop $0
+    ${If} $0 == error
+        Abort
+    ${EndIf}
+    ${NSD_CreateLabel} 6u 1u 286u 18u "$(dataHeading)"
+    Pop $1
+    CreateFont $2 "Microsoft YaHei UI" 13 700
+    SendMessage $1 ${WM_SETFONT} $2 1
+    SetCtlColors $1 0x1C52CD transparent
+    ${NSD_CreateLabel} 6u 21u 286u 13u "$(dataScope)"
+    Pop $1
+    ${NSD_CreateHLine} 5u 35u 289u 1u ""
+    Pop $1
+    ${NSD_CreateLabel} 6u 39u 286u 36u "$(dataDetails)"
+    Pop $1
+    ${NSD_CreateLabel} 6u 76u 286u 13u "$(dataSeparate)"
+    Pop $1
+    SetCtlColors $1 0x48566D transparent
+    ${NSD_CreateCheckbox} 6u 91u 286u 14u "$(dataKeep)"
+    Pop $keepDataBox
+    ${NSD_Check} $keepDataBox
+    ${NSD_OnClick} $keepDataBox DataChanged
+    ${NSD_CreateLabel} 6u 107u 286u 18u ""
+    Pop $dataStatus
+    Call DataStatusText
+    nsDialogs::Show
+    Return
+  nodata:
+    Abort
+FunctionEnd
+Function FinishData
+    IfSilent keep
+    ${If} $clearData == 1
+        StrCpy $2 2
+        ClearErrors
+        ExecWait '"$PLUGINSDIR\ProfileData.exe" finish "$INSTDIR" "$LANGUAGE" "$HWNDPARENT"' $2
+        ${If} $2 == 3
+            !insertmacro fail "$(dataCheck)" 33
+        ${ElseIf} $2 != 0
+        ${OrIf} ${Errors}
+            !insertmacro fail "$(dataNotCleared)" 32
+        ${EndIf}
+    ${EndIf}
+  keep:
+FunctionEnd
+
 Function .onInit
+    StrCpy $clearData 0
   ${IfNot} ${RunningX64}
     !insertmacro fail "$(use64)" 12
   ${EndIf}
@@ -146,6 +272,7 @@ FunctionEnd
 ; Keep the full attribution inside the page. The narrow NSIS branding strip
 ; only accommodates a short release identifier under localized Windows fonts.
 Function Welcome
+    StrCpy $clearData 0
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
@@ -184,6 +311,7 @@ Function Welcome
   Pop $shortcutBox
   ${NSD_SetState} $shortcutBox $makeShortcut
   ${NSD_OnClick} $shortcutBox ShortcutChanged
+  Call ShowDataNext
   nsDialogs::Show
   ${NSD_FreeIcon} $logoHandle
 FunctionEnd
@@ -275,6 +403,7 @@ Section "$(shortcut)"
     ${EndIf}
     WriteRegDWORD HKCU "${REGKEY}" "DesktopShortcut" $makeShortcut
     WriteRegDWORD HKCU "${REGKEY}" "DesktopShortcutCreated" $createdShortcut
+    Call FinishData
   ${EndIf}
 SectionEnd
 Section "Uninstall"
