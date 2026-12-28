@@ -1,6 +1,26 @@
 {
+  "clang.txt": {
+    "url": "https://raw.githubusercontent.com/YoWASP/llvm-project/97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb/clang/LICENSE.TXT",
+    "sha256": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47"
+  },
+  "compiler-rt.txt": {
+    "url": "https://raw.githubusercontent.com/YoWASP/llvm-project/97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb/compiler-rt/LICENSE.TXT",
+    "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+  },
+  "libcxx.txt": {
+    "url": "https://raw.githubusercontent.com/YoWASP/llvm-project/97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb/libcxx/LICENSE.TXT",
+    "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+  },
+  "libcxxabi.txt": {
+    "url": "https://raw.githubusercontent.com/YoWASP/llvm-project/97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb/libcxxabi/LICENSE.TXT",
+    "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+  },
+  "lld.txt": {
+    "url": "https://raw.githubusercontent.com/YoWASP/llvm-project/97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb/lld/LICENSE.TXT",
+    "sha256": "f7891568956e34643eb6a0db1462db30820d40d7266e2a78063f2fe233ece5a0"
+  },
   "llvm.txt": {
-    "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-22.1.0/llvm/LICENSE.TXT",
+    "url": "https://raw.githubusercontent.com/YoWASP/llvm-project/97196c8eeb1d495fa43bb8af2fb26af5ef5b89fb/llvm/LICENSE.TXT",
     "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
   },
   "net48.exe": {
@@ -20,20 +40,36 @@
     "sha256": "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8"
   },
   "wasi-apache-llvm.txt": {
-    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/bd443061336374f44a27e6330ebd07ef2cce2df1/LICENSE-APACHE-LLVM",
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/LICENSE-APACHE-LLVM",
     "sha256": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5"
   },
   "wasi-apache.txt": {
-    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/bd443061336374f44a27e6330ebd07ef2cce2df1/LICENSE-APACHE",
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/LICENSE-APACHE",
     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
   },
+  "wasi-cloudlibc.txt": {
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/libc-bottom-half/cloudlibc/LICENSE",
+    "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0"
+  },
+  "wasi-emmalloc.txt": {
+    "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/LICENSE",
+    "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+  },
+  "wasi-fts.txt": {
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/fts/musl-fts/COPYING",
+    "sha256": "55af87e4017668f54467a3380e7ebbac5e672d8c763bfe95e6fc882a6fdc4046"
+  },
   "wasi-libc.txt": {
-    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/bd443061336374f44a27e6330ebd07ef2cce2df1/LICENSE",
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/LICENSE",
     "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a"
   },
   "wasi-mit.txt": {
-    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/bd443061336374f44a27e6330ebd07ef2cce2df1/LICENSE-MIT",
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/LICENSE-MIT",
     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+  },
+  "wasi-musl.txt": {
+    "url": "https://raw.githubusercontent.com/WebAssembly/wasi-libc/ac020b86fd44bafe60aa4fa12f407d16e3731329/libc-top-half/musl/COPYRIGHT",
+    "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
   },
   "webview2.exe": {
     "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/dce095bb-66f3-4fd6-b0f0-fe4592ee7bc4/MicrosoftEdgeWebView2RuntimeInstallerX64.exe",
@@ -44,7 +80,7 @@
     "sha256": "ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b"
   },
   "yowasp-runtime.txt": {
-    "url": "https://raw.githubusercontent.com/YoWASP/runtime-js/5fc0aad826ed31792632ec2d70ba66bda5c21db9/LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/YoWASP/runtime-js/e90ad435418b20e3ef4a67e2a7de3db83d2f949b/LICENSE.txt",
     "sha256": "dfc801f3db426280b60a2808c56b944e48f66025a2fcdd60826ae43084351800"
   },
   "yowasp.txt": {

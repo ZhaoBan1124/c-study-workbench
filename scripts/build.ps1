@@ -86,10 +86,26 @@ foreach ($name in @('library','store','server','judge','compiler','runner')) {
 foreach ($name in @('app.js','index.html','style.css')) {
     Copy-Checked "web/$name" (Join-Path $App "web/$name")
 }
-Copy-Checked 'web/NOTICES.txt' (Join-Path $App 'notices/frontend.txt')
-foreach ($name in $expected.Keys) {
-    if ($name.EndsWith('.txt')) { Copy-Checked (Join-Path $Inputs $name) (Join-Path $App "notices/$name") }
+# Keep the three project documents separate from unmodified upstream licensing
+# texts. Related WASI / LLVM notices share a single indexed file in the image.
+foreach ($name in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md')) {
+    Copy-Checked $name (Join-Path $App $name)
 }
+$NoticeFolder=Join-Path $App 'notices'
+New-BuildFolder $NoticeFolder
+$sourceNotices=@('llvm.txt','node.txt','yowasp.txt','yowasp-runtime.txt')
+foreach ($name in $sourceNotices) {
+    Copy-Checked (Join-Path $Inputs $name) (Join-Path $NoticeFolder $name)
+}
+$combined=foreach ($name in ($expected.Keys | Sort-Object)) {
+    if ($name.EndsWith('.txt') -and $name -notin $sourceNotices) {
+        $name+"`n"+[IO.File]::ReadAllText((Join-Path $Inputs $name),$utf8)
+    }
+}
+[IO.File]::WriteAllText((Join-Path $NoticeFolder 'toolchain.txt'),($combined -join "`n`n")+"`n",$utf8)
+$frontend=[IO.File]::ReadAllText((Join-Path $Root 'web/NOTICES.txt'),$utf8)
+$nsisText=[IO.File]::ReadAllText((Join-Path $Tools 'nsis/nsis-3.13/COPYING'),$utf8)
+[IO.File]::WriteAllText((Join-Path $NoticeFolder 'frontend.txt'),$frontend+"`nNSIS 3.13 / zlib`n"+$nsisText,$utf8)
 Copy-Checked (Join-Path $Inputs 'node.exe') (Join-Path $App 'node.exe')
 Copy-Checked (Join-Path $Sdk 'LICENSE.txt') (Join-Path $App 'notices/WebView2-License.txt')
 Copy-Checked (Join-Path $Sdk 'NOTICE.txt') (Join-Path $App 'notices/WebView2-Notice.txt')
@@ -124,14 +140,14 @@ $config=@'
 </configuration>
 '@
 [IO.File]::WriteAllText($main+'.config',$config,$utf8)
-& node scripts/payload.mjs
+& node scripts/payload.mjs $Inputs
 if ($LASTEXITCODE) { throw 'Payload audit failed.' }
 Invoke-Compile (Join-Path $Build 'Install.exe') @('/target:exe',"/resource:$Build\payload.txt,payload.txt",'desktop\Install.cs')
 Invoke-Compile (Join-Path $Build 'RuntimeInstall.exe') @('/target:exe','desktop\RuntimeInstall.cs')
 Copy-Checked (Join-Path $App 'WebView2Loader.dll') (Join-Path $Build 'WebView2Loader.dll')
 function Test-Product([string]$exe) {
     $info=(Get-Item -LiteralPath $exe).VersionInfo
-    if ($info.ProductVersion -cne $version -or $info.LegalCopyright -cne '© 2026 C Study Workbench contributors' -or $info.ProductName -cne 'C Study Workbench Demo') { throw 'Incorrect version or product information.' }
+    if ($info.ProductVersion -cne $version -or $info.LegalCopyright -cne '© 2026 ZhaoBan · C Study Workbench' -or $info.ProductName -cne 'C Study Workbench Demo') { throw 'Incorrect version or product information.' }
 }
 Test-Product $main
 if ($PrepareOnly) { Write-Output 'Application image ready.'; return }

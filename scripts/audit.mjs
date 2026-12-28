@@ -4,13 +4,13 @@ import {lstatSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const files=[
-  '.gitattributes','.gitignore','.github/workflows/release.yml','README.md','package.json','package-lock.json',
+  '.gitattributes','.gitignore','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','.github/workflows/release.yml','README.md','package.json','package-lock.json',
   ...['Desktop.manifest','Host.cs','IconBuild.cs','Install.cs','MonitorTiming.cs','RuntimeInstall.cs',
     'StudyWindow.cs','WindowFit.cs','Workbench.nsi'].map(x=>'desktop/'+x),
   ...['compiler','judge','library','runner','server','store'].map(x=>'engine/'+x+'.mjs'),
   ...['audit.mjs','build.ps1','bundle.mjs','payload.mjs','runtime-pins.json'].map(x=>'scripts/'+x),
   ...['WindowCheck.cs','desktop.ps1','engine.test.mjs','fixtures.mjs','packaged.mjs','ui.mjs'].map(x=>'tests/'+x),
-  ...['coding.js','display.js','editing.js','frame.js','index.html','main.js','quiz.js','shortcuts.js','style.css','ui.js'].map(x=>'ui/'+x)
+  ...['coding.js','display.js','editing.js','frame.js','index.html','main.js','quiz.js','shortcuts.js','style.css','study-tools.js','intent.mjs','ui.js'].map(x=>'ui/'+x)
 ].sort();
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true,maxBuffer:16*1024*1024});
 const list=(...args)=>git(...args).trimEnd().split('\n').filter(Boolean);
@@ -70,6 +70,8 @@ for(const [name,entry] of Object.entries(lock.packages)){
   if(!name)continue;
   valid(entry.resolved?.startsWith('https://registry.npmjs.org/')&&entry.integrity?.startsWith('sha512-'),'Dependencies must be locked to registry tarballs with integrity metadata.');
 }
+valid(createHash('sha256').update(readFileSync('LICENSE')).digest('hex')==='cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30','Check the full Apache License text.');
+valid(readFileSync('NOTICE','utf8').includes('© 2026 ZhaoBan · C Study Workbench')&&lock.packages[''].license==='Apache-2.0','Check the license notice and package.');
 const workflow=readFileSync('.github/workflows/release.yml','utf8');
 const actions=[...workflow.matchAll(/^\s*(?:-\s*)?uses:\s+([^\s]+)\s*/gm)].map(m=>m[1]);
 valid(actions.length===6&&actions.every(s=>/^(actions\/(?:checkout|setup-node|upload-artifact|download-artifact|attest)|sigstore\/cosign-installer)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');

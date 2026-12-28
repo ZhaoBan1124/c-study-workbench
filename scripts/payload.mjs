@@ -13,7 +13,8 @@ const expected=[
   ...['library','store','server','judge','compiler','runner'].map(name=>'engine/'+name+'.mjs'),
   'web/app.js','web/style.css','web/index.html',
   'notices/frontend.txt','notices/WebView2-License.txt','notices/WebView2-Notice.txt',
-  ...Object.keys(inputs).filter(k=>k.endsWith('.txt')).map(name=>'notices/'+name),
+  'LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
+  ...['llvm.txt','node.txt','yowasp.txt','yowasp-runtime.txt','toolchain.txt'].map(name=>'notices/'+name),
   ...['package.json','gen/bundle.js','gen/llvm-resources.tar','gen/llvm.core.wasm','gen/llvm.core2.wasm','gen/llvm.core3.wasm','gen/llvm.core4.wasm'].map(f=>bin+f)
 ].sort();
 function tree(dir){
@@ -25,6 +26,19 @@ function tree(dir){
   });
 }
 const actual=tree(root).sort();
+const inputFolder=resolve(process.argv[2]||'build/inputs');
+const notices=readFileSync(join(root,'notices/toolchain.txt'));
+for(const [file,entry] of Object.entries(inputs)){
+  if(!file.endsWith('.txt')||expected.includes('notices/'+file))continue;
+  const raw=readFileSync(join(inputFolder,file));
+  if(sha(raw)!==entry.sha256||!notices.includes(raw))throw Error('Incomplete compiler notice: '+file);
+}
+const ui=readFileSync(join(root,'notices/frontend.txt'));
+if(!ui.includes(readFileSync('web/NOTICES.txt'))||!ui.includes(readFileSync(join(base,'vendor/nsis/nsis-3.13/COPYING'))))throw Error('Missing UI or NSIS notices');
+for(const name of ['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md']){
+  if(sha(readFileSync(name))!==sha(readFileSync(join(root,name))))throw Error('Changed license document');
+}
+
 if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Unexpected installer inventory');
 const hashes=expected.map(name=>{
   const bytes=readFileSync(join(root,name));
