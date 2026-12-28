@@ -75,8 +75,8 @@ native?.addEventListener('message',async e=>{
   if(type==='flush'){
     A.closing=true;
     try{
-      await A.flush?.();
-      await A.savingPrefs;
+      if(A.removing)await A.removing;
+      else{await A.flush?.();await A.savingPrefs}
       send('saved|'+values[0]);
     }catch(err){A.closing=false;catchUI(err);send('saveError|'+values[0])}
   }

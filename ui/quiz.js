@@ -1,3 +1,4 @@
+import {message} from './coding.js';
 import {A,L,$,$$,ic,esc,button,tool,actions,api,catchUI,toast,confirmEdit,heading,main,modal,isTheory,isCode,kindName,showDialog} from './ui.js';
 import {EditorView,keymap,lineNumbers,highlightActiveLine} from '@codemirror/view';
 import {defaultKeymap,history,historyKeymap,indentWithTab} from '@codemirror/commands';
@@ -253,7 +254,7 @@ export async function reviewExam(result){
     if(!isCode(q))return explanation(q,result.answers[i]);
     const r=result.records?.[i];
     return `<h3>${L('Your code','你的代码')} · ${esc(result.results[i])} ${r?r.passed+' / '+r.total:''}</h3><pre>${esc(result.answers[i]||'—')}</pre>
-      ${r?.log?'<pre>'+esc(r.log)+'</pre>':''}
+      ${r?.log?'<pre>'+esc(message(r.log))+'</pre>':''}
       ${r?.verdict==='WA'?`<p>${L('First mismatch · input / expected / actual','首处错误 · 输入 / 预期 / 实际')}</p><pre>${esc([r.input,r.expected,r.firstOutput].join('\n―\n'))}</pre>`:''}
       <p class="prose">${esc(q.explanation)}</p>${q.solution?'<h3>'+L('Reference','参考实现')+'</h3><pre>'+esc(q.solution)+'</pre>':''}`;
   };

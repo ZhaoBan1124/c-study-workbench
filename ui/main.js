@@ -1,12 +1,12 @@
-import {installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
+import {importGuide,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
 import {A,L,$,$$,api,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
 import {shortcutGuide} from './shortcuts.js';
 import {installEditing,menuHistory,editTools,bindText,forgetEdits} from './editing.js';
 import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
-import {workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
+import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.8.3-Demo';
+const version='v2.9.0-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -453,6 +453,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.9.0',L('Search, menus and profiles','搜索、右键菜单与账号管理'),L('Filter your results, expand search or save the current code and notes together.','按分类缩小搜索范围、放大结果列表，或一次保存多处修改。')],
     ['2.8.3',L('Search and navigation','拼音搜索与定位'),L('Search Chinese phrases by pinyin or initials. Jump straight to notes, word wrap and grading controls.','按词识别拼音和首字母，直接定位到草稿本、自动换行和判分方式。')],
     ['2.8.2',L('Setup notices','安装声明'),L('Both languages show the full credit and license scope in the main installer window.','安装首页完整显示署名及许可范围，支持中英文。')],
     ['2.8.1',L('Smooth scrolling','滚动与帧率'),L('Keep scroll and animation updates steady across brief rendering stalls. The selected limit stays in effect.','短暂卡顿后平稳恢复滚动与动效，继续遵守所选帧率上限。')],
@@ -460,49 +461,57 @@ function developer(){
     ['2.7.4',L('Editor shortcuts','编辑快捷键'),L('Find and replace text, move lines and jump to a position.','在当前编辑区查找替换、移动代码行和跳转行列。')],
     ['2.7.3',L('Offline workspace','离线工作区'),L('Import a local library, create profiles and test C17 programs offline.','导入本机资料、创建独立账号并离线测试 C17 程序。')]
   ];
-  const log=__REVIEW_LOG__;
-  const chinese={
-    b310585:'发布带编辑快捷键的 2.7.4-Demo', '53e15de':'编辑器获得焦点时才启用快捷键', b383e61:'验证快捷键作用范围、撤销和输入法', '917866b':'核对公开源码中的快捷键模块',
-    fe4a58e:'加入本地查找、替换、行定位及代码编辑命令','00e7add':'统一 Windows 与 Linux 校验清单的换行','cf9a5c6':'核验安装文件前规范化 Windows 短路径',
-    '766d1ca':'验证短路径临时目录中的离线安装','737789e':'从 test 构建并签署 2.7.3-Demo，生成来源证明','8eecc1b':'测试编辑、练习、判题、安装和恢复',
-    '531e22a':'核验源码历史、运行库版本和安装清单',da202a1:'构建 Windows 窗口与支持修复的离线安装包','3c877e5':'构建双语学习工作区与独立撤销记录',
-    '56249f0':'加入本机账号、题库导入和 C17 运行环境',bebeefc:'编写离线版说明并锁定依赖版本',e093a89:'初始化 Demo 审核分支并统一源码换行'
-  };
-  const describe=entry=>{
-    if(A.lang==='zh')return chinese[entry.hash.slice(0,7)]||entry.title;
-    if(!/\p{Script=Han}/u.test(entry.title))return entry.title;
-    if(/编辑焦点/.test(entry.title))return /测试/.test(entry.title)?'Verify focus and draft isolation when preferences save slowly':'Keep focus on the current editor while saving completion preferences';
-    if(/2\.8\.3/.test(entry.title))return 'Release the 2.8.3 Demo with contextual pinyin search';
-    if(/多音字|拼音搜索/.test(entry.title))return /测试/.test(entry.title)?'Test pinyin, spelling mistakes and command navigation':'Improve phrase matching and jump to study tools from search';
-    if(/Windows 版本信息/.test(entry.title))return 'Update Windows version information for the Demo';
-    if(/2\.8\.2/.test(entry.title))return 'Release the 2.8.2 Demo with legible installer notices';
-    if(/安装首页/.test(entry.title))return 'Show complete credits and license terms in the installer';
-    if(/版本路线/.test(entry.title)&&!/帧率/.test(entry.title))return /测试/.test(entry.title)?'Test the release history and license presentation':'Update the release history and license notes';
-    if(/窗口和安装程序/.test(entry.title))return 'Refresh Windows application and installer version information';
-    if(/2\.8\.1/.test(entry.title))return 'Release the 2.8.1 Demo with steadier scrolling';
-    if(/不均匀|帧率|滚动/.test(entry.title))return /测试/.test(entry.title)?'Test uneven display callbacks and recovery':'Stabilize animation and scrolling after short stalls';
-    if(/2\.8\.0/.test(entry.title))return 'Prepare v2.8.0-Demo with mixed exams and study tools';
-    if(/许可/.test(entry.title))return 'Add project licensing and third-party notices';
-    if(/测试/.test(entry.title))return 'Extend the offline regression suite';
-    if(/界面/.test(entry.title))return 'Update the bilingual workspace and editor';
-    if(/判分/.test(entry.title))return 'Support mixed exam grading and daily records';
-    return 'Update C Study Workbench';
-  };
-  const commits=n=>log.slice(0,n).map(c=>`<div class="itemLine"><span class="itemTitle"><strong>${esc(describe(c))}</strong><small>${c.day}</small></span><code>${c.hash.slice(0,7)}</code></div>`).join('');
+  const changes=[
+  [
+    "Search",
+    "更快找到内容",
+    "可在功能、课程、理论和编程之间筛选。放大搜索窗口时，关键词和浏览位置都会保留。",
+    "Find what you need",
+    "Filter by actions, lessons, theory or coding. Expand the search window without losing your query or place."
+  ],
+  [
+    "FileJson",
+    "从试卷整理题库",
+    "在导入窗口复制提示词，附上试卷或截图发给 AI，核对答案后即可导入。",
+    "Prepare a question bank",
+    "Copy the prompt from the import dialog and send it to your AI tool with the files. Check the answers before importing."
+  ],
+  [
+    "Save",
+    "一次保存所有编辑",
+    "右键选择“保存全部”可保存当前练习里的代码、输入和笔记。按 Ctrl+S 只保存当前编辑区。",
+    "Save your work together",
+    "Right-click and choose Save all to save the current code, input and notes. Ctrl+S still saves the active editor."
+  ],
+  [
+    "Printer",
+    "搜索网页与打印",
+    "选中文字后，右键可在默认浏览器中用必应搜索，或只打印选中的内容。右键点页面空白处可以刷新。",
+    "Search the web or print",
+    "Select text to search Bing in your default browser or print the selection. Right-click a blank area to refresh the page."
+  ],
+  [
+    "UserRound",
+    "管理本机账号",
+    "在个人中心可以删除当前账号。确认前请把需要保留的资料另存到账号之外。",
+    "Manage your account",
+    "Delete the current account from your profile. First save anything you want to keep outside the account."
+  ]
+];
+  const highlights=()=>changes.map(([icon,zh,cn,title,body])=>`<section class="whatsRow"><span>${ic(icon,18)}</span><div><h3>${esc(L(title,zh))}</h3><p>${esc(L(body,cn))}</p></div></section>`).join('');
   const road=n=>releases.slice(0,n).map(([v,t,s])=>`<section class="update"><small>v${v}-Demo</small><h3>${t}</h3><p>${s}</p></section>`).join('');
   main.innerHTML=`<div class="wrap-page">
-    <div class="row spread wrap">${brand()}<span class="tag">${version} · test</span></div>
+    <div class="row spread wrap">${brand()}<span class="tag">${version}</span></div>
     <h1 class="margin">${L('Contributors','项目成员')}</h1>
     <article class="card padded row wrap"><span class="tile">${ic('Users',24)}</span><div><h2>ZhaoBan</h2><p class="muted">${L('Project lead','项目发起人')} · C Study Workbench</p></div></article>
     <div class="memberCols">
-      <section class="card"><div class="headline row spread"><h2>${L('Progress','项目进度')}</h2>${button('expandRoad',L('Expand','展开'),'ChevronRight','ghost small','aria-expanded="false"')}</div>
+      <section class="card"><div class="headline row spread"><h2>${L('Releases','版本记录')}</h2>${button('expandRoad',L('Expand','展开'),'ChevronRight','ghost small','aria-expanded="false"')}</div>
         <div id="road" class="padded">${road(2)}</div>
         ${button('roadLog',L('All releases','全部版本'),'ArrowRight','ghost footAction')}</section>
-      <section class="card"><div class="headline row spread"><h2>${L('Commits','提交记录')} · ${log.length}</h2><code>test</code></div>
-        <div>${commits(5)||`<p class="padded">${L('No Git history in this source archive.','此源码包不含提交历史。')}</p>`}</div>
-        ${log.length?button('commitLog',L('All commits','全部提交'),'ArrowRight','ghost footAction'):''}</section>
+      <section class="card"><div class="headline row spread"><h2>${L('What’s new','本版更新')}</h2></div>
+        <div class="whatsList">${highlights()}</div>
+        ${button('help',L('Open user guide','打开使用教程'),'ArrowRight','ghost footAction')}</section>
     </div>
-    <p class="muted">${L('Provenance identifies the build workflow. It does not certify the software as malware-free or establish a Windows verified publisher.','来源证明用于核对构建工作流，不保证软件无毒，也不代表 Windows 已验证发布者。')}</p>
     <footer>© 2026 ZhaoBan · C Study Workbench · ${button('licenseInfo','Apache-2.0','Info','ghost small')} · ${L('Original software only. Third-party components retain their own terms.','仅项目自有软件适用。第三方组件保留各自许可。')}</footer>
   </div>`;
   actions.expandRoad=b=>{
@@ -510,14 +519,18 @@ function developer(){
     b.setAttribute('aria-expanded',String(open));b.textContent=open?L('Collapse','收起'):L('Expand','展开');$('#road').innerHTML=road(open?releases.length:2);
   };
   actions.roadLog=()=>showDialog(L('Release history','版本路线'),road(releases.length));
-  actions.commitLog=()=>showDialog(L('Commit history','全部提交'),commits(log.length));
+  actions.commitLog=()=>showDialog(L('What’s new','本版更新'),`<div class="whatsList">${highlights()}</div>`);
   actions.licenseInfo=()=>showDialog(L('Software licenses','软件许可'),'<pre>'+esc(__PROJECT_NOTICE__)+'</pre>');
 }
 function userGuide(){
   const points=[
     [L('Start with a blank editor','从空白代码开始'),L('Open Code and select Scratchpad. Write a complete program or insert the starter template. Press Ctrl+Enter to compile and run.','从编程练习进入自由编程。自行编写或点击初始模板。按 Ctrl+Enter 编译并运行。')],
     [L('Edit text','编辑文本'),L('Ctrl+Z undoes the last edit in the active field. Ctrl+Y or Ctrl+Shift+Z redoes it. History stays in memory for this session. Enter accepts a completion. In enhanced mode, Tab inserts call syntax.','Ctrl+Z 撤销当前输入框的最近操作，Ctrl+Y 或 Ctrl+Shift+Z 重做。编辑历史只在本次会话保留。Enter 接受补全，增强模式可按 Tab 插入调用格式。')],
-    [L('Add material','导入资料'),L('Choose Import library and pick a UTF-8 JSON file in c-study/v1 format. See the README for all fields. Reimporting an identical item preserves progress. A conflicting ID cancels the entire import.','点击导入题库，选择 c-study/v1 格式的 UTF-8 JSON 文件。字段说明见 README。相同内容保留进度；编号冲突时取消整次导入。')],
+    [L('Search and filter','搜索和筛选'),L('Press Ctrl+K and search by keyword, Chinese pinyin or initials. Filter by category and use Expand search for more room.','按 Ctrl+K 输入关键词、拼音或首字母。可按功能、课程、理论和编程筛选，用右上角按钮放大搜索。')],
+    [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web sends your search text to Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。网页搜索会在默认浏览器中用必应搜索指定文字，请勿选择私人内容。')],
+    [L('Delete an account','删除账号'),L('Open Profile, choose Delete account and enter your password. Confirm only after saving anything you need elsewhere. The account, its imported material and its study data cannot be restored after deletion. Other accounts and original files are unaffected.','打开个人中心，点“删除账号”并输入当前密码。请先把需要的内容另存。确认后当前账号、导入的资料和学习数据将一并删除，无法撤销。其他账号和原始文件不受影响。')],
+    [L('Copy AI prompt','复制 AI 提示词'),L('In Import library, copy the prompt and paste it into your AI chat with files you have permission to share. Check generated answers before importing.','点“导入题库”再点“复制 AI 提示词”，在 AI 对话中粘贴，并附上有权分享的文件。请先核对生成的答案，再导入。')],
+    [L('Add material','导入资料'),L('Choose Import library and pick a UTF-8 JSON file in c-study/v1 format. Reimporting an identical item preserves progress. A conflicting ID cancels the entire import.','点击导入题库，选择 c-study/v1 格式的 UTF-8 JSON 文件。重复导入相同内容会保留进度，编号冲突时会取消整次导入。')],
     [L('Read your results','看懂判题结果'),L('Samples test the examples in your file. Run all tests includes the additional local cases. For a wrong answer, compare the exact spacing and line breaks. For a timeout, check the loop condition.','测试样例只检查文件里的样例。本地判题还会运行额外用例。答案错误时注意空格与换行，运行超时时检查循环条件。')],
     [L('Practice and exams','练习与模考'),L('Choose instant checks or grade your complete answers together. For a mock exam, choose theory, coding or both. Code stays separate from practice until you submit. The timer continues while you are away. Select Resume to return. Only theory enters Review.','日常练习可即时判分或统一判分。模考可选理论和编程，考试代码与练习草稿独立，交卷后统一评分。暂离时继续计时，返回后点继续考试。错题本只收录理论题。')],
     [L('Find and save','搜索与保存'),L('Use Ctrl+K for pages, preferences and study material. Try pinyin for Chinese titles. In Learn, open Coding plans to edit the same notes shown next to your code. The wrap button is in each editor.','Ctrl+K 可定位页面、设置和学习内容，也支持拼音。在基础学习中打开编程构思，可同步编辑编程草稿本。自动换行按钮就在编辑器上方。')],
@@ -543,33 +556,31 @@ function find(initial=''){
     ['settings','Timer',L('Refresh rate','刷新率'),'刷新率 平滑滚动 帧率 hz smooth refresh fps','#rate'],
     ['settings','Expand',L('Zoom','界面缩放'),'缩放 界面大小 zoom scale','[data-act=zoomIn]'],
     ...(window.chrome?.webview?[['settings','Maximize',L('Window size','窗口分辨率'),'窗口大小 分辨率 resolution window size','#windowSize']]:[]),
-    ['profile','UserRound',L('Profile','个人中心'),'账号 用户 个人中心 自动登录 account profile'],
+    ['profile','UserRound',L('Profile','个人中心'),'账号 账户 用户 个人中心 自动登录 删除账号 删除账户 account delete profile'],
     ['notebook','NotebookPen',L('Notebook','草稿本'),'草稿本 构思 我的构思 笔记 notes plan draft notebook','#notes'],
     ['wrapControl','WrapText',L('Word wrap','自动换行'),'自动换行 折行 word wrap lines','[data-act=wrap]'],
     ...(A.home.items.some(isTheory)?[['gradeControl','CheckCheck',L('Grading mode','判分方式'),'判分方式 批改 统一判分 即时判分 grade answers grading mode','#grading']]:[]),
     ['licenseInfo','Info',L('Software license','软件许可'),'软件许可 开源协议 版权 许可证 许可范围 license copyright apache 2.0'],
     ['roadLog','Layers3',L('Release history','版本路线'),'版本路线 全部版本 版本历史 更新日志 releases changelog'],
-    ['commitLog','Clock3',L('Commit history','全部提交'),'代码变更 提交历史 全部提交 git commits'],
+    ['commitLog','Clock3',L('What’s new','本版更新'),'更新内容 新功能 版本变化 latest changes updates'],
     ['help','CircleHelp',L('User guide','使用教程'),'使用教程 教程 帮助 快捷键 help guide shortcuts'],
     ['scratch','Terminal',L('Scratchpad','自由编程'),'自由编程 编辑器 scratchpad editor'],
-    ['import','Upload',L('Import library','导入题库'),'导入题库 导入 题库 import library']];
-  showDialog(L('Search everywhere','全局搜索'),`<label class="find">${ic('Search')}<input id="global" type="search" placeholder="${L('Pages, settings or study material','页面、设置或学习内容，支持拼音')}"></label><div id="matches"></div>`);
-  const f=$('#global');f.value=typeof initial==='string'?initial:'';
-  let limit=60,at=-1;
-  function render(){
-    const words=queryParts(f.value);
-    const options=list.map(([key,icon,title,alt],index)=>({
-      rank:Math.max(matchScore(title,words),matchScore(alt,words)),
-      html:button('goMatch',title,icon,'ghost','data-link="'+index+'"')
-    })).filter(x=>x.rank).sort((a,b)=>b.rank-a.rank);
-    const ranked=A.home.items.map(q=>({q,rank:itemScore(q,words)})).filter(x=>x.rank);
-    const rows=bestMatches(ranked,x=>x.rank).sort((a,b)=>b.rank-a.rank).map(x=>x.q);
-    const direct=ranked.some(x=>x.rank>=60);
-    const tools=bestMatches(options,x=>x.rank).filter(x=>!direct||x.rank>=60);
-    $('#matches').innerHTML=tools.map(x=>x.html).join('')+rows.slice(0,limit).map(q=>itemButton(q)).join('')+
-      (rows.length>limit?button('moreMatches',L('Show more','查看更多'),'ArrowRight','ghost'):'')||`<p>${L('No matches','没有找到相关内容')}</p>`;
-    at=-1;
-  }
+    ['import','Upload',L('Import library & AI prompt','导入题库与 AI 提示词'),'导入题库 导入 题库 AI提示词 提示词 文件转换 ai prompt import library','#copyImportPrompt']];
+  searchPanel({modal,open:showDialog,en:A.lang==='en',icon:ic,esc,inputId:'global',resultId:'matches',initial,limit:100,collect:words=>{
+    const options=list.map(([,icon,label,terms],i)=>({
+       rank:Math.max(matchScore(label,words),matchScore(terms,words)),kind:'tools',
+       label,icon,action:'goMatch',data:{link:i}
+    })).filter(x=>x.rank);
+    for(const r of options)r.rank+=12;
+    const rows=A.home.items.map(q=>({rank:itemScore(q,words),
+       kind:q.kind==='lesson'?'lesson':isCode(q)?'code':'theory',
+       icon:q.kind==='lesson'?'GraduationCap':isCode(q)?'CodeXml':'BookOpen',
+       label:q.title,detail:[q.group,kindName(q.kind)].filter(Boolean).join(' · '),
+       action:'open',data:{id:q.id}
+    })).filter(x=>x.rank);
+    const hits=options.concat(rows);
+    return words.length?bestMatches(hits,x=>x.rank).sort((a,b)=>b.rank-a.rank):hits;
+  }});
   actions.goMatch=async b=>{
     const [page,,,,selector]=list[Number(b.dataset.link)];
     modal.close();
@@ -600,19 +611,6 @@ function find(initial=''){
       target.classList.add('matchFocus');setTimeout(()=>target.classList.remove('matchFocus'),1600);
     }));
   };
-  actions.moreMatches=()=>{limit+=60;render()};
-  f.oninput=e=>{if(!e.isComposing){limit=60;render()}};f.oncompositionend=render;
-  f.onkeydown=e=>{
-    if(e.isComposing||e.keyCode===229)return;
-    const rows=$$('#matches button');if(!rows.length)return;
-    if(e.key==='Enter'){e.preventDefault();rows[Math.max(at,0)].click()}
-    if(['ArrowUp','ArrowDown'].includes(e.key)){
-      e.preventDefault();rows[at]?.classList.remove('matchFocus');
-      at=at<0?(e.key==='ArrowUp'?rows.length-1:0):(at+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length;
-      rows[at].classList.add('matchFocus');rows[at].scrollIntoView({block:'nearest'});
-    }
-  };
-  render();f.focus();
 }
 function remember(){
   if(!A.home?.signed||!['learn','code','theory'].includes(A.page))return;
@@ -678,7 +676,38 @@ Object.assign(actions,{
   help:userGuide,search:find,
   profile:()=>showDialog(L('Profile','个人中心'),`<div class="row"><span class="tile">${ic('UserRound')}</span><h2>${esc(A.user.name)}</h2></div>
     <p>${A.home.automatic?L('Automatic sign-in is on. Signing out turns it off.','已启用自动登录，退出账号后自动关闭。'):L('This is a local profile.','此账号仅用于本机。')}</p>
-    ${button('logout',L('Sign out or switch profile','退出或切换账号'),'LogOut')}`),
+    ${button('logout',L('Sign out or switch profile','退出或切换账号'),'LogOut')}
+    ${button('deleteAccount',L('Delete account','删除账号'),'Trash2','deleteAccountLink')}
+    <div id="profileMessage" role="alert"></div>`,'profileDialog'),
+  deleteAccount:()=>{
+    if(!A.user||A.closing||A.removing)return;
+    if(A.busy||A.inPaper||A.leaving){
+      $('#profileMessage').textContent=A.inPaper?L('Leave the exam or submit it before deleting this account.','请先暂离考试或交卷，再删除账号。'):L('Finish the current operation first.','请先完成当前操作。');
+      return;
+    }
+    removalDialog({modal,en:A.lang==='en',icon:ic,name:A.user.name,open:showDialog,cancel:actions.profile,
+      details:L('This includes your imported library, progress, practice and exam history, saved items, notes, drafts and settings.','将一并删除导入的题库、学习进度、练习与考试记录、收藏、笔记、草稿和个人设置。'),
+      retained:L('Other accounts and files saved outside the app are unaffected.','其他账号和保存在应用外的文件不受影响。'),
+      remove:async current=>{
+         const session=A.home.session;
+         const job=(async()=>{
+            await A.flush?.();await A.savingPrefs;
+            const home=await api('delete-account',{confirmed:true,current},session);
+            if(!home.deleted)throw Error(L('Could not delete the account. Try again.','未能删除账号，请重试。'));
+            A.dispose?.();forgetEdits('');
+            for(const key of Object.keys(sets))delete sets[key];
+            A.home=home;A.sequence=[];A.savingPrefs=null;A.saveTarget=null;
+            modal.close();modal.replaceChildren();showAuth(!home.exists);
+            const notice=document.createElement('p');
+            notice.id='removedNotice';notice.className='removedNotice';notice.setAttribute('role','status');
+            notice.textContent=L('Your local account and its data have been deleted.','本机账号及其数据已删除。');
+            $('#auth h2').after(notice);
+         })();
+         A.removing=job;
+         try{await job}finally{A.removing=null}
+      }
+    });
+  },
   logout:async()=>{
     if(A.busy)return toast(L('Stop the current run first.','请先停止运行。'));
     await A.flush?.();await A.savingPrefs;
@@ -686,7 +715,24 @@ Object.assign(actions,{
     for(const k of Object.keys(sets))delete sets[k];
     A.home=home;A.sequence=[];modal.close();modal.replaceChildren();showAuth(false);
   },
-  import:()=>{if(A.busy)return;modal.close();$('#libraryFile').click()},
+  import:()=>{
+    if(A.busy)return toast(L('Stop the current run first.','请先停止运行。'));
+    showDialog(L('Import library','导入题库'),`<p class="importAbout">${L('Choose a UTF-8 JSON file in c-study/v1 format. Import up to 2,500 items and 8 MiB at a time. Identical items keep their progress.','选择 c-study/v1 格式的 UTF-8 JSON 文件。单次上限 2500 条、8 MiB。重复导入相同内容会保留进度。')}</p>
+    <div id="importGuide"></div>
+    <details class="importSpec"><summary>${L('View file format','查看文件格式')}</summary><p>${L('Each item needs a unique id, kind, group, title and prompt. If the same ID has different content, the whole batch is cancelled.','每项需提供唯一的 id，以及 kind、group、title 和 prompt。若已有编号对应的内容不同，本次导入会整体取消。')}</p>
+    <pre>{"format":"c-study/v1","items":[{"id":"unit-01","kind":"boolean","group":"C","title":"C17","prompt":"1 + 1 == 2","answers":[true]}]}</pre></details>
+    <div class="row end margin">${button('close',L('Cancel','取消'))}${button('chooseImport',L('Choose JSON file','选择 JSON 文件'),'Upload','primary')}</div>`,'importDialog');
+    importGuide($('#importGuide'),{en:A.lang==='en',icon:ic,rules:L(`Use {"format":"c-study/v1","items":[...]} with question objects in place of the ellipsis, 1 to 2,500 items and up to 8 MiB per file. Every item requires id, kind, group, title (a short title with the original number) and prompt (full question). Each id must be unique across all files. Use up to 64 ASCII letters, digits, dots, hyphens or underscores, starting with a letter or digit. Prefer stable IDs based on source, section and number. Put the explanation in explanation. Limit group, title, prompt and explanation to 96, 240, 64000 and 64000 UTF-8 bytes respectively. Use only fields supported by each kind.
+- With kind "choice" (single choice) or "multiple" (multiple choice), list 2 to 26 distinct nonempty strings in choices in their original order, each up to 4096 bytes, without repeating option letters. Use distinct zero-based indices in answers. For example, B maps to [1] and A and C to [0,2].
+- For "boolean" use answers [true] or [false]. For "fill" use an array of nonempty accepted strings for each blank in order in answers, such as [["2","2.0"],["x"]]. Allow up to 24 blanks and 12 verified variants per blank, each up to 1024 bytes. Matching is case-sensitive.
+- For "program" and "function" include at least one verifiable case. Put original examples in samples and extra checks in tests, up to 48 cases each. Each case has the form {"input":"input text","output":"exact output"}. Use an empty input string for no input. For functions include a driver with C17 headers, declarations and main. The learner’s definition will be appended to the driver. Put the reference implementation in solution, using only the requested function definitions for function tasks. Limit driver and solution to 16384 bytes each.
+- For "lesson" you may include example (a C program), input (example input) and steps (an array of walkthrough strings). Never convert a question into a lesson.`,`最外层为 {"format":"c-study/v1","items":[...]}，用题目对象替换省略号。每个文件 1 至 2500 条、最多 8 MiB。每项必填 id、kind、group（分组）、title（含原题号的短标题）、prompt（完整题干）。id 在所有文件中唯一，最多 64 个英文字母、数字、点、短横线或下划线，首字符为字母或数字。用来源缩写、章节和题号生成稳定的 id。解析放入 explanation。group、title、prompt 和 explanation 的 UTF-8 字节上限依次为 96、240、64000 和 64000。仅使用对应题型支持的字段。
+- kind 为 "choice"（单选）或 "multiple"（多选）时，choices 按原序列出 2 至 26 个不重复的非空选项字符串，文字里不重复编号，每项最多 4096 字节。answers 是从 0 开始的不重复下标数组，例如 B 用 [1]，A 和 C 用 [0,2]。
+- 判断题 "boolean" 的 answers 用 [true] 或 [false]。填空题 "fill" 的 answers 按空的顺序列出每空的非空字符串数组，如 [["2","2.0"],["x"]]。最多 24 空，每空最多 12 种可核实的写法，每种最多 1024 字节，区分大小写。
+- 完整程序题 "program" 与函数题 "function" 至少有一组可核对的用例。原有样例放到 samples，补充自测放到 tests，各最多 48 组。每组为 {"input":"输入文本","output":"准确输出"}，无输入时 input 用空字符串。函数题必须提供 driver，含 C17 头文件、函数声明及 main，待实现函数的定义会拼在 driver 后面。参考解放在 solution，函数题仅放待实现的函数定义。driver、solution 各最多 16384 字节。
+- 讲义用 "lesson"，可带 example（C 示例）、input（示例输入）及 steps（手算步骤字符串数组）。不要将试题改成讲义。`)});
+  },
+  chooseImport:()=>{if(!A.busy)$('#libraryFile').click()},
   record:async b=>{
     const row=await api('detail',{id:+b.dataset.event});
     if(row.item==='@exam'){
@@ -697,7 +743,7 @@ Object.assign(actions,{
     const {q}=await api('open',{id:row.item});
     showDialog(qTitle(q),`<div class="row spread wrap"><strong>${esc(labels()[row.verdict]||row.verdict)}</strong><small>${stamp(row.time)}</small></div>
       ${row.source?`<pre>${esc(row.source)}</pre><h3>${L('Input','输入')}</h3><pre>${esc(row.input)}</pre>
-      ${row.log?`<pre>${esc(row.log)}</pre>`:''}<h3>${L('First output','首组输出')}</h3><pre>${esc(row.firstOutput)}</pre>`:isTheory(q)?explanation(q,row.answer):''}
+      ${row.log?`<pre>${esc(message(row.log))}</pre>`:''}<h3>${L('First output','首组输出')}</h3><pre>${esc(row.firstOutput)}</pre>`:isTheory(q)?explanation(q,row.answer):''}
       <div class="row end margin">${button('viewItem',L('Open item','查看原题'),'ArrowUpRight','primary','data-id="'+esc(q.id)+'" data-page="'+pageFor(q)+'"')}</div>`);
   },
   viewItem:b=>go(b.dataset.page,b.dataset.id)
@@ -706,6 +752,7 @@ $('#libraryFile').onchange=async e=>{
   const [file]=e.target.files;
   e.target.value='';
   if(!file||!A.home.signed)return;
+  if(modal.open)modal.close();
   try{
     if(file.size>8388608)throw Error(L('Choose a file of 8 MiB or less.','请选择不超过 8 MiB 的文件。'));
     const session=A.home.session;
@@ -714,7 +761,7 @@ $('#libraryFile').onchange=async e=>{
     await go('home');
     toast(L('Imported ','新增 ')+result.inserted+L(' · Already present ','　已存在 ')+result.skipped);
   }catch(err){
-    showDialog(L('Could not import','导入失败'),`<p>${esc(err instanceof SyntaxError||err instanceof TypeError?L('Check the JSON syntax and UTF-8 encoding.','请检查 JSON 语法及 UTF-8 编码。'):err.message)}</p>${button('import',L('Choose another file','重新选择文件'),'Upload')}`);
+    showDialog(L('Could not import','导入失败'),`<p>${esc(err instanceof SyntaxError||err instanceof TypeError?L('Check the JSON syntax and UTF-8 encoding.','请检查 JSON 语法及 UTF-8 编码。'):err.message)}</p>${button('chooseImport',L('Choose another file','重新选择文件'),'Upload')}${button('import',L('View import guide','查看导入说明'),'FileJson','ghost')}`);
   }
 };
 document.addEventListener('keydown',e=>{
@@ -725,10 +772,18 @@ async function boot(){
   repaint(true);
   if(A.home.signed)await go('home');else showAuth();
 }
-installMenu({english:()=>A.lang==='en',history:menuHistory,notify:toast,
- save:async target=>{if(A.saveTarget)await A.saveTarget(target);else await A.flush?.();toast(L('Saved','已保存'))},
+installMenu({icon:ic,english:()=>A.lang==='en',history:menuHistory,notify:toast,
+ signed:()=>!!A.home?.signed&&!A.closing&&!A.leaving&&!A.removing,exam:()=>!!A.inPaper,
+ saveAll:async()=>{
+   await A.flush?.();await A.savingPrefs;
+   toast(L('All changes saved','已保存全部更改'));
+ },
  search:term=>{if(A.home?.signed&&!A.inPaper)find(term)},
- help:()=>{if(A.home?.signed)userGuide()}
+ refresh:async()=>{
+   const before=main.firstElementChild;
+   await A.refresh();
+   if(before!==main.firstElementChild)toast(L('Refreshed','已刷新'));
+ }
 });
 installEditing();
 boot().catch(err=>{main.textContent=err.message});

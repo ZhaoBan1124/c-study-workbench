@@ -6,7 +6,7 @@ import {indentOnInput,bracketMatching,syntaxHighlighting,defaultHighlightStyle,f
 import {autocompletion,closeBrackets,closeCompletion,acceptCompletion,completionStatus,closeBracketsKeymap,completionKeymap} from '@codemirror/autocomplete';
 import {cpp} from '@codemirror/lang-cpp';
 import {oneDark} from '@codemirror/theme-one-dark';
-import {A,L,$,$$,ic,esc,button,tool,actions,api,catchUI,toast,copyText,confirmEdit} from './ui.js';
+import {A,L,$,$$,ic,esc,button,tool,actions,api,decodeMessage,catchUI,toast,copyText,confirmEdit} from './ui.js';
 import {isDark,applyPrefs} from './display.js';
 import {createCodeEditor,disposeCodeEditor,bindText,stepCode,editTools,replaceText} from './editing.js';
 
@@ -23,6 +23,12 @@ const calls={
 const keywords='auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while main NULL EOF size_t stdin stdout stderr'.split(' ');
 const baseTemplate='#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
 const translation={
+  '已停止运行':'Run stopped.',
+  '运行超时':'Time limit exceeded.',
+  '正在评测，请等待本次完成。':'Wait for the current tests to finish.',
+  '未知运行模式':'Choose how to run your program.',
+  '请填写有效的 C 源码，最多 16 KiB。':'Enter valid C source code up to 16 KiB.',
+  '输入最多为 64 KiB。':'Input is limited to 64 KiB.',
   '编译器诊断过长，已停止。':'The compiler produced too many diagnostics.',
   '没有生成可运行模块。':'The compiler did not produce an executable module.',
   '编译产物超过 4 MiB。':'The compiled program exceeds 4 MiB.',
@@ -37,11 +43,15 @@ const translation={
   '模块加载失败。':'Unable to load the module.',
   '整组输出超过 1 MiB，本次评测已停止。':'The run produced more than 1 MiB of output.'
 };
-function message(s){
-  if(A.lang==='zh')return s;
-  let v=s||'';
-  for(const [from,to] of Object.entries(translation))v=v.replaceAll(from,to);
-  return v.replace(/程序返回了非零退出码 (\d+)。/g,'Exited with status $1.').replace(/本次执行超过 (\d+) ms，已终止。/g,'Time limit of $1 ms exceeded.').replace('编译器退出。','Compiler exited. ').replace('诊断已截断','Additional diagnostics omitted');
+export function message(s){
+  if(!s)return '';
+  if(A.lang==='zh')return decodeMessage(s);
+  // Only translate our own messages. Preserve native compiler diagnostics,
+  // string literals in source excerpts, and all program output as entered.
+  if(Object.hasOwn(translation,s))return translation[s];
+  return s.replace(/^程序返回了非零退出码 (-?\d+)。$/,'Exited with status $1.')
+    .replace(/^本次执行超过 (\d+(?:\.\d+)?) ms，已终止。$/,'Time limit of $1 ms exceeded.')
+    .replace(/^编译器退出。/,'Compiler exited. ').replace(/\n… 诊断已截断$/,'\n… Additional diagnostics omitted');
 }
 function masked(source){
   return source.replace(/\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"(?:\\.|[^"\\\n])*(?:"|$)|'(?:\\.|[^'\\\n])*(?:'|$)/gm,m=>m.replace(/[^\n]/g,' '));
