@@ -1,10 +1,10 @@
 import {createElement,Palette,WrapText,Save,House,BookOpen,GraduationCap,CodeXml,Bookmark,Clock3,ChartNoAxesColumn,ClipboardCheck,
   Users,Upload,ArrowRight,ArrowLeft,Settings,Sun,Moon,UserRound,LogOut,Maximize,Minimize,FileCode2,Lightbulb,
-  Scissors,TextSelect,Trash2,Printer,Globe,RefreshCw,Undo2,Redo2,Copy,X,Check,CheckCheck,Square,Search,Play,ChevronRight,RotateCcw,NotebookPen,BookX,Shuffle,
+  GitBranch,Tag,Scissors,TextSelect,Trash2,Printer,Globe,RefreshCw,Undo2,Redo2,Copy,X,Check,CheckCheck,Square,Search,Play,ChevronRight,RotateCcw,NotebookPen,BookX,Shuffle,
   Eye,EyeOff,CircleHelp,Info,ArrowUpRight,LockKeyhole,FolderOpen,Terminal,Clipboard,Braces,Languages,Layers3,
   ListChecks,Star,LibraryBig,Expand,ArrowDownToLine,ArrowUpFromLine,TriangleAlert,FileJson,Flag,Timer} from 'lucide';
 const icons={Palette,WrapText,Save,House,BookOpen,GraduationCap,CodeXml,Bookmark,Clock3,ChartNoAxesColumn,ClipboardCheck,Users,Upload,
-  ArrowRight,ArrowLeft,Settings,Sun,Moon,UserRound,LogOut,Maximize,Minimize,FileCode2,Lightbulb,Scissors,TextSelect,Trash2,Printer,Globe,RefreshCw,Undo2,Redo2,
+  ArrowRight,ArrowLeft,Settings,Sun,Moon,UserRound,LogOut,Maximize,Minimize,FileCode2,Lightbulb,GitBranch,Tag,Scissors,TextSelect,Trash2,Printer,Globe,RefreshCw,Undo2,Redo2,
   Copy,X,Check,CheckCheck,Square,Search,Play,ChevronRight,RotateCcw,NotebookPen,BookX,Shuffle,Eye,EyeOff,
   CircleHelp,Info,ArrowUpRight,LockKeyhole,FolderOpen,Terminal,Clipboard,Braces,Languages,Layers3,ListChecks,
   Star,LibraryBig,Expand,ArrowDownToLine,ArrowUpFromLine,TriangleAlert,FileJson,Flag,Timer};

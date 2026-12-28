@@ -1,4 +1,4 @@
-import {watchProfile,confirmProfileExit,importGuide,manageLibraries,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
+import {releaseStage,branchPicker,emptyBranch,watchProfile,confirmProfileExit,importGuide,manageLibraries,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
 import {A,L,$,$$,api,saveWorkspace,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
 import {shortcutGuide} from './shortcuts.js';
 import {installEditing,menuHistory,editTools,bindText,forgetEdits} from './editing.js';
@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.4-Demo';
+const version='v2.9.5-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -28,7 +28,7 @@ const sets={},positions=new Map();
 const listStatus=q=>isCode(q)&&q.status==='wrong'?'working':q.status;
 const stateName=s=>s==='working'?L('In progress','练习中'):s==='passed'?L('Complete','已完成'):s==='wrong'?L('Review','待订正'):L('Not started','未完成');
 function showAuth(create=!A.home.exists){
-  A.user=null;A.id=null;A.page='home';positions.clear();clearIndex();
+  A.user=null;A.reviewBranch=null;A.id=null;A.page='home';positions.clear();clearIndex();
   document.body.classList.add('auth-page');
   repaint();
   top.innerHTML=`${brand()}<div class="grow"></div>${button('lang',L('简体中文','English'),'Languages','ghost')}`;
@@ -453,7 +453,9 @@ async function stats(){
     }).join('')||L('No material imported yet.','尚未导入练习资料。')}</section></div>`;
 }
 function developer(){
+  const stage=releaseStage(version);
   const releases=[
+    ['2.9.5',L('Release stage','版本标记'),L('Switch between main and test here or in All commits. Both views show the selected branch.','在页面或“全部提交”中切换 main 和 test，两处显示同一分支的记录。')],
     ['2.9.4',L('Exams and profiles','考试与账号切换'),L('Leave the exam before switching profiles. Your progress is saved and the timer continues. Submit the exam before deleting the profile.','暂离后可切换账号，进度会保存，计时继续。请先交卷再删除账号。')],
     ['2.9.3',L('Manage libraries','题库管理'),L('Preview and delete individual imports. Shared items keep their progress.','逐份查看和删除导入的题库，保留共用题目及进度。')],
     ['2.9.2',L('Personal libraries and explanations','独立题库与可选解析'),L('Imported questions stay in your own folder. The AI prompt can ask for missing explanations.','导入题库按账号独立存放。复制提示词时可选是否补充缺少的解析。')],
@@ -466,34 +468,48 @@ function developer(){
     ['2.7.4',L('Editor shortcuts','编辑快捷键'),L('Find and replace text, move lines and jump to a position.','在当前编辑区查找替换、移动代码行和跳转行列。')],
     ['2.7.3',L('Offline workspace','离线工作区'),L('Import a local library, create profiles and test C17 programs offline.','导入本机资料、创建独立账号并离线测试 C17 程序。')]
   ];
-  const log=__REVIEW_LOG__;
+  const logs=__REVIEW_LOG__;
+  let branch=A.reviewBranch||(stage.label==='Demo'?'test':'main');
+  let log=logs[branch]||[];
+  const picker=()=>branchPicker(branch,ic,A.lang==='en');
+  const items=n=>commits(n)||emptyBranch(branch,ic,A.lang==='en');
   const fileCount=n=>L(n+(n===1?' file':' files'),n+' 个文件');
   const commits=n=>log.slice(0,n).map(c=>`<button type="button" class="itemLine commitEntry" data-act="commitInfo" data-sha="${c.hash}" aria-haspopup="dialog">
     <span class="itemTitle"><strong>${esc(L(c.en,c.zh))}</strong>
     <small><time datetime="${esc(c.stamp)}">${esc(c.stamp.slice(0,16).replace('T','  '))}</time> · ${fileCount(c.files.length)}</small></span>
     <code>${c.hash.slice(0,7)}</code></button>`).join('');
-  const emptyLog=`<p class="padded">${L('No commit history is included in this copy.','此版本暂无提交记录。')}</p>`;
   const road=n=>releases.slice(0,n).map(([v,t,s])=>`<section class="update"><small>v${v}-Demo</small><h3>${t}</h3><p>${s}</p></section>`).join('');
   main.innerHTML=`<div class="wrap-page">
     <div class="row spread wrap">${brand()}<span class="tag">${version}</span></div>
     <h1 class="margin">${L('Contributors','项目成员')}</h1>
     <article class="card padded row wrap"><span class="tile">${ic('Users',24)}</span><div><h2>ZhaoBan</h2><p class="muted">${L('Project lead','项目发起人')} · C Study Workbench</p></div></article>
     <div class="memberCols">
-      <section class="card"><div class="headline row spread"><h2>${L('Project progress','项目进度')}</h2>${button('expandRoad',L('Expand','展开'),'ChevronRight','ghost small','aria-expanded="false" aria-controls="road"')}</div>
-        <div id="road" class="padded">${road(2)}</div>
+      <section class="card"><div class="headline row spread"><h2>${L('Project progress','项目进度')}</h2><code class="releaseStage">${ic(stage.icon,14)}${stage.label}</code></div>
+        <div id="road" class="padded">${road(3)}</div>
         ${button('roadLog',L('All releases','全部版本'),'ArrowRight','ghost footAction')}</section>
-      <section class="card"><div class="headline row spread"><h2>${L('Commits','提交记录')} · ${log.length}</h2><code>test</code></div>
-        <div>${commits(5)||emptyLog}</div>
-        ${log.length?button('commitLog',L('All commits','全部提交'),'ArrowRight','ghost footAction'):''}</section>
+      <section class="card"><div class="headline row spread"><h2>${L('Commits','提交记录')} · <span id="branchCount" aria-live="polite">${log.length}</span></h2>${picker()}</div>
+        <div class="branchList">${items(5)}</div>
+        ${button('commitLog',L('All commits','全部提交'),'ArrowRight','ghost footAction')}</section>
     </div>
     <footer>© 2026 ZhaoBan · C Study Workbench · ${button('licenseInfo','Apache-2.0','Info','ghost small')} · ${L('Original software only. Third-party components retain their own terms.','仅项目自有软件适用。第三方组件保留各自许可。')}</footer>
   </div>`;
-  actions.expandRoad=b=>{
-    const open=b.getAttribute('aria-expanded')!=='true';
-    b.setAttribute('aria-expanded',String(open));b.textContent=open?L('Collapse','收起'):L('Expand','展开');$('#road').innerHTML=road(open?releases.length:2);
-  };
   actions.roadLog=()=>showDialog(L('Release history','版本路线'),road(releases.length));
-  actions.commitLog=()=>showDialog(L('Commit history','全部提交'),commits(log.length)||emptyLog,'commitDialog');
+  actions.commitLog=()=>showDialog(L('Commit history','全部提交'),`<div class="branchLogHead">
+    <div class="branchTotal">${branch} · ${L(log.length+(log.length===1?' commit':' commits'),log.length+' 次提交')}</div>${picker()}
+    </div><div class="branchList">${items(log.length)}</div>`,'commitDialog');
+  actions.chooseBranch=b=>{
+    const name=b.dataset.branch;
+    if(!['main','test'].includes(name)||name===branch)return;
+    A.reviewBranch=branch=name;log=logs[branch]||[];
+    const card=$('.memberCols',main),inLog=b.closest('.commitDialog');
+    if(card){
+       $('#branchCount',card).textContent=log.length;
+       $('.branchList',card).innerHTML=items(5);
+       $('.branchPicker',card).outerHTML=picker();
+    }
+    if(inLog)actions.commitLog();
+    (inLog||card)?.querySelector('[data-branch="'+branch+'"]')?.focus({preventScroll:true});
+  };
   actions.commitInfo=b=>{
     const entry=log.find(c=>c.hash===b.dataset.sha);if(!entry)return;
     showDialog(L('Commit details','提交详情'),`<h3>${esc(L(entry.en,entry.zh))}</h3>

@@ -426,7 +426,8 @@ dialog.guide [data-act=guideSize]{margin-left:auto}
 .memberCols .footAction{margin-top:auto;width:100%;justify-content:center;border-top:1px solid var(--line);padding:12px}
 .memberCols .itemLine{display:grid;grid-template-columns:minmax(0,1fr) max-content;text-align:left;padding:14px 18px}
 .memberCols .update small{color:var(--muted)}
-.memberCols .headline{padding:16px 18px;border-bottom:1px solid var(--line)}
+.memberCols .headline{padding:16px 18px;min-height:62px;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.memberCols .headline .releaseStage{display:inline-flex;align-items:center;gap:5px;font:500 12px/1.65 var(--mono);white-space:nowrap;flex:none;color:var(--muted);border:1px solid var(--line);border-radius:18px;padding:1px 9px;background:var(--panel)}
 .memberCols :is(h2,h3){margin:0}
 .memberCols code{font:13px var(--mono);color:var(--accent);background:var(--tint);border-radius:6px;padding:4px}
 @media(max-width:880px){.memberCols{grid-template-columns:minmax(0,1fr)}.tabbar{flex-wrap:wrap}}
@@ -730,3 +731,36 @@ dialog.webLookup{width:min(445px,94vw);border-radius:16px;padding:0;border:1px s
 #modal :is(.bankProfileChoices,.userBtns,.exitChoices) button:disabled,#modal .deleteAccountLink:disabled{opacity:.52;cursor:not-allowed}
 #modal .userBtns button:disabled:hover{background:transparent;color:inherit}
 @media(max-width:358px){.exitChoices .btn{width:100%}.exitChoices{flex-direction:column-reverse}}
+
+.devPanels .releaseStage,.memberCols .headline code.releaseStage{min-height:28px;cursor:default}
+/* One compact branch picker for the preview and the complete log. */
+.branchPicker{
+ --bg-panel:var(--paper,var(--card));--current-ink:var(--on,var(--accent));
+ display:inline-flex;align-items:center;flex:none;gap:2px;border:1px solid var(--line);
+ background:var(--tag,var(--panel));border-radius:18px;padding:2px 3px 2px 9px;
+ color:var(--sub,var(--muted));min-height:30px
+}
+.branchPicker>svg{flex:none;margin-right:3px}
+.branchPicker .branchChoice{
+ border:1px solid transparent;background:transparent;color:inherit;box-shadow:none;
+ cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;
+ min-height:24px;min-width:46px;border-radius:13px;padding:2px 9px;
+ font:500 12px/1.4 var(--mono);letter-spacing:0
+}
+.branchPicker .branchChoice[aria-pressed=true]{
+ background:var(--bg-panel);border-color:var(--line);color:var(--current-ink);font-weight:650;
+ box-shadow:0 1px 3px #1627490b
+}
+.branchPicker .branchChoice[aria-pressed=false]:hover{
+ background:color-mix(in srgb,var(--bg-panel) 70%,transparent);color:var(--current-ink)
+}
+.branchPicker .branchChoice:focus-visible{outline:2px solid var(--current-ink);outline-offset:1px}
+.branchLogHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ position:sticky;top:0;z-index:2;padding:9px 0;background:var(--paper,var(--card))}
+.branchLogHead .branchTotal{font-weight:600;font-size:14px;color:var(--sub,var(--muted))}
+.branchLogHead small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.noBranchItems{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:28px 14px;min-height:160px;
+ text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+.noBranchItems svg{color:var(--on,var(--accent))}
+.branchList:has(.noBranchItems){display:grid;align-content:center;flex:1;min-height:170px}
+@media(max-width:440px){.branchPicker{padding-left:6px;gap:1px}.branchPicker .branchChoice{min-width:39px;padding-inline:6px}}

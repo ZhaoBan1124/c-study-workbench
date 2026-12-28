@@ -1013,3 +1013,21 @@ export function confirmProfileExit({modal,open,en,icon,esc,name,switching,paused
    }
  };
 }
+
+// Product stage and source branch are independent. Both labels are read-only.
+export function releaseStage(version){
+  return /-demo$/i.test(version)?{label:'Demo',icon:'Tag'}:{label:'Main',icon:'Tag'};
+}
+
+// The same two controls appear above the preview and the full history.
+export function branchPicker(active,icon,en){
+  return `<div class="branchPicker" role="group" aria-label="${en?'Commit branch':'提交分支'}">
+    ${icon('GitBranch',14)}
+    ${['main','test'].map(name=>`<button type="button" data-act="chooseBranch" data-branch="${name}" aria-pressed="${name===active}" class="branchChoice${name===active?' mainBranch':''}" aria-label="${en?'Show commits on '+name:'查看 '+name+' 分支的提交'}">${name}</button>`).join('')}
+  </div>`;
+}
+export function emptyBranch(name,icon,en){
+  return `<div class="noBranchItems" role="status">${icon('GitBranch',23)}
+    <span>${en?'No commits for '+name+' in this version.':'当前版本没有 '+name+' 分支的提交记录。'}</span>
+  </div>`;
+}
