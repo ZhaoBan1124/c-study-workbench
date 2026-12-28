@@ -22,7 +22,7 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\CStudyWorkbenchDemo"
 Icon "${BUILD}\Workbench.ico"
 UninstallIcon "${BUILD}\Workbench.ico"
-VIProductVersion "2.9.0.0"
+VIProductVersion "2.9.1.0"
 VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
@@ -47,6 +47,8 @@ LangString content ${LANG_ENGLISH} "C17 editor, offline compiler and runtime"
 LangString content ${LANG_SIMPCHINESE} "C17 编辑器、离线编译器和运行组件"
 LangString shortcut ${LANG_ENGLISH} "Create a desktop shortcut"
 LangString shortcut ${LANG_SIMPCHINESE} "创建桌面快捷方式"
+LangString noShortcut ${LANG_ENGLISH} "Could not create a desktop shortcut. Open the app from the Start menu."
+LangString noShortcut ${LANG_SIMPCHINESE} "无法创建桌面快捷方式。请从开始菜单打开应用。"
 LangString leave ${LANG_ENGLISH} "Uninstall the app? Your local library, profiles and history will stay on this computer."
 LangString leave ${LANG_SIMPCHINESE} "卸载程序？本机题库、账号与学习记录将保留。"
 LangString failure ${LANG_ENGLISH} "Installation could not finish. Check the installation folder, close any open Workbench windows and retry."
@@ -65,6 +67,7 @@ Var needsNet
 Var needsWeb
 Var restart
 Var makeShortcut
+Var createdShortcut
 Var shortcutBox
 Var logoHandle
 Var headingFace
@@ -105,6 +108,34 @@ Function .onInit
     StrCpy $INSTDIR "$PLUGINSDIR"
   ${EndIf}
   ClearErrors
+  StrCpy $createdShortcut 0
+  ${If} $testOnly = 0
+    ReadRegStr $1 HKCU "${REGKEY}" "InstallLocation"
+    ${If} $1 == "$INSTDIR"
+    ${AndIf} ${FileExists} "$INSTDIR\Workbench.install"
+      StrCpy $makeShortcut 0
+      ${If} ${FileExists} "$DESKTOP\${PRODUCT}.lnk"
+        ClearErrors
+        ReadRegDWORD $2 HKCU "${REGKEY}" "DesktopShortcutCreated"
+        ${If} ${Errors}
+        ${OrIf} $2 = 1
+          StrCpy $createdShortcut 1
+        ${EndIf}
+        ClearErrors
+        ReadRegDWORD $2 HKCU "${REGKEY}" "DesktopShortcut"
+        ${If} ${Errors}
+        ${OrIf} $2 = 1
+          StrCpy $makeShortcut $createdShortcut
+        ${EndIf}
+      ${EndIf}
+    ${EndIf}
+    ClearErrors
+    ${GetOptions} $R0 "/NODESKTOP" $R1
+    ${IfNot} ${Errors}
+      StrCpy $makeShortcut 0
+    ${EndIf}
+    ClearErrors
+  ${EndIf}
 FunctionEnd
 
 Function ShortcutChanged
@@ -232,8 +263,18 @@ Section "$(content)"
 SectionEnd
 Section "$(shortcut)"
   ${If} $testOnly = 0
-  ${AndIf} $makeShortcut = 1
-    CreateShortCut "$DESKTOP\${PRODUCT}.lnk" "$INSTDIR\app\CStudyWorkbench.exe"
+    ${If} $makeShortcut = 1
+    ${AndIfNot} ${FileExists} "$DESKTOP\${PRODUCT}.lnk"
+      ClearErrors
+      CreateShortCut "$DESKTOP\${PRODUCT}.lnk" "$INSTDIR\app\CStudyWorkbench.exe"
+      ${IfNot} ${Errors}
+        StrCpy $createdShortcut 1
+      ${Else}
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(noShortcut)" /SD IDOK
+      ${EndIf}
+    ${EndIf}
+    WriteRegDWORD HKCU "${REGKEY}" "DesktopShortcut" $makeShortcut
+    WriteRegDWORD HKCU "${REGKEY}" "DesktopShortcutCreated" $createdShortcut
   ${EndIf}
 SectionEnd
 Section "Uninstall"
@@ -259,7 +300,10 @@ Section "Uninstall"
     System::Call 'kernel32::CloseHandle(p r0)'
   ${EndIf}
   !include "${BUILD}\remove.nsh"
-  Delete "$DESKTOP\${PRODUCT}.lnk"
+  ReadRegDWORD $0 HKCU "${REGKEY}" "DesktopShortcutCreated"
+  ${If} $0 == 1
+    Delete "$DESKTOP\${PRODUCT}.lnk"
+  ${EndIf}
   Delete "$SMPROGRAMS\${PRODUCT}.lnk"
   Delete "$INSTDIR\Workbench.install"
   Delete "$INSTDIR\Uninstall.exe"
