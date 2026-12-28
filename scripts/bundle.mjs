@@ -13,6 +13,12 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步 2.9.4-Demo 窗口和安装信息": "Update Windows and installer labels for 2.9.4-Demo",
+  "保护未交卷的考试，核对当前试卷后再切换账号": "Protect pending exams and verify the current paper before switching profiles",
+  "补充账号切换与考试保护的双语提交说明": "Add bilingual revision summaries for profile and exam behavior",
+  "复验暂离、交卷、保存失败与切换账号": "Verify leaving, submitting, retrying saves and switching profiles",
+  "统一账号操作限制、计时提醒与保存确认": "Unify profile actions, timer reminders and save confirmation",
+  "发布 2.9.4-Demo，更新考试与账号操作说明": "Release 2.9.4-Demo with updated exam and profile guidance",
   "同步 2.9.3-Demo 窗口和安装信息": "Update the 2.9.3-Demo window and installer metadata",
   "记录独立题库及共享题目，按账号确认删除": "Track libraries and shared questions for per-profile removal",
   "补充题库管理和按钮改进的双语提交说明": "Add bilingual history entries for library controls and buttons",
