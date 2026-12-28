@@ -70,6 +70,12 @@ export function decodeMessage(msg=''){
   if(item&&A.lang==='zh')return '第 '+item[1]+' 条 · '+decodeMessage(item[2]);
   return A.lang==='en'?msg:({
     'Unable to open the library for this profile. Check the library folder and try again.':'无法打开当前账号的题库，请检查账号的题库文件夹后重试。',
+    'Confirm which library to delete first.':'请先确认要删除的题库。',
+    'Library not found. Reopen Manage libraries.':'找不到该题库，请重新打开题库管理。',
+    'The library changed. Reopen Manage libraries and check the item count.':'题库内容已变化，请重新打开题库管理并确认。',
+    'An exam in progress uses this library. Submit it before deleting the library.':'有未交卷的考试正在使用这份题库，请交卷后再删除。',
+    'The library is in use. Try again shortly.':'题库暂时被占用，请稍后重试。',
+    'Stop the program or wait for grading to finish.':'请先停止运行或等待评测结束。',
     'This library belongs to a different profile.':'题库与当前账号不匹配，请检查题库文件。',
     'The original library is still safe. Check the copied questions and try again.':'原题库已保留。请检查复制的题目后重试。',
     'Unexpected files in this library folder. Move them elsewhere before deleting the account.':'题库文件夹中有其他文件。请先将这些文件移到安全位置，再删除账号。',

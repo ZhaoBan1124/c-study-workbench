@@ -247,7 +247,7 @@ function mountExam(e){
   interval=setInterval(clock,500);display();
 }
 export async function reviewExam(result){
-  const all=await Promise.all(result.ids.map(id=>api('open',{id})));
+  const all=await Promise.all(result.ids.map(id=>id==null?{q:null}:api('open',{id})));
   const passed=v=>v==='PASS'||v==='AC';
   const right=result.results.filter(passed).length;
   const answer=(q,i)=>{
@@ -259,7 +259,7 @@ export async function reviewExam(result){
       <h3>${L('Explanation','解析')}</h3><p class="prose questionExplanation">${esc(q.explanation||L('None','无'))}</p>${q.solution?'<h3>'+L('Reference','参考实现')+'</h3><pre>'+esc(q.solution)+'</pre>':''}`;
   };
   main.innerHTML=`<div class="wrap-page narrow">${heading((result.expired?L('Time is up','时间到'):L('Exam results','考试结果'))+' · '+result.score+'%',right+' / '+all.length+' '+L('correct','正确'),button('newExam',L('New exam','重新组卷'),'RotateCcw'))}
-    ${all.map(({q},i)=>`<details class="card review" ${i===0?'open':''}><summary class="${passed(result.results[i])?'ok':'bad'}">${i+1}. ${esc(q.title)}　${passed(result.results[i])?L('Correct','正确'):L('Incorrect','错误')}</summary>
+    ${all.map(({q},i)=>!q?`<p class="card review removedExamItem">${i+1}. ${L('Item removed with its library','题目已随题库删除')}</p>`:`<details class="card review" ${i===all.findIndex(entry=>entry.q)?'open':''}><summary class="${passed(result.results[i])?'ok':'bad'}">${i+1}. ${esc(q.title)}　${passed(result.results[i])?L('Correct','正确'):L('Incorrect','错误')}</summary>
         <p class="prose">${esc(q.prompt)}</p>${answer(q,i)}</details>`).join('')}
   </div>`;
   actions.newExam=()=>A.go('exam');main.scrollTop=0;

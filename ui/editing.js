@@ -31,9 +31,10 @@ function scope(){
  const name=A.user?.name;
  if(owner!==name){active=null;units=0;recent.clear();owner=name}
 }
-export function forgetEdits(prefix){
- if(active?.key?.startsWith(prefix))active=null;
- for(const key of recent.keys())if(key.startsWith(prefix))forget(key);
+export function forgetEdits(prefix,exact=false){
+ const match=key=>exact?key===prefix:key?.startsWith(prefix);
+ if(match(active?.key))active=null;
+ for(const key of recent.keys())if(match(key))forget(key);
 }
 
 const commands=()=>({

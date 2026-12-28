@@ -1,4 +1,4 @@
-import {importGuide,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
+import {importGuide,manageLibraries,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
 import {A,L,$,$$,api,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
 import {shortcutGuide} from './shortcuts.js';
 import {installEditing,menuHistory,editTools,bindText,forgetEdits} from './editing.js';
@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.2-Demo';
+const version='v2.9.3-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -20,6 +20,7 @@ const itemButton=(q,cls='')=>`<button type="button" class="itemLine ${cls}" data
   <span class="typeIcon ${q.status==='passed'?'ok':listStatus(q)==='wrong'?'bad':''}">${ic(q.status==='passed'?'CheckCheck':q.kind==='lesson'?'GraduationCap':isCode(q)?'CodeXml':'BookOpen')}</span>
   <span class="itemTitle"><strong>${esc(q.title)}</strong><small>${esc(q.group)} · ${esc(kindName(q.kind))}</small></span>
   ${q.star?ic('Star',15):''}</button>`;
+const manageBtn=(cls='')=>button('manageBanks',L('Manage libraries','题库管理'),'FolderOpen',cls);
 const importBtn=()=>button('import',L('Import library','导入题库'),'Upload','primary');
 const scratchBtn=()=>button('scratch',L('Open scratchpad','自由编程'),'Terminal','');
 const conditions={learn:q=>q.kind==='lesson',code:q=>isCode(q),theory:isTheory,wrong:q=>isTheory(q)&&q.status==='wrong',star:q=>q.star};
@@ -102,7 +103,7 @@ function dashboard(){
       <div><div class="eyebrow">${ic('LibraryBig')} ${L('Study desk','学习空间')} · ${version}</div>
       <h1>${first?L('Set up your study desk','开始你的学习计划'):L('Welcome back, ','欢迎回来，')+esc(A.home.name)}</h1>
       <p class="muted">${first?L('Your library is empty. Import a local JSON file or try a C program in the scratchpad.','目前没有题目。导入本机 JSON 文件，或在自由编程中编译第一段 C 代码。'):L('Completed','已完成')+' '+status+' / '+items.length+'　·　'+L('To review','待订正')+' '+items.filter(conditions.wrong).length}</p>
-      <div class="row wrap">${importBtn()}${scratchBtn()}</div></div>
+      <div class="row wrap">${importBtn()}${manageBtn()}${scratchBtn()}</div></div>
       <div class="motif" aria-hidden="true"><span>{</span><div><i></i><i></i><i></i><i></i><i></i></div><span>}</span></div>
     </section>
     ${onExam?`<div class="card padded row spread wrap margin"><b>${L('You have an exam in progress.','你有一场尚未交卷的考试。')}</b>${button('nav',onExam.until<=Date.now()?L('View results','查看成绩'):L('Resume exam','继续考试'),'Timer','primary','data-page="exam"')}</div>`:''}
@@ -453,6 +454,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.9.3',L('Manage libraries','题库管理'),L('Preview and delete individual imports. Shared items keep their progress.','逐份查看和删除导入的题库，保留共用题目及进度。')],
     ['2.9.2',L('Personal libraries and explanations','独立题库与可选解析'),L('Imported questions stay in your own folder. The AI prompt can ask for missing explanations.','导入题库按账号独立存放。复制提示词时可选是否补充缺少的解析。')],
     ['2.9.1',L('Setup and context menus','安装选项与右键菜单'),L('Choose whether to add a desktop shortcut. Search the web appears only when you select text.','安装时可选择创建桌面快捷方式。仅在选中文字后显示网页搜索。')],
     ['2.9.0',L('Search, menus and profiles','搜索、右键菜单与账号管理'),L('Filter your results, expand search or save the current code and notes together.','按分类缩小搜索范围、放大结果列表，或一次保存多处修改。')],
@@ -509,6 +511,7 @@ function userGuide(){
     [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web appears only for selected text. It opens Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。选中文字后才会显示“网页搜索”，点击后用默认浏览器打开必应。请勿选择私人内容。')],
     [L('Delete an account','删除账号'),L('Open Profile, choose Delete account and enter your password. Confirm only after saving anything you need elsewhere. The account, its imported material and its study data cannot be restored after deletion. Other accounts and original files are unaffected.','打开个人中心，点“删除账号”并输入当前密码。请先把需要的内容另存。确认后当前账号、导入的资料和学习数据将一并删除，无法撤销。其他账号和原始文件不受影响。')],
     [L('Copy AI prompt','复制 AI 提示词'),L('Select Ask AI to add missing explanations before copying the prompt if you want them. Original explanations are always kept. Check all generated content before importing.','在导入窗口，可先勾选“缺少解析时让 AI 补充”再复制提示词。已有解析会保留，缺少解析时显示“无”。请核对答案和解析后再导入。')],
+    [L('Manage libraries','题库管理'),L('In Manage libraries, select a library name to see its contents. Before you delete a library, check its name, number and item count. This removes items unique to that library and their practice records. Shared items and other profiles are unaffected.','在“题库管理”中，点题库名查看内容。核对题库名称、编号和删除数量后再确认。只在这份题库中的题目及相关练习记录会一并删除。共用题目和其他账号的数据不受影响。')],
     [L('Add material','导入资料'),L('Choose Import library and pick a UTF-8 JSON file in c-study/v1 format. Imports are private to the signed-in profile. Reimporting the same item preserves your work and can supply a missing explanation.','点击导入题库，选择 c-study/v1 格式的 UTF-8 JSON 文件。题库仅当前账号可见。重新导入相同题目可补齐解析，已保存的进度不变。')],
     [L('Read your results','看懂判题结果'),L('Samples test the examples in your file. Run all tests includes the additional local cases. For a wrong answer, compare the exact spacing and line breaks. For a timeout, check the loop condition.','测试样例只检查文件里的样例。本地判题还会运行额外用例。答案错误时注意空格与换行，运行超时时检查循环条件。')],
     [L('Practice and exams','练习与模考'),L('Choose instant checks or grade your complete answers together. For a mock exam, choose theory, coding or both. Code stays separate from practice until you submit. The timer continues while you are away. Select Resume to return. Only theory enters Review.','日常练习可即时判分或统一判分。模考可选理论和编程，考试代码与练习草稿独立，交卷后统一评分。暂离时继续计时，返回后点继续考试。错题本只收录理论题。')],
@@ -544,6 +547,7 @@ function find(initial=''){
     ['commitLog','Clock3',L('Commit history','全部提交'),'更新内容 本版更新 代码变更 提交记录 提交历史 commits changes updates'],
     ['help','CircleHelp',L('User guide','使用教程'),'使用教程 教程 帮助 快捷键 help guide shortcuts'],
     ['scratch','Terminal',L('Scratchpad','自由编程'),'自由编程 编辑器 scratchpad editor'],
+    ['manageBanks','FolderOpen',L('Manage libraries','题库管理'),'管理题库 查看题库 删除题库 导入记录 我的题库 题库列表 manage libraries delete library question bank'],
     ['import','Upload',L('Import library & AI prompt','导入题库与 AI 提示词'),'导入题库 导入 题库 AI提示词 提示词 文件转换 补充解析 题目解析 ai prompt import library explanation','#copyImportPrompt']];
   searchPanel({modal,open:showDialog,en:A.lang==='en',icon:ic,esc,inputId:'global',resultId:'matches',initial,limit:100,collect:words=>{
     const options=list.map(([,icon,label,terms],i)=>({
@@ -610,7 +614,7 @@ function restorePosition(previous){
   }
   replay();requestAnimationFrame(()=>requestAnimationFrame(replay));
 }
-async function go(page,id=null,resume=false){
+async function go(page,id=null,resume=false,changeBank=null){
   if(A.leaving||main.inert)return;
   if(A.busy){toast(L('Stop the running program before switching pages.','请先停止运行再切换页面。'));return}
   // While navigation is saving the outgoing draft, old controls may still
@@ -621,11 +625,25 @@ async function go(page,id=null,resume=false){
   try {
     await A.flush?.();await A.savingPrefs;
     remember();
+    const removed=changeBank?await changeBank():null;
     const previous=resume?positions.get(page):null;
     const home=await api('home');
     if(previous)id=previous.id;
     modal.close('cancel');
     A.dispose?.();
+    if(removed){
+      const gone=new Set(removed);
+      for(const item of gone){
+        forgetEdits('practice/'+item+'/');
+        for(const prefix of ['code/','notes/','in/'])forgetEdits(prefix+item,true);
+      }
+      for(const [key,state]of positions){
+        if(gone.has(state.id))positions.delete(key);
+        else state.seq=state.seq.filter(item=>!gone.has(item));
+      }
+      for(const filter of Object.values(sets))if(filter.group&&!home.items?.some(q=>q.group===filter.group))filter.group='';
+      clearIndex();
+    }
     A.home=home;
     if(!home.signed)return showAuth();
     A.user={name:home.name};A.lang=home.prefs.language;
@@ -655,7 +673,7 @@ Object.assign(actions,{
   help:userGuide,search:find,
   profile:()=>showDialog(L('Profile','个人中心'),`<div class="row"><span class="tile">${ic('UserRound')}</span><h2>${esc(A.user.name)}</h2></div>
     <p>${A.home.automatic?L('Automatic sign-in is on. Signing out turns it off.','已启用自动登录，退出账号后自动关闭。'):L('This is a local profile.','此账号仅用于本机。')}</p>
-    ${button('logout',L('Sign out or switch profile','退出或切换账号'),'LogOut')}
+    <div class="bankProfileChoices">${manageBtn()}${button('logout',L('Sign out or switch profile','退出或切换账号'),'LogOut')}</div>
     ${button('deleteAccount',L('Delete account','删除账号'),'Trash2','deleteAccountLink')}
     <div id="profileMessage" role="alert"></div>`,'profileDialog'),
   deleteAccount:()=>{
@@ -696,13 +714,14 @@ Object.assign(actions,{
     for(const k of Object.keys(sets))delete sets[k];
     A.home=home;A.sequence=[];modal.close();modal.replaceChildren();showAuth(false);
   },
+  manageBanks:()=>showLibraries(),
   import:()=>{
     if(A.busy)return toast(L('Stop the current run first.','请先停止运行。'));
     showDialog(L('Import library','导入题库'),`<p class="importAbout">${L('Choose a UTF-8 c-study/v1 JSON file with up to 2,500 items and 8 MiB. Only this profile sees the library. Deleting the profile removes it.','选择 c-study/v1 格式的 UTF-8 JSON 文件，最多 2500 条、8 MiB。题库仅当前账号可见，删除账号时一并删除。')}</p>
     <div id="importGuide"></div>
     <details class="importSpec"><summary>${L('View file format','查看文件格式')}</summary><p>${L('Each item needs a unique id, kind, group, title and prompt. The optional explanation field holds the solution notes. Reimporting an identical item can fill in a missing explanation. Other ID conflicts cancel the batch.','每项需提供唯一的 id，以及 kind、group、title 和 prompt。解析放在可选的 explanation 中。相同题目可重新导入以补齐解析，其他编号冲突会取消本次导入。')}</p>
     <pre>{"format":"c-study/v1","items":[{"id":"unit-01","kind":"boolean","group":"C","title":"C17","prompt":"9 % 2 == 1","answers":[true],"explanation":"9 = 4 × 2 + 1"}]}</pre></details>
-    <div class="row end margin">${button('close',L('Cancel','取消'))}${button('chooseImport',L('Choose JSON file','选择 JSON 文件'),'Upload','primary')}</div>`,'importDialog');
+    <div class="row end margin bankImporter">${manageBtn('manageEntry')}${button('close',L('Cancel','取消'))}${button('chooseImport',L('Choose JSON file','选择 JSON 文件'),'Upload','primary')}</div>`,'importDialog');
     importGuide($('#importGuide'),{en:A.lang==='en',icon:ic,rules:L(`Use {"format":"c-study/v1","items":[...]} with question objects in place of the ellipsis, 1 to 2,500 items and up to 8 MiB per file. Every item requires id, kind, group, title (a short title with the original number) and prompt (full question). Each id must be unique across all files. Use up to 64 ASCII letters, digits, dots, hyphens or underscores, starting with a letter or digit. Prefer stable IDs based on source, section and number. Use the optional explanation field for solution notes. Limit group, title, prompt and explanation to 96, 240, 64000 and 64000 UTF-8 bytes respectively. Use only fields supported by each kind.
 - With kind "choice" (single choice) or "multiple" (multiple choice), list 2 to 26 distinct nonempty strings in choices in their original order, each up to 4096 bytes, without repeating option letters. Use distinct zero-based indices in answers. For example, B maps to [1] and A and C to [0,2].
 - For "boolean" use answers [true] or [false]. For "fill" use an array of nonempty accepted strings for each blank in order in answers, such as [["2","2.0"],["x"]]. Allow up to 24 blanks and 12 verified variants per blank, each up to 1024 bytes. Matching is case-sensitive.
@@ -729,6 +748,29 @@ Object.assign(actions,{
   },
   viewItem:b=>go(b.dataset.page,b.dataset.id)
 });
+async function showLibraries(notice=''){
+  if(!A.home?.signed||A.closing||A.leaving||A.removing)return;
+  if(A.inPaper||A.busy)return toast(L('Leave the exam or stop the current run first.','请先暂离考试或停止运行。'));
+  if(modal.classList.contains('settings')&&A.confirmSettings&&!await A.confirmSettings())return;
+  const session=A.home.session;
+  const banks=await api('libraries',{},session);
+  if(A.home.session!==session||A.closing||A.leaving||A.inPaper)return;
+  const items=new Map(A.home.items.map(q=>[q.id,q]));
+  manageLibraries({modal,open:showDialog,icon:ic,esc,en:A.lang==='en',owner:A.home.name,banks,notice,uploadIcon:'Upload',
+    lookup:id=>items.get(id),add:()=>actions.import(),
+    remove:async request=>{
+      let done=false;
+      const job=go('home',null,false,async()=>{
+        if(A.home.session!==session||A.closing||A.inPaper)throw Error(L('The profile has changed.','当前账号已切换。'));
+        const result=await api('delete-library',request,session);
+        done=true;return result.removed;
+      });
+      A.removing=job;
+      try{await job}finally{A.removing=null}
+      if(!done)throw Error(L('Finish the current operation first.','请先完成当前操作。'));
+      if(A.home?.session===session&&!A.closing)await showLibraries(L('Library deleted','已删除题库'));
+    }});
+}
 $('#libraryFile').onchange=async e=>{
   const [file]=e.target.files;
   e.target.value='';
@@ -739,7 +781,7 @@ $('#libraryFile').onchange=async e=>{
     if(file.size>8388608)throw Error(L('Choose a file of 8 MiB or less.','请选择不超过 8 MiB 的文件。'));
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
     if(!A.home.signed||A.home.session!==session)return;
-    const result=await api('import',data,session);
+    const result=await api('import-file',{library:data,filename:file.name},session);
     if(A.home.session!==session)return;
     await go('home');
     toast(L('Imported ','新增 ')+result.inserted+L(' · Already present ','　已存在 ')+result.skipped+(result.updated?L(' · Explanations added ','　补充解析 ')+result.updated:''));

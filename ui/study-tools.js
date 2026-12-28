@@ -788,3 +788,150 @@ export function searchPanel({modal,open,en,icon,esc,inputId,resultId,initial,col
  field.value=typeof initial==='string'?initial:'';
  run();field.focus({preventScroll:true});
 }
+
+// The service supplies opaque library IDs for this session. Only user-visible
+// metadata and the existing question summaries are needed for browsing.
+export function manageLibraries({modal,open,icon,esc,en,uploadIcon='FileUp',owner,banks,lookup,add,remove,notice=''}){
+ const tr=(zh,us)=>en?us:zh;
+ const title=tr('题库管理','Manage libraries');
+ const addLabel=tr('导入题库','Import library');
+ const count=n=>tr(n+' 条',n+(n===1?' item':' items'));
+ const folderCount=n=>tr(n+' 个题库',n+(n===1?' library':' libraries'));
+ const fmt=new Intl.DateTimeFormat(en?'en-GB':'zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const rows=banks.map(b=>{
+   const groups=[...new Set(b.items.map(id=>lookup(id)?.group).filter(Boolean))];
+   const name=b.filename||(groups.length===1?groups[0]:tr('导入的题库','Imported library'));
+   const date=b.created?fmt.format(b.created):tr('旧版导入','Earlier import');
+   return {...b,name,date,groups,search:[name,date,...groups].join(' ').toLowerCase()};
+ });
+ const keyCount=new Set(rows.flatMap(b=>b.items)).size;
+ const meta=b=>[count(b.items.length),b.date,'#'+b.seq].join(' · ');
+ const launch=`<button type="button" class="btn primary" data-bank-add>${icon(uploadIcon,16)}${addLabel}</button>`;
+ let filter='',expanded='',position=0;
+ const pageSize=25;
+ const show=focusId=>{
+   open(title,`<div class="bankManager">
+    <div class="bankIntro">
+      <div class="bankOwner"><span class="bankAvatar">${icon('UserRound',19)}</span><div><strong>${esc(owner)}</strong>
+        <small>${esc(folderCount(rows.length))} · ${tr('共 '+keyCount+' 条内容',count(keyCount))}</small></div></div>
+      ${rows.length?launch:''}
+    </div>
+    ${notice?`<p class="bankNotice" role="status">${icon('Check',16)}${esc(notice)}</p>`:''}
+    ${rows.length?`<label class="bankFilter">${icon('Search',16)}<input type="search" aria-label="${tr('筛选题库','Filter libraries')}" placeholder="${tr('按文件名或分组查找','Search by filename or group')}" autocomplete="off"></label>
+        ${rows.some(b=>!b.created)?`<p class="bankLegacy">${tr('旧版没有记录文件名和时间，按原批次或分组列出。删除前请点开题库核对内容。','Earlier imports are listed by batch or group. The original filename and date were not recorded. Preview the items before deleting.')}</p>`:''}
+        <div class="bankList"></div>`:`<div class="bankEmpty"><span>${icon('FolderOpen',27)}</span>
+        <h3>${tr('还没有导入题库','No libraries yet')}</h3><p>${tr('在这个账号中导入的题库会显示在这里。','Libraries imported into this profile will appear here.')}</p>${launch}</div>`}
+    </div>`,'bankDialog');
+   notice='';
+   const host=modal.querySelector('.bankManager'),scroll=host.parentElement;
+   host.querySelector('[data-bank-add]').onclick=add;
+   if(!rows.length){host.querySelector('[data-bank-add]').focus();return}
+   const input=host.querySelector('input'),list=host.querySelector('.bankList');
+   function draw(){
+     const visible=rows.filter(b=>b.search.includes(filter.trim().toLowerCase()));
+     list.innerHTML=visible.map(b=>{
+       const more=expanded===b.id;
+       const group=b.groups.slice(0,2).join(' · ')+(b.groups.length>2?' +'+(b.groups.length-2):'');
+       const share=b.shared?tr('其中 '+b.shared+' 条与其他题库共用',b.shared+' shared with other libraries'):'';
+       return `<section class="bankRow" data-bank="${b.id}">
+        <div class="bankLine">
+          <button type="button" class="bankSummary" aria-expanded="${more}" aria-controls="items-${b.id}">
+            <span class="bankGlyph">${icon('FileJson',20)}</span>
+            <span class="bankTitle"><bdi title="${esc(b.name)}">${esc(b.name)}</bdi><small>${esc(meta(b))}</small>
+            ${group&&group!==b.name?`<small class="bankGroup">${esc(group)}</small>`:''}</span>
+            ${icon(more?'ChevronDown':'ChevronRight',16)}
+          </button>
+          <button type="button" class="bankDelete" aria-label="${esc(tr('删除题库 ','Delete library ')+b.name+' #'+b.seq)}">${icon('Trash2',16)}${tr('删除','Delete')}</button>
+        </div>
+        ${share?`<p class="bankShared">${esc(share)}</p>`:''}
+        <div id="items-${b.id}" class="bankPreview" ${more?'':'hidden'}></div>
+       </section>`;
+     }).join('')||`<p class="bankNoResults" role="status">${tr('没有匹配的题库','No matching libraries')}</p>`;
+     if(expanded){
+       const row=visible.find(b=>b.id===expanded);
+       if(row)preview(row,0);
+     }
+   }
+   function preview(b,start){
+     const target=host.querySelector('#items-'+b.id);
+     const end=Math.min(start+pageSize,b.items.length);
+     target.innerHTML=`<div class="bankPage"><span>${start+1}–${end} / ${b.items.length}</span>${b.items.length>pageSize?`<div>
+      <button type="button" class="btn small" data-prev ${start?'':'disabled'}>${tr('上一页','Previous')}</button>
+      <button type="button" class="btn small" data-next ${end===b.items.length?'disabled':''}>${tr('下一页','Next')}</button></div>`:''}</div>
+      <ol start="${start+1}">${b.items.slice(start,end).map(id=>{
+        const item=lookup(id);
+        return `<li><small>${esc(item?.group)}</small><div>${esc(item?.title||id)}</div></li>`;
+      }).join('')}</ol>`;
+     for(const [key,offset]of [['prev',-1],['next',1]]){
+       const btn=target.querySelector('[data-'+key+']');
+       if(btn)btn.onclick=()=>{
+         preview(b,start+offset*pageSize);
+         (target.querySelector('[data-'+key+']:enabled')||target.querySelector('button:enabled')).focus({preventScroll:true});
+         target.querySelector('ol').scrollTop=0;
+       };
+     }
+   }
+   input.value=filter;
+   input.oninput=()=>{filter=input.value;draw()};
+   list.onclick=e=>{
+      const button=e.target.closest('button.bankSummary,button.bankDelete');if(!button)return;
+      const b=rows.find(r=>r.id===button.closest('[data-bank]').dataset.bank);if(!b)return;
+      if(button.classList.contains('bankDelete')){position=scroll.scrollTop;return confirmRemoval(b)}
+      expanded=expanded===b.id?'':b.id;
+      const y=button.getBoundingClientRect().top;
+      draw();
+      const target=list.querySelector('[data-bank="'+b.id+'"] .bankSummary');
+      scroll.scrollTop+=target.getBoundingClientRect().top-y;
+      target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
+   };
+   draw();
+   if(focusId){
+     scroll.scrollTop=position;
+     list.querySelector('[data-bank="'+focusId+'"] .bankDelete')?.focus({preventScroll:true});
+   }else input.focus({preventScroll:true});
+ };
+ function confirmRemoval(b){
+   const exclusive=b.items.length-b.shared;
+   const impact=exclusive?tr(
+     '将删除仅属于这份题库的 '+exclusive+' 条内容及其练习记录、收藏和草稿。已交卷的考试保留原分数。',
+     'This will delete '+count(exclusive)+' found only in this library, along with the associated practice records, favorites and drafts. Completed exam scores will stay the same.'):
+     tr('这份题库中的内容均与其他题库共用，删除后仍可继续练习。','All items are shared with other libraries and will remain available.');
+   const keep=tr('其他题库、其他账号和原始文件不受影响。删除后无法撤销。','Other libraries, profiles and original files are unaffected. This cannot be undone.');
+   open(tr('删除这份题库？','Delete this library?'),`<div class="bankConfirm">
+     <div class="bankIdentity"><span class="bankGlyph">${icon('FileJson',21)}</span><div><bdi>${esc(b.name)}</bdi><small>${esc(meta(b))}</small><small>${esc(owner)}</small></div></div>
+     <p>${esc(impact)}</p>
+     ${b.shared&&exclusive?`<p>${tr('与其他题库共用的 '+b.shared+' 条内容和进度会保留。','Your progress on '+b.shared+' shared '+(b.shared===1?'item':'items')+' will be kept.')}</p>`:''}
+     <p class="bankKeep">${keep}</p>
+     <p class="bankProblem" role="alert" ${b.inUse?'':'hidden'}>${b.inUse?tr('未交卷的考试正在使用这份题库，请交卷后再删除。','An exam in progress uses this library. Submit it before deleting the library.'):''}</p>
+     <div class="bankChoices"><button type="button" class="btn" data-bank-cancel>${tr('取消','Cancel')}</button>
+       <button type="button" class="btn bankConfirmDelete" ${b.inUse?'disabled':''}>${icon('Trash2',16)}${tr('确认删除','Delete library')}</button></div>
+   </div>`,'bankConfirmDialog');
+   const node=modal.querySelector('.bankConfirm'),cancel=node.querySelector('[data-bank-cancel]'),submit=node.querySelector('.bankConfirmDelete');
+   let busy=false;
+   const detach=()=>{
+     modal.removeEventListener('cancel',onEscape);
+     modal.removeEventListener('close',detach);
+   };
+   const back=()=>{if(!busy){detach();show(b.id)}};
+   function onEscape(e){
+     if(!node.isConnected)return;
+     e.preventDefault();back();
+   }
+   modal.addEventListener('cancel',onEscape);
+   modal.addEventListener('close',detach,{once:true});
+   cancel.onclick=back;cancel.focus();
+   submit.onclick=async()=>{
+     if(busy||b.inUse||!modal.open||!node.isConnected)return;
+     busy=true;
+     const close=modal.querySelector('[data-act=close]');
+     cancel.disabled=submit.disabled=close.disabled=true;
+     try{await remove({id:b.id,confirmed:true,exclusive})}
+     catch(err){
+        if(!node.isConnected)return;
+        const msg=node.querySelector('.bankProblem');msg.hidden=false;msg.textContent=err.message;
+        busy=false;cancel.disabled=submit.disabled=close.disabled=false;cancel.focus();
+     }
+   };
+ }
+ show();
+}

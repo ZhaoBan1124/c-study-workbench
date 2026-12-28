@@ -106,7 +106,8 @@ actions.settings=()=>{
     <div class="cols" id="sizeFields" ${custom?'':'hidden'}><label>${L('Width (px)','宽度（像素）')}<input id="widthPx" type="number" required min="800" max="7680" value="${w||1280}"></label><label>${L('Height (px)','高度（像素）')}<input id="heightPx" type="number" required min="540" max="4320" value="${h||800}"></label></div>`:''}
     <div class="formRow"><span>${L('Zoom','界面缩放')}</span><div class="row">${button('zoomOut','−')}<span id="scaleValue">${actualZoom}%</span>${button('zoomIn','+')}</div></div>
     <label class="formRow">${L('Refresh rate','刷新率')}<select id="rate">${option(0,L('Automatic','自动')+(screenHz?' · '+Math.round(screenHz)+' Hz':''),p.hz)+rates.map(n=>option(n,n+' Hz',p.hz)).join('')}</select></label>
-    <div class="row spread wrap"><label class="check"><input type="checkbox" id="smooth" ${p.smooth?'checked':''}>${L('Smooth scrolling','平滑滚动')}</label>${button('apply',L('Apply settings','应用设置'),'Check','primary')}</div>`,'settings');
+    <div class="row spread wrap"><label class="check"><input type="checkbox" id="smooth" ${p.smooth?'checked':''}>${L('Smooth scrolling','平滑滚动')}</label>${button('apply',L('Apply settings','应用设置'),'Check','primary')}</div>
+    ${!A.inPaper?`<div class="row wrap spread margin">${button('manageBanks',L('Manage libraries','题库管理'),'FolderOpen','small')}</div>`:''}`,'settings');
   const done=$('.dialog-heading [data-act=close]');
   done.className='btn primary small';done.title=done.textContent=L('Done','完成');done.setAttribute('aria-label',done.title);
   let confirming=false;

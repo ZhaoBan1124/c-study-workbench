@@ -480,8 +480,17 @@ dialog.guide [data-act=guideSize]{margin-left:auto}
 #modal.profileDialog .dialog-body .row h2,.userHead strong{overflow-wrap:anywhere;min-width:0}
 #modal.profileDialog .dialog-body .row h2{flex:1}
 .userHead>div:last-child{min-width:0}
-#modal .deleteAccountLink{border:0;border-radius:0;border-top:1px solid var(--line);padding:14px 0 0;display:flex;align-items:center;justify-content:flex-start;gap:9px;background:none;box-shadow:none;width:100%;height:auto;min-height:0;margin-top:14px;font-size:14px;color:var(--red,var(--bad));font-weight:600;cursor:pointer}
-#modal .deleteAccountLink:hover{text-decoration:underline;text-underline-offset:3px}
+#modal .deleteAccountLink{
+ display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.45;white-space:normal;
+ background:transparent;color:var(--red,var(--bad));box-shadow:none;
+ width:100%;height:auto;min-height:38px;margin-top:16px;padding:8px 12px;
+ font-size:14px;font-weight:600;cursor:pointer;border-radius:9px;
+ border:1px solid color-mix(in srgb,currentColor 28%,var(--line))
+}
+#modal .deleteAccountLink:hover:not(:disabled),#modal .deleteAccountLink:focus-visible{
+ background:color-mix(in srgb,var(--red,var(--bad)) 9%,transparent);
+ color:var(--red,var(--bad));border-color:currentColor;text-decoration:none
+}
 .userBtns .userLine.exit{color:inherit}
 #modal.deleteModal{width:min(465px,94vw);max-width:96vw;max-height:94dvh}
 .removal{display:grid;gap:12px;font-size:14px;text-align:left;line-height:1.65;min-width:0;overflow-wrap:anywhere}
@@ -619,3 +628,88 @@ dialog.webLookup{width:min(445px,94vw);border-radius:16px;padding:0;border:1px s
 .fileChanges{list-style:none;padding:0}
 .fileChanges li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .fileChanges li code{overflow-wrap:anywhere}
+
+/* Import and library controls share the same sizing in the two languages. */
+#modal.bankDialog,#modal.bankConfirmDialog{
+  --bank-text:var(--text,var(--ink));--bank-faint:var(--sub,var(--muted));
+  --bank-accent:var(--on,var(--accent));--bank-tint:var(--pale,var(--tint));
+  --bank-surface:var(--paper,var(--card));--bank-low:var(--soft,var(--panel));
+  --bank-red:var(--red,var(--bad));
+  max-width:96vw;max-height:93dvh;width:min(690px,94vw);color:var(--bank-text)
+}
+#modal.bankConfirmDialog{width:min(490px,94vw)}
+#modal:is(.bankDialog,.bankConfirmDialog) :is(.modalBody,.dialog-body){
+  display:block;padding:20px 24px 24px;max-height:calc(93dvh - 65px);min-height:0;overflow:auto;overscroll-behavior:contain
+}
+.bankManager,.bankConfirm{display:grid;gap:15px;font-size:14px;line-height:1.55;min-width:0;overflow-wrap:anywhere;text-align:left}
+.bankManager :is(p,h3),.bankConfirm p{margin:0;line-height:inherit}
+.bankManager small,.bankConfirm small{display:block;font-size:12.5px;line-height:1.6;color:var(--muted);font-weight:400}
+.bankIntro,.bankOwner,.bankLine,.bankIdentity,.bankChoices,.bankPage,.bankPage>div,.bankNotice{display:flex;align-items:center;gap:10px;min-width:0}
+.bankIntro,.bankPage{justify-content:space-between}
+.bankIntro,.bankChoices{flex-wrap:wrap}
+.bankOwner{flex:1 1 130px}
+.bankOwner>div,.bankIdentity>div,.bankTitle{min-width:0}
+.bankOwner strong{display:block;font-size:16px;line-height:1.45}
+.bankAvatar,.bankGlyph,.bankEmpty>span{display:grid;place-items:center;flex:none;color:var(--bank-accent);background:var(--bank-tint);border-radius:10px;width:38px;height:38px}
+.bankAvatar{border-radius:50%;width:42px;height:42px}
+.bankNotice{padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--green,var(--ok)) 9%,var(--bank-surface));color:var(--green,var(--ok))}
+.bankManager svg,.bankConfirm svg,.btn>svg,.iconBtn>svg{flex-shrink:0}
+.bankFilter{position:relative;display:flex;align-items:center;min-width:0;margin:0}
+.bankFilter svg{position:absolute;left:13px;color:var(--muted);pointer-events:none}
+#modal .bankFilter input[type=search]{width:100%;height:39px;min-width:0;padding:7px 12px 7px 38px;background:var(--bank-low);color:var(--bank-text);border:1px solid var(--line);border-radius:9px;font-size:14px}
+#modal .bankFilter input[type=search]:focus{border-color:var(--bank-accent);outline:2px solid var(--bank-tint)}
+.bankList{display:grid;gap:10px;min-width:0}
+.bankRow{border:1px solid var(--line);border-radius:12px;min-width:0;background:var(--bank-surface)}
+.bankLine{padding:8px 12px 8px 8px;gap:8px}
+.bankManager .bankSummary,.bankManager .bankDelete{
+  display:flex;justify-content:flex-start;align-items:center;gap:10px;min-width:0;min-height:36px;font:inherit;line-height:1.5;
+  background:transparent;border:1px solid transparent;border-radius:8px;color:inherit;box-shadow:none;cursor:pointer
+}
+.bankManager .bankSummary{padding:6px;flex:1;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.bankTitle{display:grid;gap:3px;flex:1}
+.bankTitle bdi,.bankIdentity bdi{font-weight:650;font-size:15px;white-space:normal;overflow-wrap:anywhere}
+.bankSummary[aria-expanded=false] .bankTitle bdi{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.bankTitle .bankGroup{color:var(--bank-faint)}
+.bankSummary>svg{color:var(--muted)}
+.bankSummary:hover,.bankSummary[aria-expanded=true]{background:var(--bank-low)}
+.bankSummary:hover bdi,.bankSummary[aria-expanded=true] bdi{color:var(--bank-accent)}
+.bankManager .bankDelete{padding:6px 10px;gap:6px;white-space:nowrap;flex:none;color:var(--bank-red);border-color:color-mix(in srgb,currentColor 23%,transparent);font-size:13px;font-weight:600}
+.bankManager .bankDelete:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 9%,transparent)}
+.bankShared{padding:0 12px 11px 63px;color:var(--bank-accent);font-size:12.5px}
+.bankPreview{margin:0 15px 12px;border-top:1px solid var(--line);min-width:0}
+.bankPage{padding:10px 0 7px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;flex-wrap:wrap}
+.bankPage>div{gap:6px}
+.bankPreview ol{max-height:min(34dvh,260px);overflow:auto;margin:0;padding:0 6px 0 34px;scrollbar-gutter:stable}
+.bankPreview li{padding:7px 0 8px 3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bankPreview li::marker{font-size:13px;color:var(--muted)}
+.bankPreview li+li{border-top:1px solid var(--line)}
+.bankEmpty{display:grid;justify-items:center;text-align:center;padding:28px 8px 18px;gap:10px;border-top:1px solid var(--line)}
+.bankEmpty>span{width:54px;height:54px;border-radius:16px;margin-bottom:4px}
+.bankEmpty h3{font-size:17px}
+.bankEmpty p,.bankNoResults,.bankKeep{color:var(--bank-faint)}
+.bankNoResults{text-align:center;padding:24px 0}
+.bankEmpty .btn{margin-top:8px}
+.bankIdentity{padding:12px 14px;border-radius:11px;background:var(--bank-low)}
+.bankKeep,.bankLegacy{font-size:13px}
+.bankLegacy{color:var(--bank-faint);padding:10px 12px;background:var(--bank-low);border-radius:8px}
+.bankProblem{border-radius:8px;background:color-mix(in srgb,var(--bank-red) 8%,transparent);color:var(--bank-red);padding:10px 12px}
+.bankChoices{justify-content:flex-end;gap:10px;padding-top:3px}
+#modal .btn.bankConfirmDelete{color:white;background:#b4233c;border-color:#b4233c;box-shadow:none}
+#modal .btn.bankConfirmDelete:hover:not(:disabled){color:white;background:#951932;border-color:#951932}
+.bankImporter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#modal.importDialog .bankImporter .manageEntry{margin-right:auto}
+@media(max-width:510px){
+  #modal:is(.bankDialog,.bankConfirmDialog) :is(.modalBody,.dialog-body){padding:14px}
+  .bankLine{padding:7px;gap:5px}.bankLine .bankGlyph{display:none}.bankShared{padding-left:14px}
+  .bankSummary .bankTitle bdi{font-size:14px}.bankManager .bankDelete{padding:6px 8px}
+  .bankLine .bankSummary{gap:4px}.bankPreview{margin-inline:12px}.bankIntro .btn{padding-inline:12px}
+  #modal.importDialog .bankImporter .manageEntry{width:100%;margin:0}
+}
+@media(max-width:360px){
+ .bankChoices,.bankIntro{align-items:stretch}.bankIntro .btn,.bankChoices .btn{width:100%}
+ .bankChoices{flex-direction:column-reverse}.bankPage .btn{padding-inline:7px}
+}
+
+.bankProfileChoices{display:grid;gap:9px}
+.bankProfileChoices .btn{white-space:normal;line-height:1.45}
+.removedExamItem{color:var(--muted);font-weight:500;padding:14px 18px}
