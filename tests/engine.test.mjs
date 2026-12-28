@@ -256,3 +256,50 @@ test('multi-syllable search, alternative readings, tones, typos and exact text o
  assert.deepEqual(bestMatches(group,t=>matchScore(t,'nonexistent11')),[]);
  assert(!matchScore('运行','zzzzzzzz'));
 });
+
+test('confirmed deletion removes exactly one local profile and clears its saved state',t=>{
+  let db;
+  const dir=temp(t,()=>db?.close());
+  db=new Desk(dir);
+  const keep={name:'Mint',password:randomUUID(),create:true,automatic:true};
+  const drop={name:'Slate',password:randomUUID(),create:true,automatic:true};
+  const seed=user=>{
+    db.sign(user);db.import(library());
+    db.edit('ribbon',{star:true,source,input:'m',notes:user.name});
+    db.edit('@scratch',{source,input:'m',notes:user.name});
+    db.mark(db.item('ink'),'quiz',[1]);db.visit('palette');
+    db.startExam({groups:[db.item('ink').group],types:['choice'],minutes:12,count:1});
+    return db.owner;
+  };
+  const first=seed(keep);
+  const before=db.home();db.signOut();
+  const second=seed(drop),session=db.session;
+  const confirm={confirmed:true,current:drop.password};
+  const tally=owner=>['draft','library','event','daily_lesson','exam'].map(k=>db.one('SELECT count(*) AS n FROM '+k+' WHERE owner=?',owner).n);
+  const counts=tally(second);
+  assert(counts.every(x=>x>0));
+  for(const payload of [{current:drop.password},{confirmed:true,current:keep.password},{...confirm,id:first}])
+    assert.throws(()=>db.deleteCurrent(payload));
+  db.db.exec("CREATE TEMP TRIGGER reject_change BEFORE DELETE ON profile BEGIN SELECT RAISE(ABORT,'test'); END");
+  assert.throws(()=>db.deleteCurrent(confirm));
+  assert.equal(db.session,session);
+  assert.deepEqual(tally(second),counts);
+  db.db.exec('DROP TRIGGER reject_change');
+  const result=db.deleteCurrent(confirm);
+  assert(result.deleted&&!result.signed&&result.exists);assert.notEqual(db.session,session);
+  assert(!db.setting('automatic'));assert(tally(second).every(x=>x===0));
+  assert.deepEqual(tally(first),counts);
+  assert(!db.one('SELECT 1 FROM profile WHERE id=?',second));
+  db.close();db=new Desk(dir);assert(!db.home().signed);
+  assert.throws(()=>db.sign({...drop,create:false}));
+  const remaining=db.sign({...keep,create:false});
+  assert.deepEqual(remaining.items,before.items);assert.deepEqual(remaining.stats,before.stats);
+  assert.equal(db.state(db.item('ribbon')).notes,keep.name);
+  db.signOut();const fresh=db.sign(drop);
+  assert(!fresh.items.length&&!fresh.exam&&!fresh.stats.attempts&&fresh.session!==session);
+  assert.equal(db.state(db.item('@scratch')).notes,'');
+  db.deleteCurrent(confirm);
+  db.sign({...keep,create:false});
+  assert.equal(db.deleteCurrent({confirmed:true,current:keep.password}).exists,false);
+  assert.equal(db.one('PRAGMA integrity_check').integrity_check,'ok');
+});

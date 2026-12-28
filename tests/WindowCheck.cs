@@ -67,6 +67,17 @@ class WindowCheck {
                 string folder=AppDomain.CurrentDomain.BaseDirectory;
                 var exe=Assembly.LoadFrom(Path.Combine(folder,"payload","CStudyWorkbench.exe"));
                 var type=exe.GetType("StudyWindow",true);
+                var method=type.GetMethod("SearchAddress",BindingFlags.Static|BindingFlags.NonPublic);
+                if(method==null)throw new Exception("Search handler missing");
+                string phrase="a+b & C / 文字?#";
+                var destination=(Uri)method.Invoke(null,new object[]{phrase});
+                if(destination.Scheme!="https"||destination.Host!="www.bing.com"||destination.AbsolutePath!="/search"||
+                   destination.Query!="?q="+Uri.EscapeDataString(phrase)||destination.Fragment!="")
+                    throw new Exception("Web search should encode the user's words as one term");
+                foreach(var empty in new[]{"", "   ", "a\nb",new string('x',513)}){
+                    if(method.Invoke(null,new object[]{empty})!=null)throw new Exception("Only one short search term is supported");
+                }
+                Console.WriteLine("PASS default-browser HTTPS search address, delimiters and character limits");
                 form=(Form)Activator.CreateInstance(type,new object[]{url,"suite",wake,true});
                 form.ShowInTaskbar=false;form.Opacity=0;
                 web=form.Controls.OfType<WebView2>().Single();
