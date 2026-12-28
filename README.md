@@ -1,10 +1,10 @@
 # C Study Workbench
 
-**v2.9.2-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.9.3-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.2-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.3-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## In this Demo
 
@@ -25,7 +25,7 @@ Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `z
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.9.2-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.9.3-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -36,6 +36,14 @@ With the cursor in code, notes or test input, press Ctrl+F to find, Ctrl+H to re
 In code, Ctrl+D duplicates a selection or line. Alt+Shift+Up or Down moves lines. Ctrl+/ toggles line comments and Ctrl+Shift+/ toggles block comments. Shift+Enter inserts a line below, Ctrl+Alt+Enter inserts one above, Ctrl+Alt+I reindents and Ctrl+Shift+K deletes lines. Ctrl+Shift+U changes letter case. Ctrl+R also opens Replace. In notes and test input, Shift+F3 cycles through letter cases. Ctrl+Y always means redo. These shortcuts stay inside the focused editor.
 
 The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. The imported content for each account is in `libraries\<profile-id>\library.sqlite3` under that folder. The app uses a separate ID for each account. Existing imports are copied, verified and then removed from the earlier shared table. Deleting a profile also removes its own library. Files chosen for import are never deleted. Exit the app before backing up the entire profiles folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
+
+## Manage libraries
+
+Open **Manage libraries** from Home or Profile, or search for it with Ctrl+K. Filter by filename or group and select a name to preview the contents.
+
+Importing the same file with the same items twice does not create a second library. Files with the same name but different items remain separate. Older imports without filenames or dates appear by saved batch, or by group when batch records are unavailable.
+
+The confirmation shows how many items will be removed. Deletion is permanent and clears items unique to the library, including their practice records, favorites and drafts. Shared items, other libraries, other profiles and original files are unaffected. Completed exams keep their scores. Finish any open exam that uses these items first.
 
 ## Import local material
 
@@ -85,7 +93,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.9.2-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.9.3-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -128,6 +136,12 @@ Use `npm start` to try the browser interface with a separate development profile
 
 - 首次安装时默认勾选“创建桌面快捷方式”。取消勾选仍可从开始菜单打开。修复或更新时会记住选择，已有快捷方式不会因取消勾选而被删除。
 - “开发者”页恢复“项目进度”和“提交记录”。可展开版本路线，在“全部提交”中查看每次更新的文件变化。已安装的版本可离线查看对应的公开记录。
+
+在首页或个人中心打开“题库管理”，也可以按 Ctrl+K 搜“题库管理”。按名称或分组筛选，点题库名展开内容。
+
+同一文件再次导入相同题目不会建立重复题库。同名但题目不同的文件分开列出。早期版本未记录的文件名和时间无法还原，按原批次列出。更早没有批次记录的资料按原分组显示。
+
+删除前会提示受影响的数量。仅属于该题库的题目、练习记录、收藏和草稿会一起删除。共用题目、其他题库、其他账号和原始文件保留。已交卷的考试保留分数。如果未交卷的考试还需要这些题目，请先交卷。删除后无法撤销。
 
 在导入窗口点“复制 AI 提示词”，粘贴到 AI 对话中，附上试卷、截图或答案表即可发送。提示词会要求 AI 先解答缺少答案的题目，再校对、合并去重并生成 questions.json。请先去掉个人信息，只分享有权使用的资料。核对结果，尤其是标有“AI 推导，待核对”的答案，再选择生成的 JSON 文件导入。应用不会替你上传资料。
 
