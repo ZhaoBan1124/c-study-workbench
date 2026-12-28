@@ -1,14 +1,21 @@
 # C Study Workbench
 
-**v2.7.4-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.8.0-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.7.4-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.8.0-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+
+## In this Demo
+
+- Use Ctrl+K to open pages, settings and local material. Search understands pinyin. In the editor, near matches help you navigate, while replacements always require exact text.
+- Choose instant feedback for single selections, or grade the answered items in your current set together. Only theory enters Review. Select a ring in Stats to see the day’s lessons and graded attempts.
+- Build a mock exam from theory, coding or both. Each section has its own filters and count. All tasks have equal weight. Code is checked against every local case when the whole paper is submitted. Your normal work stays separate. Leave for now keeps the timer running. Select Resume exam when ready.
+- Open Coding plans in Learn to edit the notes in a task’s Notes tab. Ctrl+S saves the active field. Word wrap is in the editor toolbar.
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.7.4-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.8.0-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -64,7 +71,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.7.4-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.8.0-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -110,8 +117,15 @@ Use `npm start` to try the browser interface with a separate development profile
 
 - 点击“自由编程”即可从空白编辑器开始。按 Ctrl+Enter 运行，Ctrl+Z 撤销，Ctrl+Y 或 Ctrl+Shift+Z 重做。代码、测试输入和笔记分开记录。
 - 点击“导入题库”选择符合上方格式的 UTF-8 JSON 文件。每份资料最多 8 MiB，最多 2,500 条。选项编号从 0 开始，`samples` 存放样例，`tests` 存放本地用例。导入只在本机进行。
-- 模拟考试可以同时勾选多个分组与题型，暂时离开不会暂停计时。重置进度会保留已有记录、代码和笔记。
+- 模考可分别勾选理论和编程范围，提交试卷或到时统一判分。暂离不暂停计时，返回后选择继续考试。程序试错不会进入错题本。
+- 练习可即时或统一判分。点统计页的环图查看每日明细。基础学习的编程构思和对应草稿本同步，换行按钮位于编辑器中。按 Ctrl+K 可搜索题目、设置、页面和课程，也支持拼音。
 - 本机资料位于 `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`。请关闭程序后再备份完整目录。数据文件没有加密，不要在共用电脑上启用自动登录。
 - 下载核验方法见上方说明。签名用于核实发布来源和文件完整性，不能代替安全检查，也不表示 Windows 已验证发布者。
 
-© 2026 C Study Workbench contributors.
+## License
+
+© 2026 ZhaoBan · C Study Workbench
+
+Original project software is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution, license boundaries and Windows distribution details. This license does not change the terms of third-party components, imported study materials, personal data or trademarks.
+
+项目自有软件采用 Apache-2.0。第三方组件、标识、用户导入的资料和个人内容保留原有权利与使用条件。

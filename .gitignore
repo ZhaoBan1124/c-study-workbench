@@ -26,3 +26,7 @@
 !/tests/*.mjs
 !/tests/*.ps1
 !/tests/*.cs
+!/LICENSE
+!/NOTICE
+!/THIRD_PARTY_NOTICES.md
+!/ui/*.mjs
