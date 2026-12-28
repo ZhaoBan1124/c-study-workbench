@@ -13,6 +13,12 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步 2.9.6-Demo 窗口和安装信息": "Update Windows version information for 2.9.6-Demo",
+  "区分登录页和各账号的偏好设置": "Separate sign-in and account preferences",
+  "核验账号设置隔离及覆盖安装的保留选择": "Verify account preferences and data retention during upgrades",
+  "补齐安装选项的双语记录及构建检查": "Update bilingual setup history and build checks",
+  "更新前可选择保留全部账号和数据或输入文字确认清除": "Offer a choice to keep all profiles or confirm removal by typing",
+  "发布 2.9.6-Demo，说明覆盖更新的个人数据选项": "Release 2.9.6-Demo with data retention options for upgrades",
   "同步 2.9.5-Demo 窗口和安装信息": "Update Windows version information for 2.9.5-Demo",
   "补齐开发者页版本标记的双语提交说明": "Add bilingual history entries for the release badge",
   "核验版本标记、双栏对齐与全部版本入口": "Verify the stage badge, card alignment and access to the full history",

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 
 const files=[
   '.gitattributes','.gitignore','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','.github/workflows/release.yml','README.md','package.json','package-lock.json',
-  ...['Desktop.manifest','Host.cs','IconBuild.cs','Install.cs','MonitorTiming.cs','RuntimeInstall.cs',
+  ...['Desktop.manifest','Host.cs','IconBuild.cs','Install.cs','ProfileData.cs','MonitorTiming.cs','RuntimeInstall.cs',
     'StudyWindow.cs','WindowFit.cs','Workbench.nsi'].map(x=>'desktop/'+x),
   ...['compiler','judge','library','runner','server','store'].map(x=>'engine/'+x+'.mjs'),
   ...['audit.mjs','build.ps1','bundle.mjs','payload.mjs','runtime-pins.json'].map(x=>'scripts/'+x),

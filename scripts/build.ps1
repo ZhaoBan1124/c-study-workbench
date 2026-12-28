@@ -142,6 +142,7 @@ $config=@'
 [IO.File]::WriteAllText($main+'.config',$config,$utf8)
 & node scripts/payload.mjs $Inputs
 if ($LASTEXITCODE) { throw 'Payload audit failed.' }
+Invoke-Compile (Join-Path $Build 'ProfileData.exe') @('/target:winexe','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/win32manifest:desktop\Desktop.manifest','desktop\ProfileData.cs')
 Invoke-Compile (Join-Path $Build 'Install.exe') @('/target:exe',"/resource:$Build\payload.txt,payload.txt",'desktop\Install.cs')
 Invoke-Compile (Join-Path $Build 'RuntimeInstall.exe') @('/target:exe','desktop\RuntimeInstall.cs')
 Copy-Checked (Join-Path $App 'WebView2Loader.dll') (Join-Path $Build 'WebView2Loader.dll')
