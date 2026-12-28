@@ -1,10 +1,17 @@
 # C Study Workbench
 
-**v2.9.5-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.9.6-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.5-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.6-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+
+### Data choices during an update
+
+During an update, setup detects existing profiles and selects “Keep all accounts and data” by default. The language of the sign-in screen is independent. Each account retains its own language, theme, zoom, frame rate, editor and grading preferences.
+
+Clearing the box opens a confirmation dialog. Type “I CONFIRM DELETION OF ALL ACCOUNTS AND DATA” exactly. After confirming, you can still recheck the box or cancel setup. Choosing “Reset data” permanently removes all accounts shared by Workbench Demo copies for this Windows user after a successful update. This includes sign-in information, settings, imported libraries and explanations, progress, mistakes, favorites, code, input, notes, exercises, exam history and unsubmitted answers. No backup is created. Source files and separate backups are unaffected. Silent updates keep all data.
+
 
 ## In this Demo
 
@@ -25,7 +32,7 @@ Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `z
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.9.5-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.9.6-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -35,7 +42,7 @@ With the cursor in code, notes or test input, press Ctrl+F to find, Ctrl+H to re
 
 In code, Ctrl+D duplicates a selection or line. Alt+Shift+Up or Down moves lines. Ctrl+/ toggles line comments and Ctrl+Shift+/ toggles block comments. Shift+Enter inserts a line below, Ctrl+Alt+Enter inserts one above, Ctrl+Alt+I reindents and Ctrl+Shift+K deletes lines. Ctrl+Shift+U changes letter case. Ctrl+R also opens Replace. In notes and test input, Shift+F3 cycles through letter cases. Ctrl+Y always means redo. These shortcuts stay inside the focused editor.
 
-The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. The imported content for each account is in `libraries\<profile-id>\library.sqlite3` under that folder. The app uses a separate ID for each account. Existing imports are copied, verified and then removed from the earlier shared table. Deleting a profile also removes its own library. Files chosen for import are never deleted. Exit the app before backing up the entire profiles folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
+The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. The imported content for each account is in `libraries\<profile-id>\library.sqlite3` under that folder. The app uses a separate ID for each account. Existing imports are copied, verified and then removed from the earlier shared table. Deleting a profile also removes its own library. Files chosen for import are never deleted. Exit the app before backing up the entire profiles folder. Repairs keep profiles by default. Uninstalling the program leaves profiles in place. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
 
 ## Switch profiles
 
@@ -97,7 +104,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.9.5-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.9.6-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -134,6 +141,12 @@ npm run test:ui
 Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The workflow builds on standard GitHub-hosted runners for this public project, signs releases with the workflow identity and publishes only new Demo tags as prereleases. An existing tag is never overwritten. The app includes third-party notices in `notices`.
 
 ## 简体中文
+
+### 覆盖安装的数据选择
+
+覆盖安装检测到已有账号和数据时，会显示“账号和数据”。默认勾选“保留全部账号和数据”。语言、主题、缩放、刷新率、编辑器和判分设置按账号保存。登录页的语言独立，切换登录页语言不会改写已有账号的设置。
+
+取消勾选时，必须在弹窗中完整输入“我确认删除全部账号和数据”。点“确认清除”后，仍可重新勾选保留或取消安装。只有选择“更新并清除”并成功更新后，才会永久删除当前 Windows 用户下各个 Workbench Demo 副本共用的所有账号、登录信息、各账号的配置和设置、导入题库与解析、进度、错题、收藏、代码、输入、笔记、练习与考试记录和未交卷答案。不会自动创建备份。原始导入文件和另存的备份不受影响。静默更新保留数据。
 
 题目解析是可选项。勾选“缺少解析时让 AI 补充”再复制提示词，会要求 AI 只补写缺失的解析。不勾选时，缺少解析的题目直接导入并显示“无”。两种模式都保留已有解析。此选项只影响提示词，不会在导入时联网或自动生成内容。
 导入文件可使用字符串字段 `explanation`。相同题目可补充原先没有的解析，不重置作答和收藏。导入的数据保存在当前账号的独立题库目录中，其他账号看不到。删除账号会清理它的题库文件，不触碰原始 JSON 或其他账号。迁移时复制整个 `profiles` 文件夹。
