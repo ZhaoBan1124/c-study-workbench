@@ -65,6 +65,24 @@ try{
     # private temporary directory. It does not install prerequisites or register an app.
     Invoke-Component $installer '/S /CHECKONLY'
     Write-Output 'Offline installer passed self-check.'
+    # Windows sometimes supplies an 8.3 alias as TEMP. Exercise the installer
+    # through such an alias without changing user or machine configuration.
+    $longTemp=Join-Path $tmp 'Temporary workspace'
+    [void][IO.Directory]::CreateDirectory($longTemp)
+    $shortTemp=(New-Object -ComObject Scripting.FileSystemObject).GetFolder($longTemp).ShortPath
+    if($shortTemp -and $shortTemp.Contains('~') -and $longTemp.Length -lt 134){
+        $beforeTemp=$env:TEMP
+        $beforeTmp=$env:TMP
+        try{
+            $env:TEMP=$shortTemp
+            $env:TMP=$shortTemp
+            Invoke-Component $installer '/S /CHECKONLY'
+            Write-Output 'Installer passed Windows short path check.'
+        }finally{
+            $env:TEMP=$beforeTemp
+            $env:TMP=$beforeTmp
+        }
+    }
     $apply=Join-Path $root 'build/Install.exe'
     $installed=Join-Path $tmp 'candidate'
     $quoted='"'+$installed+'"'

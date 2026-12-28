@@ -160,7 +160,7 @@ try{
 }finally{
   if(browser)await browser.close();
   app.close();
-  const dir=realpathSync(root);
-  if(dirname(dir)===realpathSync(tmpdir())&&/^cw-ui-[A-Za-z0-9]{6}$/.test(basename(dir)))
+  const dir=realpathSync.native(root);
+  if(dirname(dir)===realpathSync.native(tmpdir())&&/^cw-ui-[A-Za-z0-9]{6}$/.test(basename(dir)))
     rmSync(dir,{recursive:true,force:true,maxRetries:5});
 }

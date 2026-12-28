@@ -12,7 +12,7 @@ import {FrameClock} from '../ui/frame.js';
 import {library,source} from './fixtures.mjs';
 const temp=(t,dispose)=>{
   const dir=mkdtempSync(join(tmpdir(),'cw-qa-'));
-  t.after(()=>{dispose();const absolute=realpathSync(dir);if(dirname(absolute)!==realpathSync(tmpdir())||!/^cw-qa-[a-z0-9]{6}$/i.test(basename(absolute)))throw Error('Unexpected temporary folder');rmSync(absolute,{recursive:true,force:true,maxRetries:4})});
+  t.after(()=>{dispose();const absolute=realpathSync.native(dir);if(dirname(absolute)!==realpathSync.native(tmpdir())||!/^cw-qa-[a-z0-9]{6}$/i.test(basename(absolute)))throw Error('Unexpected temporary folder');rmSync(absolute,{recursive:true,force:true,maxRetries:4})});
   return dir;
 };
 test('empty workspace, independent profiles and offline persistence',t=>{

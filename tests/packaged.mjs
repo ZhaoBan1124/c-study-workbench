@@ -8,8 +8,8 @@ import {library,source} from './fixtures.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 
-const tmp=realpathSync(process.env.CW_TEST_ROOT);
-assert.equal(dirname(tmp),realpathSync(tmpdir()));
+const tmp=realpathSync.native(process.env.CW_TEST_ROOT);
+assert.equal(dirname(tmp),realpathSync.native(tmpdir()));
 assert.match(basename(tmp),/^cw-check-[0-9a-f]{32}$/);
 const web=await start(join(tmp,'packaged'));
 try{
