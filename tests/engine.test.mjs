@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,realpathSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,dirname,basename} from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {start} from '../engine/server.mjs';
+import {Desk} from '../engine/store.mjs';
+import {Judge,compare} from '../engine/judge.mjs';
+import {parseLibrary,grade} from '../engine/library.mjs';
+import {FrameClock} from '../ui/frame.js';
+import {library,source} from './fixtures.mjs';
+const temp=(t,dispose)=>{
+  const dir=mkdtempSync(join(tmpdir(),'cw-qa-'));
+  t.after(()=>{dispose();const absolute=realpathSync(dir);if(dirname(absolute)!==realpathSync(tmpdir())||!/^cw-qa-[a-z0-9]{6}$/i.test(basename(absolute)))throw Error('Unexpected temporary folder');rmSync(absolute,{recursive:true,force:true,maxRetries:4})});
+  return dir;
+};
+test('empty workspace, independent profiles and offline persistence',t=>{
+  let db;
+  const root=temp(t,()=>db?.close());
+  db=new Desk(root);
+  const alice={name:'Ink',password:randomUUID(),create:true,automatic:true};
+  assert.equal(db.home().exists,false);
+  assert.deepEqual(db.sign(alice).items,[]);
+  assert.equal(db.item('@scratch').kind,'scratch');
+  assert.deepEqual(db.import(library()),{inserted:7,skipped:0});
+  assert.deepEqual(db.import(library()),{inserted:0,skipped:7});
+  db.edit('ribbon',{star:true,notes:'polish',source,input:'2'});
+  db.preferences({language:'zh',hz:30,assist:2});
+  assert.equal(db.mark(db.item('ink'),'quiz',[0]),'FAIL');
+  assert.equal(db.list().find(i=>i.id==='ink').status,'wrong');
+  db.edit('ink',{reset:true});
+  assert.equal(db.history().rows.length,1);
+  db.close();db=new Desk(root);
+  assert.equal(db.home().prefs.hz,30);
+  assert.equal(db.home().signed,true);
+  assert.equal(db.state(db.item('ribbon')).notes,'polish');
+  db.signOut();db.sign({...alice,name:'Everyday',password:randomUUID()});
+  assert.deepEqual(db.list(),[]);
+  assert.equal(db.history().rows.length,0);
+  assert.throws(()=>db.item('ribbon'));
+  db.signOut();
+  assert.throws(()=>db.sign({...alice,create:false,password:randomUUID()}));
+  db.sign({...alice,create:false,automatic:false});
+  assert.equal(db.state(db.item('ribbon')).source,source);
+  db.close();db=new Desk(root);
+  assert.equal(db.home().signed,false);
+});
+test('invalid import or conflicting ID rolls back the entire batch',t=>{
+  let desk;desk=new Desk(temp(t,()=>desk?.close()));
+  desk.sign({create:true,name:'QA',password:randomUUID()});
+  const first=library().items[0];
+  desk.import({format:'c-study/v1',items:[first]});
+  assert.throws(()=>desk.import({format:'c-study/v1',items:[library().items[1],{...first,prompt:'changed'}]}));
+  assert.equal(desk.list().length,1);
+  for(const obj of [
+    {items:[]},{format:'c-study/v1',items:[first,first]},
+    {format:'c-study/v1',items:[{...first,extra:'x'}]},
+    {format:'c-study/v1',items:[{...first,example:'a'.repeat(16385)}]},
+    {format:'c-study/v1',items:[{...library().items[2],answers:[0,0]}]},
+    {format:'c-study/v1',items:[{...library().items[5],tests:[],samples:[]}]}
+  ])assert.throws(()=>parseLibrary(obj));
+});
+test('four answer formats, exact matching and alternative spellings',()=>{
+  const [,a,b,c,d]=parseLibrary(library());
+  for(const [q,v,w] of [[a,[1],[0]],[b,[2,0],[2]],[c,[false],[]],[d,[' Satin ','dusk'],['satin','Dusk']]]){
+    assert.equal(grade(q,v),true);assert.equal(grade(q,w),false);
+  }
+  assert.equal(compare('glaze\r\n','glaze'),true);
+  assert.equal(compare('glaze ','glaze'),false);
+  assert.equal(compare('glaze','glaze',true),false);
+  assert.equal(compare('glaze\n\n','glaze'),false);
+});
+test('exam filtering, resume, grading and timer expiry',t=>{
+  let db;db=new Desk(temp(t,()=>db?.close()));
+  db.sign({create:true,name:'Exam',password:randomUUID()});db.import(library());
+  const spec={groups:['Studio','Workshop'],types:['choice','boolean'],minutes:10,count:99};
+  let exam=db.startExam(spec);
+  assert.equal(exam.items.length,2);assert(!exam.items.some(i=>'answers' in i));
+  assert.throws(()=>db.startExam(spec));
+  for(const [i,q] of exam.items.entries())db.examAction({key:exam.key,index:i,flag:true,answer:q.kind==='boolean'?[false]:[1]});
+  assert.deepEqual(db.examAction().flags,[true,true]);
+  const result=db.examAction({finish:true});
+  assert.equal(result.score,100);
+  assert.equal(db.detail(result.record).ids.length,2);
+  exam=db.startExam({...spec,groups:['Studio']});
+  assert.equal(exam.ids.length,1);
+  const expired=db.currentExam();expired.until=Date.now()-500;
+  db.write('UPDATE exam SET body=? WHERE owner=?',JSON.stringify(expired),db.owner);
+  const closed=db.examAction({key:exam.key,index:0,answer:[1]});
+  assert.equal(closed.expired,true);
+  assert.equal(closed.score,0);assert(!db.currentExam());
+});
+test('frame pacing honors 30, 60, 165 and 320 Hz targets',()=>{
+  for(const hz of [30,60,165,320]){
+    let callback,frames=0;
+    const clock=new FrameClock(fn=>{callback=fn;return 1},()=>{});
+    clock.configure(hz,320);
+    function tick(){frames++;clock.request(tick)}
+    clock.request(tick);
+    for(let i=0;i<3200;i++)callback(i*1000/320);
+    assert(Math.abs(frames-10*hz)<=1);
+  }
+});
+test('Clang C17 and isolated execution across programs, drivers and all verdicts',async t=>{
+  const judge=new Judge();t.after(()=>judge.close());
+  const [q,fn]=parseLibrary(library()).slice(-2);
+  const cases=[
+    [q,source,'judge','AC'],[fn,fn.solution,'judge','AC'],[q,source.replace('ribbon','brim'),'judge','WA'],
+    [q,'int main(void) {','judge','CE'],[q,'int main(void){return 3;}','judge','RE'],
+    [q,'int main(void){for(;;){} }','judge','TLE'],
+    [q,'#include <stdio.h>\nint main(void){ for(int i=0;i<140000;i++)putchar(42); }','judge','RE'],
+    [q,source,'sample','AC'],[q,source,'inspect','CHECKED']
+  ];
+  for(const [item,code,mode,verdict] of cases){
+    const v=await judge.run(item,code,mode);
+    assert.equal(v.verdict,verdict);
+    if(verdict==='AC')assert.equal(v.passed,v.total);
+  }
+  const out=await judge.run(q,source,'custom','84');
+  assert.equal(out.verdict,'OK');assert.equal(out.cases[0].stdout,'ribbon.84\n');
+  const abort=new AbortController();
+  const run=judge.run(q,'int main(void){for(;;){} }','custom','',abort.signal);
+  setTimeout(()=>abort.abort(),30);
+  await assert.rejects(run);
+  assert.equal((await judge.run(fn,fn.solution,'judge')).verdict,'AC');
+});
+test('local HTTP workflow uses a disposable workspace and a fresh session',async t=>{
+  let app;app=await start(temp(t,()=>app?.close()));
+  const post=async(path,data={},session='')=>{
+    const r=await fetch(app.url+'api/'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:new URL(app.url).origin,'X-Desk':session},body:JSON.stringify(data)});
+    return {status:r.status,value:await r.json()};
+  };
+  const home=await post('home');
+  assert.equal(home.value.signed,false);
+  const auth=await post('sign',{create:true,name:'Workshop',password:randomUUID()},home.value.session);
+  assert.equal(auth.value.items.length,0);
+  const s=auth.value.session;
+  assert.equal((await post('import',library(),s)).value.inserted,7);
+  assert.equal((await post('answer',{id:'ink',answer:[1]},s)).value.verdict,'PASS');
+  const run=await post('run',{id:'ribbon',mode:'judge',source,input:''},s);
+  assert.equal(run.value.verdict,'AC');
+  assert.equal((await post('history',{},s)).value.rows.length,2);
+  assert.equal((await post('logout',{},s)).value.signed,false);
+  assert.equal((await post('history',{},s)).status,400);
+});

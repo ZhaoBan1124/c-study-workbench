@@ -1,0 +1,108 @@
+// This fixture opens our own window class against a disposable local profile.
+// The form is never activated or made visible.
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+class WindowCheck {
+    readonly ApplicationContext loop=new ApplicationContext();
+    Form form;
+    WebView2 web;
+    int result=1;
+    string url;
+    Task<string> Eval(string code){return web.CoreWebView2.ExecuteScriptAsync(code);}
+    async Task Wait(string condition,string name){
+        for(int i=0;i<230;i++){
+            if(!form.IsDisposed&&web.CoreWebView2!=null&&await Eval("Boolean("+condition+")")=="true"){
+                if(form.Visible)throw new Exception("This form must stay hidden");
+                Console.WriteLine("PASS "+name);return;
+            }
+            await Task.Delay(60);
+        }
+        throw new Exception("No response for "+name);
+    }
+    Task<string> Click(string selector){return Eval("document.querySelector('"+selector+"').click()");}
+    async void Test(object sender,EventArgs args){
+        Application.Idle-=Test;
+        using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset)){
+            try{
+                string folder=AppDomain.CurrentDomain.BaseDirectory;
+                var exe=Assembly.LoadFrom(Path.Combine(folder,"payload","CStudyWorkbench.exe"));
+                var type=exe.GetType("StudyWindow",true);
+                form=(Form)Activator.CreateInstance(type,new object[]{url,"suite",wake,true});
+                form.ShowInTaskbar=false;form.Opacity=0;
+                web=form.Controls.OfType<WebView2>().Single();
+                if(form.Handle==IntPtr.Zero||web.Handle==IntPtr.Zero)throw new Exception("Window handles");
+                typeof(Form).GetMethod("OnShown",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(form,new object[]{EventArgs.Empty});
+                await Wait("document.querySelector('.intro')","automatic local sign-in");
+                var disk=web.CoreWebView2.Environment.UserDataFolder.TrimEnd('\\');
+                if(!String.Equals(disk,Environment.GetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER"),StringComparison.OrdinalIgnoreCase))throw new Exception("Profile mismatch");
+                await Click("[data-act=settings]");
+                await Wait("document.querySelector('#windowSize')","native display controls");
+                await Eval("document.querySelector('#windowSize').value='1280x720';document.querySelector('#rate').value='30';document.querySelector('#language').value='zh'");
+                await Click("[data-act=apply]");
+                await Wait("document.documentElement.lang==='zh-CN'&&!document.querySelector('dialog[open]')","apply Chinese, 30 Hz and window size");
+                await Click("[data-act=settings]");
+                await Wait("document.querySelector('#rate')?.value==='30'&&document.querySelector('#windowSize')?.value==='1280x720'","restore preferences");
+                var area=Screen.FromControl(form).WorkingArea;
+                if(form.Width!=Math.Min(1280,area.Width)||form.Height!=Math.Min(720,area.Height))throw new Exception("Native dimensions");
+                await Eval("for(let k=0;k<7;k++)document.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'-',bubbles:true,cancelable:true}))");
+                await Wait("document.querySelector('#scaleValue').textContent==='65%'","zoom out to 65 percent");
+                if(Math.Abs(web.ZoomFactor-.65)>.01)throw new Exception("Native zoom out");
+                await Eval("document.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'+',bubbles:true,cancelable:true}))");
+                await Task.Delay(350);
+                Console.WriteLine("Viewport "+form.ClientSize+" at DPI "+web.DeviceDpi+", native "+web.ZoomFactor+", reported "+await Eval("document.querySelector('#scaleValue')?.textContent"));
+                await Wait("document.querySelector('#scaleValue').textContent==='70%'","zoom in to 70 percent");
+                if(Math.Abs(web.ZoomFactor-.70)>.01)throw new Exception("Native zoom in");
+                await Eval("document.querySelector('#windowSize').value='custom';document.querySelector('#windowSize').dispatchEvent(new Event('change'));document.querySelector('#widthPx').value=1602;document.querySelector('#heightPx').value=1008");
+                await Click("[data-act=apply]");
+                await Wait("!document.querySelector('dialog[open]')","custom size applied");
+                if(form.Width!=Math.Min(1602,area.Width)||form.Height!=Math.Min(1008,area.Height))throw new Exception("Native custom size");
+                await Click("[data-act=settings]");
+                await Wait("document.querySelector('#windowSize')?.value==='custom'&&document.querySelector('#widthPx')?.value==='1602'","custom size retained");
+                await Eval("document.querySelector('#windowSize').value='max'");
+                await Click("[data-act=apply]");
+                await Wait("!document.querySelector('dialog[open]')","maximize request completed");
+                if(form.WindowState!=FormWindowState.Maximized)throw new Exception("Maximize not applied");
+                await Click("[data-act=scratch]");
+                await Wait("document.querySelector('#stdin')?.value==='109'&&document.querySelector('.cm-content')?.innerText.includes('main')","open scratchpad with saved draft");
+                await Eval("(()=>{const e=document.querySelector('#stdin');e.focus();e.value='241';e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true}));})()");
+                await Wait("document.querySelector('#stdin').value==='109'","undo standard input");
+                await Click("[data-edit-for=stdin] [data-edit=redo]");
+                await Wait("document.querySelector('#stdin').value==='241'","redo standard input");
+                await Click("[data-act=run]");
+                await Wait("document.querySelector('#result')?.innerText.includes('ribbon.241')","execute C17 from WebView2");
+                await Click("[data-act=fullscreen]");
+                await Wait("document.querySelector('[data-act=fullscreen]')?.getAttribute('aria-pressed')==='true'","full screen");
+                await Click("[data-act=fullscreen]");
+                await Wait("document.querySelector('[data-act=fullscreen]')?.getAttribute('aria-pressed')==='false'","leave full screen");
+                bool ack=false;
+                web.CoreWebView2.WebMessageReceived+=(s,e)=>{if(e.TryGetWebMessageAsString().StartsWith("saved|",StringComparison.Ordinal))ack=true;};
+                form.Close();
+                for(int i=0;i<120&&!form.IsDisposed;i++)await Task.Delay(40);
+                if(!ack||!form.IsDisposed)throw new Exception("Shutdown receipt");
+                Console.WriteLine("PASS saved before close");
+                result=0;
+            }catch(Exception e){Console.Error.WriteLine(e.GetType().Name+" "+e.Message);}
+            finally{
+                if(form!=null&&!form.IsDisposed)form.Dispose();
+                loop.ExitThread();
+            }
+        }
+    }
+    [STAThread]
+    static int Main(string[] args){
+        if(args.Length!=1||!args[0].StartsWith("http://127.0.0.1:")||String.IsNullOrEmpty(Environment.GetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER")))return 2;
+        var checker=new WindowCheck();checker.url=args[0];
+        Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+        CoreWebView2Environment.SetLoaderDllFolderPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"payload"));
+        Application.Idle+=checker.Test;
+        Application.Run(checker.loop);return checker.result;
+    }
+}
