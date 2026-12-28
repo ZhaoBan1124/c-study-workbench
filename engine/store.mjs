@@ -17,6 +17,7 @@ export class Desk {
     this.db=new DatabaseSync(join(folder,'workbench.sqlite3'));
     this.db.exec(`
       PRAGMA foreign_keys=ON;
+      PRAGMA secure_delete=ON;
       PRAGMA busy_timeout=3000;
       PRAGMA journal_mode=WAL;
       CREATE TABLE IF NOT EXISTS profile(
@@ -81,6 +82,32 @@ export class Desk {
     this.attempts=this.nextTry=0;
     this.owner=id;this.session=randomUUID();
     return this.home();
+  }
+  deleteCurrent(data){
+    const owner=this.owner;
+    check(owner,'Sign in first.');
+    check(!this.grading,'Wait for grading to finish.');
+    check(data?.confirmed===true&&Object.keys(data).every(k=>k==='current'||k==='confirmed'),'Confirm deletion of your current account.');
+    check(Date.now()>=this.nextTry,'Please wait a few seconds before trying again.');
+    const row=this.one('SELECT salt,signature FROM profile WHERE id=?',owner);
+    const password=data.current;
+    if(!row||typeof password!=='string'||password.length<8||password.length>128||
+       !timingSafeEqual(scryptSync(password,row.salt,64),row.signature)){
+      if(++this.attempts>=5)this.nextTry=Date.now()+5000;
+      check(false,'Check your current password.');
+    }
+    this.transaction(()=>{
+      // These tables are shared by all local profiles. Never drop a table
+      // or remove the database file when one account is deleted.
+      for(const table of ['daily_lesson','event','exam','draft','library']){
+        this.write('DELETE FROM '+table+' WHERE owner=?',owner);
+      }
+      this.write("DELETE FROM local WHERE key='automatic' AND value=?",owner);
+      check(this.write('DELETE FROM profile WHERE id=?',owner).changes===1,'Sign in first.');
+    });
+    this.owner=null;this.session=randomUUID();this.attempts=this.nextTry=0;
+    try{this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')}catch{}
+    return {...this.home(),deleted:true};
   }
   signOut(){
     this.setting('automatic','');this.owner=null;this.session=randomUUID();

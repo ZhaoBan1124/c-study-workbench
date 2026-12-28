@@ -47,6 +47,9 @@ export function start(folder){
     check(desk.owner,'Sign in first.');
     const {id}=data;
     switch(path){
+      case 'delete-account':
+        check(!running&&!desk.grading,'Stop the program or wait for grading to finish before deleting your account.');
+        return desk.deleteCurrent(data);
       case 'logout':check(!running&&!desk.grading,'Stop the program before signing out.');return desk.signOut();
       case 'settings':return desk.preferences(data);
       case 'import':return desk.import(data);
