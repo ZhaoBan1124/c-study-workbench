@@ -13,6 +13,12 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步 2.9.2-Demo 窗口和安装信息": "Update the window and setup version for 2.9.2-Demo",
+  "分账号保存导入题库，迁移旧资料并支持可选解析": "Separate imported libraries by account, migrate older data and allow optional explanations",
+  "补齐独立题库与解析功能的双语提交说明": "Localize revision summaries for private libraries and explanations",
+  "验证账号隔离、旧版迁移、解析展示和两种提示词": "Test account isolation, migration, explanations and both AI prompt options",
+  "导入窗口可勾选补充解析，缺失解析显示无": "Offer optional AI explanations and show None for missing explanations",
+  "发布 2.9.2-Demo，更新独立题库与解析说明": "Release 2.9.2-Demo with updated library and explanation instructions",
   "发布 2.9.0-Demo，更新中英文使用说明与安装入口": "Release 2.9.0-Demo and update the bilingual guide and setup links",
   "优化全局搜索与右键菜单，支持账号删除和复制题库整理提示词": "Improve search and context menus, add account removal and copyable import prompts",
   "验证本机账号隔离、导入提示词、搜索窗口与打印内容": "Test profile isolation, import prompts, search resizing and printed output",
