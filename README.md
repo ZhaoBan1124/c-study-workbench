@@ -1,0 +1,109 @@
+# C Study Workbench
+
+**v2.7.3-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+
+Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
+
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.7.3-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+
+## Start on Windows
+
+1. Choose **C-Study-Workbench-v2.7.3-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
+3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
+
+In the editor, **Ctrl+Enter** runs your code and **Ctrl+S** saves a draft. Each field has its own undo history. Use **Ctrl+Z** to undo and **Ctrl+Y** or **Ctrl+Shift+Z** to redo. The assist button cycles through completion, completion with usage hints, and off. Enter accepts a suggestion. Tab inserts call syntax when a usage hint appears.
+
+The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. Exit the app before backing up this folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
+
+## Import local material
+
+Choose a UTF-8 JSON file up to 8 MiB. This minimal file illustrates the format.
+
+```json
+{
+  "format": "c-study/v1",
+  "items": [
+    {
+      "id": "palette-01",
+      "kind": "choice",
+      "group": "Studio",
+      "title": "Color labels",
+      "prompt": "Which label names a shade of blue?",
+      "choices": ["Amber", "Navy", "Coral"],
+      "answers": [1],
+      "explanation": "Navy is a dark shade of blue."
+    }
+  ]
+}
+```
+
+Use a unique `id` of up to 64 ASCII letters, digits, full stops, underscores or hyphens, starting with a letter or digit. All items need `kind`, `group`, `title` and `prompt`. Optional `explanation` and `hints` (an array of strings) are shown as plain text. An import accepts 1 to 2,500 items. Reimporting identical items preserves existing work. A conflicting ID cancels the batch without overwriting the library.
+
+| Kind | Additional fields |
+| --- | --- |
+| `choice` | `choices` contains 2–26 strings. `answers` holds one zero-based index. |
+| `multiple` | Same choices. Use an array of distinct correct indices. Order is ignored. |
+| `boolean` | `answers` is `[true]` or `[false]`. |
+| `fill` | One array of accepted spellings per blank, for example `[["navy","Navy"],["ink"]]`. Outer spaces are trimmed. Case matters. |
+| `lesson` | Optional `example` with a complete C program, `input` and an array of `steps` for a walkthrough. |
+| `program` | Include at least one case in `samples` or `tests`. Optional `starter` and `solution` contain C source. |
+| `function` | Same case format. Include a `driver` with headers, declarations and `main`. The learner’s function definition follows the driver. |
+
+Each case has an `output` string. Optional fields are `name`, `input` and `alternatives`, an array of other accepted outputs. For instance, `{"input":"2\n","output":"blue\n"}`. Each array can hold up to 48 cases. **Samples** runs the examples. **Run all tests** also runs the separate local cases and updates progress. A missing final newline in nonempty test input is supplied automatically. In custom runs, input is passed as typed. Output comparison normalizes line endings, ignores a single final newline and preserves other whitespace. Set `strictEnd` to `true` to require a terminating newline for nonempty expected output.
+
+The engine compiles C17 with Clang in memory and runs WebAssembly in a child process. It provides standard streams and a small set of runtime calls. Native binaries, host files, networking and subprocesses are unavailable to the C program. The current limits include 16 KiB of submitted source, 64 KiB of input, 64 MiB of WebAssembly linear memory, 128 KiB of combined standard output and error per case, 15 seconds for compilation and 1.2 seconds per case, subject to an overall run budget. This environment is intended for personal exercises. Do not treat it as a general-purpose security boundary.
+
+## Verify downloads
+
+Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to check individual files inside the installed `app` folder or the extracted ZIP. The following PowerShell example uses [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) and the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). Place the matching signature bundles, `provenance.json` and the two manifests beside the installer. Verification may require Internet access.
+
+```powershell
+$repo = 'ZhaoBan1124/c-study-workbench'
+$file = 'C-Study-Workbench-v2.7.3-Demo-Setup-x64.exe'
+$identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
+function Confirm-ReleaseFile([string]$Path) {
+  cosign verify-blob --bundle "$Path.sigstore.json" `
+    --certificate-identity $identity `
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com $Path
+  if ($LASTEXITCODE) { throw 'Signature verification failed.' }
+}
+Confirm-ReleaseFile 'SHA256SUMS.txt'
+Confirm-ReleaseFile $file
+$expected = @(Get-Content -LiteralPath SHA256SUMS.txt | Where-Object { $_.EndsWith("  $file") })
+if ($expected.Count -ne 1 -or (Get-FileHash -LiteralPath $file).Hash -ne $expected[0].Substring(0,64)) {
+  throw 'Checksum mismatch.'
+}
+gh attestation verify $file --repo $repo --source-ref refs/heads/test `
+  --signer-workflow "$repo/.github/workflows/release.yml" --bundle provenance.json
+if ($LASTEXITCODE) { throw 'Build provenance check failed.' }
+```
+
+To verify the main executable, use `CStudyWorkbench.exe.sigstore.json` with the extracted `CStudyWorkbench.exe`. Verification checks the signing identity and artifact provenance. It does not establish a Windows verified publisher, provide an Authenticode signature or guarantee that software is malware-free.
+
+## Build and test
+
+Use a clean Windows x64 checkout, PowerShell 7.2 or later, Node.js 24.22.3, .NET Framework 4.8 with the inbox C# compiler and Microsoft Edge. The first build retrieves public dependencies pinned in the lockfile and `scripts/runtime-pins.json`. The desktop app runs offline after installation.
+
+```powershell
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+npm test
+npm run test:ui
+./scripts/build.ps1
+./tests/desktop.ps1 -Native
+```
+
+Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The workflow builds on standard GitHub-hosted runners for this public project, signs releases with the workflow identity and publishes only new Demo tags as prereleases. An existing tag is never overwritten. The app includes third-party notices in `notices`.
+
+## 简体中文
+
+公开版默认空题库。无网络安装请选择带 `Setup-x64.exe` 的离线安装包。已有 WebView2 和 .NET Framework 4.8 的电脑也可完整解压 ZIP，再运行 `CStudyWorkbench.exe`。首次使用时可选择简体中文并创建本机账号。
+
+- 点击“自由编程”即可从空白编辑器开始。按 Ctrl+Enter 运行，Ctrl+Z 撤销，Ctrl+Y 或 Ctrl+Shift+Z 重做。代码、测试输入和笔记分开记录。
+- 点击“导入题库”选择符合上方格式的 UTF-8 JSON 文件。每份资料最多 8 MiB，最多 2,500 条。选项编号从 0 开始，`samples` 存放样例，`tests` 存放本地用例。导入只在本机进行。
+- 模拟考试可以同时勾选多个分组与题型，暂时离开不会暂停计时。重置进度会保留已有记录、代码和笔记。
+- 本机资料位于 `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`。请关闭程序后再备份完整目录。数据文件没有加密，不要在共用电脑上启用自动登录。
+- 下载核验方法见上方说明。签名用于核实发布来源和文件完整性，不能代替安全检查，也不表示 Windows 已验证发布者。
+
+© 2026 C Study Workbench contributors.
