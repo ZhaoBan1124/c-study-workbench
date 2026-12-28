@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {randomUUID, randomBytes, scryptSync, timingSafeEqual} from 'node:crypto';
-import {check, text, parseLibrary, newScratch, grade, theory, shuffle} from './library.mjs';
+import {check, text, parseLibrary, newScratch, grade, theory, coding, shuffle} from './library.mjs';
 
 const stringify = JSON.stringify;
 const parse = JSON.parse;
@@ -10,7 +10,7 @@ const summary = ({id,kind,group,title})=>({id,kind,group,title});
 const fresh = q=>({source:q?.kind==='lesson'?q.example:'',input:q?.kind==='lesson'?q.input:'',
   notes:'',answers:[],star:false,status:'new'});
 const byId=(rows)=>Object.fromEntries(rows.map(row=>[row.item,parse(row.body)]));
-const defaults={language:'en',theme:'system',accent:'blue',zoom:100,window:'auto',hz:0,smooth:true,assist:0};
+const defaults={language:'en',theme:'system',accent:'blue',zoom:100,window:'auto',hz:0,smooth:true,assist:0,wrap:true,grading:'instant'};
 export class Desk {
   constructor(folder){
     mkdirSync(folder,{recursive:true});
@@ -35,6 +35,8 @@ export class Desk {
         kind TEXT NOT NULL, verdict TEXT NOT NULL, body TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS events ON event(owner,id);
+      CREATE TABLE IF NOT EXISTS daily_lesson(owner TEXT NOT NULL,item TEXT NOT NULL,day TEXT NOT NULL,time INTEGER NOT NULL,PRIMARY KEY(owner,item,day));
+      CREATE INDEX IF NOT EXISTS event_day ON event(owner,time);
       CREATE TABLE IF NOT EXISTS exam(owner TEXT PRIMARY KEY, body TEXT NOT NULL);
       PRAGMA user_version=1;`);
     this.attempts=0; this.nextTry=0;
@@ -92,6 +94,7 @@ export class Desk {
       && Number.isInteger(p.zoom)&&p.zoom>=65&&p.zoom<=175
       && (p.window==='auto'||p.window==='max'||(typeof p.window==='string'&&/^\d{3,4}x\d{3,4}$/.test(p.window)&&width>=800&&width<=7680&&height>=540&&height<=4320))
       && Number.isInteger(p.hz)&&(p.hz===0||p.hz>=30&&p.hz<=320)
+      && typeof p.wrap==='boolean'&&['instant','set'].includes(p.grading)
       && typeof p.smooth==='boolean'&&[0,1,2].includes(p.assist),'Choose values from the settings panel.');
     const saved=Object.fromEntries(Object.keys(defaults).map(k=>[k,p[k]]));
     this.write('UPDATE profile SET prefs=? WHERE id=?',stringify(saved),this.owner);
@@ -119,7 +122,8 @@ export class Desk {
        LEFT JOIN draft d ON d.owner=l.owner AND d.item=l.item WHERE l.owner=? ORDER BY l.rowid`,this.owner)
       .map(row=>{
         const {star=false,status='new'}=parse(row.progress||'{}');
-        return {...summary(parse(row.body)),star,status};
+        const q=parse(row.body);
+        return {...summary(q),star,status,searchText:q.prompt.slice(0,2000),pending:!!parse(row.progress||'{}').pending};
       });
   }
   home(){
@@ -131,7 +135,8 @@ export class Desk {
     const active=this.currentExam();
     return {...base,name,prefs:{...defaults,...parse(prefs)},items:this.list(),
       automatic:this.setting('automatic')===this.owner,
-      exam:active?{count:active.ids.length,until:active.until}:null,
+      exam:active?{key:active.key,count:active.ids.length,until:active.until,answered:active.answers.filter(a=>Array.isArray(a)?a.some(x=>String(x).trim()):a.trim()).length}:null,
+      latest:this.many("SELECT id,time,verdict FROM event WHERE owner=? AND kind='exam' ORDER BY id DESC LIMIT 30",this.owner),
       stats:this.one(`SELECT count(*) attempts,coalesce(sum(verdict IN ('AC','PASS','DONE')),0) passed
         FROM event WHERE owner=? AND kind IN ('judge','quiz','lesson','exam-item')`,this.owner)};
   }
@@ -151,7 +156,7 @@ export class Desk {
   edit(id,patch){
     const q=this.item(id), saved=this.state(q);
     if(patch.reset===true){
-      saved.status='new';saved.answers=[];
+      saved.status='new';saved.answers=[];saved.pending=false;delete saved.lastGrade;
     }
     if(typeof patch.star==='boolean')saved.star=patch.star;
     for(const [key,size] of [['input',65536],['source',16384],['notes',32000]]){
@@ -159,6 +164,12 @@ export class Desk {
     }
     if(patch.answers!==undefined){
       grade(q,patch.answers);
+      // Only edited fields are posted. A fresh try may reproduce the previous
+      // answer before the debounce timer flushes the intermediate empty field.
+      check(Array.isArray(patch.answers)&&
+        (q.kind!=='boolean'||patch.answers.length<=1&&patch.answers.every(v=>typeof v==='boolean')));
+      saved.pending=patch.answers.some(v=>String(v).trim());
+      delete saved.lastGrade;
       saved.answers=patch.answers;
     }
     this.save(q,saved);return saved;
@@ -173,9 +184,37 @@ export class Desk {
     const pass=lesson||grade(q,answer);
     const verdict=lesson?'DONE':pass?'PASS':'FAIL';
     state.status=pass?'passed':'wrong';
-    if(!lesson)state.answers=answer;
+    if(!lesson&&kind==='quiz'){
+      state.answers=answer;state.pending=false;state.lastGrade=verdict;
+    }
     this.save(q,state);this.addEvent(q.id,kind,verdict,{answer});
     return verdict;
+  }
+  gradeSet(ids){
+    check(Array.isArray(ids)&&ids.length<=2500&&new Set(ids).size===ids.length,'Invalid question selection.');
+    return this.transaction(()=>{
+      const results=[];
+      for(const id of ids){
+        const q=this.item(id);
+        if(!theory.includes(q.kind))continue;
+        const st=this.state(q),a=st.answers;
+        if(!st.pending||!a?.length||q.kind==='fill'&&(a.length!==q.answers.length||a.some(x=>!x.trim())))continue;
+        results.push({id,title:q.title,verdict:this.mark(q,'quiz',a)});
+      }
+      return results;
+    });
+  }
+  visit(id){
+    const q=this.item(id);
+    check(q.kind==='lesson','Choose a lesson.');
+    this.write("INSERT OR REPLACE INTO daily_lesson VALUES(?,?,date('now','localtime'),?)",this.owner,id,Date.now());
+    return {ok:true};
+  }
+  activity(){
+    const recent="time >= CAST(strftime('%s','now','localtime','start of day','-6 days','utc') AS INTEGER)*1000";
+    const visits=this.many('SELECT day,time,item FROM daily_lesson WHERE owner=? AND '+recent,this.owner);
+    const events=this.many("SELECT id,item,time,kind,verdict,date(time/1000,'unixepoch','localtime') day FROM event WHERE owner=? AND kind IN ('judge','quiz','lesson','exam-item') AND "+recent+" ORDER BY id DESC",this.owner);
+    return {events,visits};
   }
   recordRun(q,mode,result,source,input){
     this.transaction(()=>{
@@ -207,40 +246,113 @@ export class Desk {
   examView(e){
     const items=e.ids.map(id=>{
       const q=this.item(id);
-      return {...summary(q),prompt:q.prompt,choices:q.choices,blanks:q.kind==='fill'?q.answers.length:0};
+      return {...summary(q),prompt:q.prompt,choices:q.choices,blanks:q.kind==='fill'?q.answers.length:0,
+        ...(coding.includes(q.kind)?{driver:q.driver,samples:q.samples.map(({name,input,output})=>({name,input,output}))}:{})};
     });
     return {...e,items,now:Date.now()};
   }
-  startExam({groups,types,minutes,count}){
+  startExam({groups=[],types=[],minutes,count=20,includeTheory=true,includeCode=false,codeGroups=[],codeTypes=[],codeCount=2}){
     check(!this.currentExam(),'Finish the current exam first.');
-    check(Number.isInteger(count)&&count>0&&count<=100&&Number.isInteger(minutes)&&minutes>0&&minutes<=240,'Choose 1–100 questions and 1–240 minutes.');
-    check(Array.isArray(groups)&&Array.isArray(types),'Select groups and question types.');
-    const candidates=this.list().filter(q=>theory.includes(q.kind)&&types.includes(q.kind)&&groups.includes(q.group));
-    check(candidates.length,'No questions match these filters.');
-    const ids=shuffle(candidates.map(q=>q.id)).slice(0,count);
-    const exam={key:randomUUID(),ids,answers:ids.map(()=>[]),flags:ids.map(()=>false),pos:0,until:Date.now()+60000*minutes};
+    check(Number.isInteger(minutes)&&minutes>0&&minutes<=240,'Choose 1–100 questions and 1–240 minutes.');
+    check(includeTheory===true||includeCode===true,'Select groups and question types.');
+    const all=this.list();
+    const draw=(groups,types,allowed,max,n)=>{
+      check(Number.isInteger(n)&&n>0&&n<=max,'Choose a valid question count.');
+      check(Array.isArray(groups)&&Array.isArray(types)&&types.every(k=>allowed.includes(k)),'Select groups and question types.');
+      const pool=new Map(),seen=new Set();
+      for(const q of shuffle(all.filter(q=>allowed.includes(q.kind)&&types.includes(q.kind)&&groups.includes(q.group)))){
+        const item=this.item(q.id);
+        const identity=stringify([q.kind,item.prompt.trim(),item.choices,item.driver,item.samples,item.tests]);
+        if(seen.has(identity))continue;
+        seen.add(identity);
+        if(!pool.has(q.kind))pool.set(q.kind,[]);
+        pool.get(q.kind).push(q.id);
+      }
+      const buckets=shuffle([...pool.values()]),list=[];
+      while(buckets.length&&list.length<n){
+        const batch=buckets.shift();
+        list.push(batch.pop());
+        if(batch.length)buckets.push(batch);
+      }
+      check(list.length,'No questions match these filters.');
+      return list;
+    };
+    const theoryIds=includeTheory?draw(groups,types,theory,100,count):[];
+    const codeIds=includeCode?draw(codeGroups,codeTypes,coding,30,codeCount):[];
+    const ids=[...theoryIds,...codeIds];
+    const exam={key:randomUUID(),ids,answers:ids.map((_,i)=>i<theoryIds.length?[]:''),flags:ids.map(()=>false),pos:0,until:Date.now()+60000*minutes};
     this.write('INSERT INTO exam VALUES(?,?)',this.owner,stringify(exam));
     return this.examView(exam);
   }
   examAction({key,index,next,answer,flag,finish=false}={}){
+    const e=this.currentExam();
+    if(!e&&key){
+      const last=this.one("SELECT id,body FROM event WHERE owner=? AND kind='exam' ORDER BY id DESC LIMIT 1",this.owner);
+      const result=last&&parse(last.body);
+      if(result?.paperKey===key)return {...result,record:last.id,done:true};
+    }
+    check(e&&(!key||key===e.key),'This exam has already closed.');
+    if(e.sealed)return {sealed:true,key:e.key};
+    const expired=Date.now()>=e.until;
+    if(!expired&&index!==undefined){
+      check(Number.isInteger(index)&&index>=0&&index<e.ids.length,'Unknown question.');
+      if(answer!==undefined){
+        const q=this.item(e.ids[index]);
+        if(coding.includes(q.kind))e.answers[index]=text(answer,131072);
+        else {
+          if(q.kind==='boolean')check(Array.isArray(answer)&&answer.length<=1&&answer.every(v=>typeof v==='boolean'));
+          grade(q,answer);e.answers[index]=answer;
+        }
+      }
+      if(typeof flag==='boolean')e.flags[index]=flag;
+      if(Number.isInteger(next)&&next>=0&&next<e.ids.length)e.pos=next;
+    }
+    if(!expired&&!finish){
+      this.write('UPDATE exam SET body=? WHERE owner=?',stringify(e),this.owner);
+      return this.examView(e);
+    }
+    e.expired=expired;e.sealed=Math.min(e.until,Date.now());
+    if(e.answers.some(a=>typeof a==='string'&&a.trim())){
+      this.write('UPDATE exam SET body=? WHERE owner=?',stringify(e),this.owner);
+      return {sealed:true,key:e.key};
+    }
+    return this.commitPaper(e,[]);
+  }
+  async gradePending(key,judge){
+    if(this.grading)return this.grading;
+    const e=this.currentExam(),owner=this.owner;
+    check(e?.sealed&&key===e.key,'This exam has already closed.');
+    this.grading=(async()=>{
+      const records=[];
+      for(const [i,id] of e.ids.entries()){
+        const source=e.answers[i];
+        if(typeof source!=='string'||!source.trim())continue;
+        const q=this.item(id);
+        const r=Buffer.byteLength(source)>16384?{verdict:'CE',log:'Source exceeds 16 KiB.',passed:0,total:q.tests.length+q.samples.length,cases:[]}:await judge.run(q,source,'judge');
+        const problem=r.cases.find(x=>x.verdict!=='AC');
+        records[i]={verdict:r.verdict,passed:r.passed,total:r.total,ms:r.ms||0,log:(r.log||'').slice(0,8192),
+          input:problem?.input.slice(0,4096)||'',firstOutput:problem?.stdout.slice(0,4096)||'',expected:problem?.output?.slice(0,4096)||''};
+      }
+      check(this.owner===owner&&this.currentExam()?.key===key,'This exam has already closed.');
+      return this.commitPaper(e,records);
+    })();
+    try{return await this.grading}finally{this.grading=null}
+  }
+  commitPaper(e,records){
     return this.transaction(()=>{
-      const e=this.currentExam();
-      check(e&&(!key||key===e.key),'This exam has already closed.');
-      const expired=Date.now()>=e.until;
-      if(!expired&&index!==undefined){
-        check(Number.isInteger(index)&&index>=0&&index<e.ids.length,'Unknown question.');
-        if(answer!==undefined){grade(this.item(e.ids[index]),answer);e.answers[index]=answer}
-        if(typeof flag==='boolean')e.flags[index]=flag;
-        if(Number.isInteger(next)&&next>=0&&next<e.ids.length)e.pos=next;
-      }
-      if(!expired&&!finish){
-        this.write('UPDATE exam SET body=? WHERE owner=?',stringify(e),this.owner);
-        return this.examView(e);
-      }
-      const results=e.ids.map((id,i)=>this.mark(this.item(id),'exam-item',e.answers[i]));
-      const score=Math.round(100*results.filter(r=>r==='PASS').length/results.length);
+      const results=e.ids.map((id,i)=>{
+        const q=this.item(id);
+        if(!coding.includes(q.kind))return this.mark(q,'exam-item',e.answers[i]);
+        const outcome=records[i]||{verdict:'SKIP',passed:0,total:q.samples.length+q.tests.length};
+        const state=this.state(q);
+        state.status=outcome.verdict==='AC'?'passed':'wrong';
+        this.save(q,state);
+        this.addEvent(q.id,'exam-item',outcome.verdict,{source:e.answers[i],...outcome});
+        return outcome.verdict;
+      });
+      const score=Math.round(100*results.filter(r=>r==='PASS'||r==='AC').length/results.length);
       this.write('DELETE FROM exam WHERE owner=?',this.owner);
-      const result={score,ids:e.ids,answers:e.answers,results,expired};
+      const result={score,paperKey:e.key,ids:e.ids,answers:e.answers,results,expired:e.expired,records,ended:e.sealed};
       const record=this.addEvent('@exam','exam',score+'%',result);
       return {...result,record,done:true};
     });

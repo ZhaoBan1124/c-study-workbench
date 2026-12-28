@@ -35,6 +35,11 @@ export function start(folder){
   const desk=new Desk(folder),judge=new Judge();
   const base='/'+randomUUID()+'/';
   let address, running=null,closed=false;
+  const grader=new Judge();
+  const settle=async data=>{
+    const result=desk.examAction(data);
+    return result.sealed?desk.gradePending(result.key,grader):result;
+  };
   async function call(path,data,req,res){
     if(path==='home')return desk.home();
     check(req.headers['x-desk']===desk.session,'This session changed. Reload the window.');
@@ -42,9 +47,12 @@ export function start(folder){
     check(desk.owner,'Sign in first.');
     const {id}=data;
     switch(path){
-      case 'logout':check(!running,'Stop the program before signing out.');return desk.signOut();
+      case 'logout':check(!running&&!desk.grading,'Stop the program before signing out.');return desk.signOut();
       case 'settings':return desk.preferences(data);
       case 'import':return desk.import(data);
+      case 'visit':return desk.visit(id);
+      case 'week':return desk.activity();
+      case 'grade-set':return desk.gradeSet(data.ids);
       case 'open':{
         const q=desk.item(id);
         return {q,draft:desk.state(q)};
@@ -58,7 +66,7 @@ export function start(folder){
         return desk.transaction(()=>({verdict:desk.mark(q,q.kind==='lesson'?'lesson':'quiz',data.answer)}));
       }
       case 'start':return desk.startExam(data);
-      case 'exam':return desk.examAction(data);
+      case 'exam':return settle(data);
       case 'stop':running?.abort();return {stopped:true};
       case 'run':{
         const q=desk.item(id);
@@ -110,9 +118,15 @@ export function start(folder){
       else json(500,{error:'The local operation failed. Check the available space and try again.'});
     }
   });
+  const timer=setInterval(()=>{
+    if(closed||!desk.owner||desk.grading)return;
+    const e=desk.currentExam();
+    if(e&&(e.sealed||Date.now()>=e.until))settle({key:e.key}).catch(()=>{});
+  },2500);
+  timer.unref();
   const close=()=>{
     if(closed)return;
-    closed=true;running?.abort();judge.close();srv.close();srv.closeAllConnections();desk.close();
+    closed=true;clearInterval(timer);running?.abort();judge.close();grader.close();srv.close();srv.closeAllConnections();desk.close();
   };
   return new Promise((resolveStart,reject)=>{
     srv.once('error',error=>{close();reject(error)});
