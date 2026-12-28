@@ -1,10 +1,10 @@
 # C Study Workbench
 
-**v2.9.1-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.9.2-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.1-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.2-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## In this Demo
 
@@ -25,7 +25,7 @@ Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `z
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.9.1-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.9.2-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -35,9 +35,11 @@ With the cursor in code, notes or test input, press Ctrl+F to find, Ctrl+H to re
 
 In code, Ctrl+D duplicates a selection or line. Alt+Shift+Up or Down moves lines. Ctrl+/ toggles line comments and Ctrl+Shift+/ toggles block comments. Shift+Enter inserts a line below, Ctrl+Alt+Enter inserts one above, Ctrl+Alt+I reindents and Ctrl+Shift+K deletes lines. Ctrl+Shift+U changes letter case. Ctrl+R also opens Replace. In notes and test input, Shift+F3 cycles through letter cases. Ctrl+Y always means redo. These shortcuts stay inside the focused editor.
 
-The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. Exit the app before backing up this folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
+The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. The imported content for each account is in `libraries\<profile-id>\library.sqlite3` under that folder. The app uses a separate ID for each account. Existing imports are copied, verified and then removed from the earlier shared table. Deleting a profile also removes its own library. Files chosen for import are never deleted. Exit the app before backing up the entire profiles folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
 
 ## Import local material
+
+Explanations are optional. Before copying the prompt, check **Ask AI to add missing explanations** to request them. Leave it unchecked to keep original explanations and omit missing ones. The app displays “None” when no explanation is provided. This box changes the copied instructions only. Importing stays offline.
 
 Choose Copy AI prompt in the import dialog. Paste it into your AI chat and attach the worksheets, images or answer keys. The prompt asks the AI to solve unanswered questions, check the text against the scans, combine files, remove duplicates and create questions.json. Remove personal information first and share only material you have permission to use. Check the answers, especially those marked “AI-derived, please verify”, before importing the JSON file. The app does not upload your material.
 
@@ -61,7 +63,7 @@ Choose a UTF-8 JSON file up to 8 MiB. This minimal file illustrates the format.
 }
 ```
 
-Use a unique `id` of up to 64 ASCII letters, digits, full stops, underscores or hyphens, starting with a letter or digit. All items need `kind`, `group`, `title` and `prompt`. Optional `explanation` and `hints` (an array of strings) are shown as plain text. An import accepts 1 to 2,500 items. Reimporting identical items preserves existing work. A conflicting ID cancels the batch without overwriting the library.
+Use a unique `id` of up to 64 ASCII letters, digits, full stops, underscores or hyphens, starting with a letter or digit. All items need `kind`, `group`, `title` and `prompt`. Optional `explanation` and `hints` (an array of strings) are shown as plain text. An import accepts 1 to 2,500 items. Reimporting identical items preserves existing work. If only the explanation was missing, reimporting the same item with that field fills it in without resetting progress. Other ID conflicts cancel the entire batch. Use `explanation` for solution notes. The importer also accepts `analysis`, `解析` or `题目解析`. Use one string per item.
 
 | Kind | Additional fields |
 | --- | --- |
@@ -83,7 +85,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.9.1-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.9.2-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -120,6 +122,9 @@ npm run test:ui
 Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The workflow builds on standard GitHub-hosted runners for this public project, signs releases with the workflow identity and publishes only new Demo tags as prereleases. An existing tag is never overwritten. The app includes third-party notices in `notices`.
 
 ## 简体中文
+
+题目解析是可选项。勾选“缺少解析时让 AI 补充”再复制提示词，会要求 AI 只补写缺失的解析。不勾选时，缺少解析的题目直接导入并显示“无”。两种模式都保留已有解析。此选项只影响提示词，不会在导入时联网或自动生成内容。
+导入文件可使用字符串字段 `explanation`。相同题目可补充原先没有的解析，不重置作答和收藏。导入的数据保存在当前账号的独立题库目录中，其他账号看不到。删除账号会清理它的题库文件，不触碰原始 JSON 或其他账号。迁移时复制整个 `profiles` 文件夹。
 
 - 首次安装时默认勾选“创建桌面快捷方式”。取消勾选仍可从开始菜单打开。修复或更新时会记住选择，已有快捷方式不会因取消勾选而被删除。
 - “开发者”页恢复“项目进度”和“提交记录”。可展开版本路线，在“全部提交”中查看每次更新的文件变化。已安装的版本可离线查看对应的公开记录。
