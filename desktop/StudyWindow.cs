@@ -10,27 +10,46 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("C Study Workbench Demo")]
-[assembly: AssemblyInformationalVersion("2.8.3-Demo")]
+[assembly: AssemblyInformationalVersion("2.9.0-Demo")]
 [assembly: AssemblyProduct("C Study Workbench Demo")]
 [assembly: AssemblyCopyright("© 2026 ZhaoBan · C Study Workbench")]
 [assembly: AssemblyDescription("C Study Workbench · Apache-2.0 · original software")]
-[assembly: AssemblyFileVersion("2.8.3.0")]
-[assembly: AssemblyVersion("2.8.3.0")]
+[assembly: AssemblyFileVersion("2.9.0.0")]
+[assembly: AssemblyVersion("2.9.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 sealed class StudyWindow : Form
 {
+    // This command accepts search text only. The browser receives a fixed
+    // provider and an encoded query, never a destination supplied by the page.
+    internal static Uri SearchAddress(string term) {
+        if(String.IsNullOrWhiteSpace(term) || term.Length>512 || Regex.IsMatch(term,@"[\x00-\x1f\x7f]"))return null;
+        return new Uri("https://www.bing.com/search?q="+Uri.EscapeDataString(term.Trim()),UriKind.Absolute);
+    }
+    void OpenWebSearch(string term) {
+        try {
+            Uri url=SearchAddress(term);
+            if(url==null||url.Scheme!=Uri.UriSchemeHttps||url.Host!="www.bing.com"||url.AbsolutePath!="/search")
+                throw new ArgumentException();
+            var link=new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri);
+            link.UseShellExecute=true;
+            using(var browser=System.Diagnostics.Process.Start(link)){}
+        } catch {
+            if(!IsDisposed && view.CoreWebView2!=null)view.CoreWebView2.PostWebMessageAsString("webSearchFailed");
+        }
+    }
     readonly WebView2 view = new WebView2();
     readonly Label splash = new Label();
     readonly System.Windows.Forms.Timer check = new System.Windows.Forms.Timer();
     readonly string origin;
     readonly string mode;
     bool saving, saved, english;
+    internal bool English { get { return english; } }
     int flushId;
     public StudyWindow(string address, string kind, EventWaitHandle wake, bool en=false) {
         english=en&&kind=="suite";
         origin = address;
         mode = kind;
-        Text = "C Study Workbench · v2.8.3-Demo";
+        Text = "C Study Workbench · v2.9.0-Demo";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Color.FromArgb(243,246,251);
         StartPosition = FormStartPosition.CenterScreen;
@@ -252,8 +271,11 @@ sealed class StudyWindow : Form
                 try{ msg=a.TryGetWebMessageAsString(); }catch{return;}
                 if(mode=="suite"&&(msg=="language|en"||msg=="language|zh-CN")){
                     english=msg=="language|en";
-                    Text="C Study Workbench · v2.8.3-Demo";
+                    Text="C Study Workbench · v2.9.0-Demo";
                     return;
+                }
+                if(msg!=null && msg.StartsWith("webSearch|",StringComparison.Ordinal)){
+                    OpenWebSearch(msg.Substring("webSearch|".Length));return;
                 }
                 if(msg=="fieldKeys|1"||msg=="fieldKeys|0"){
                     // Browser shortcuts can reload the page or open a second find UI.
@@ -306,7 +328,7 @@ sealed class StudyWindow : Form
                 saved = true;
                 string error=ex.HResult==unchecked((int)0x8007139F)?"当前界面缓存正被其他运行环境使用，请关闭此目录的旧版复习窗口后重试。":"无法载入复习界面，请确认已安装 WebView2 运行时，并检查本机用户目录的写入权限。";
                 if(english)error=ex.HResult==unchecked((int)0x8007139F)?"The WebView2 profile is in use. Close any older Workbench window in this folder and try again.":"Cannot open C Study Workbench. Check that the WebView2 Runtime is installed and that your Windows profile is writable.";
-                MessageBox.Show(this,error+"\n\n"+ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                MessageBox.Show(this,error,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 Environment.ExitCode = 2;
                 Close();
             }

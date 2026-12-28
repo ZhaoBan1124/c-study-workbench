@@ -55,7 +55,7 @@ static class Workbench {
                             server.Exited+=delegate{
                                 if(!form.IsDisposed && form.IsHandleCreated){
                                     try{form.BeginInvoke(new Action(delegate{
-                                        if(!form.IsDisposed)MessageBox.Show(form,"The local service stopped. Copy any unsaved work before restarting.","C Study Workbench",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                                        if(!form.IsDisposed)MessageBox.Show(form,form.English?"The local service stopped. Copy any unsaved work before restarting.":"本机服务已停止。请先另存未保存的内容，再重新打开应用。","C Study Workbench",MessageBoxButtons.OK,MessageBoxIcon.Warning);
                                     }));}catch(InvalidOperationException){}
                                 }
                             };
@@ -68,7 +68,8 @@ static class Workbench {
                 }
                 return Environment.ExitCode;
             }catch(Exception){
-                if(!selfTest)MessageBox.Show("The local study service could not start. Run the offline installer to repair the application.","C Study Workbench",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                bool zh=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="zh";
+                if(!selfTest)MessageBox.Show(zh?"无法启动本机服务。请使用离线安装包修复应用。":"The local study service could not start. Run the offline installer to repair the application.","C Study Workbench",MessageBoxButtons.OK,MessageBoxIcon.Error);
                 return 1;
             }
         }
