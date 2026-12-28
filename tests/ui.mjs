@@ -142,10 +142,20 @@ try{
   await nav('stats');await wait('.statrow');assert.equal(await page.locator('.dayOpen').count(),7);
   await click('.dayOpen.today');await wait('.activityRows button');await hot('Escape');await nav('team');await wait('.update');await snap('project');
   assert.match(await text('footer'),/Apache-2.0/);await act('licenseInfo');assert.match(await text('.dialog-body'),/TERMS AND CONDITIONS/);await hot('Escape');
-  await act('expandRoad');assert.equal(await page.locator('#road .update').count(),5);
+  await act('expandRoad');assert.equal(await page.locator('#road .update').count(),6);
   await act('search');await field('global','cuotiji');await hot('Enter');await wait('nav [data-page=wrong][aria-current]');await wait('.empty');assert.equal(await text('.empty h2'),'Review');
   await act('settings');await page.selectOption('#rate','30');await act('close');await wait('.ratePrompt');
   await click('.ratePrompt [value=discard]');await page.locator('#modal').waitFor({state:'hidden'});
+  stage='global destinations';
+  const command=async(term,selector)=>{
+    await act('search');await field('global',term);await wait('#matches button');await hot('Enter');await wait(selector);
+  };
+  await command('shuaxinlv','#rate.matchFocus');await hot('Escape');
+  await command('zidonghuanhang','[data-act=wrap].matchFocus');
+  await command('caogaoben','#notes.matchFocus');
+  await command('判分方式','#grading.matchFocus');
+  await command('软件许可','.dialog-body pre');assert.match(await text('.dialog-body'),/END OF TERMS AND CONDITIONS/);await hot('Escape');
+  await command('模考','#allGroups');
   stage='mixed exam';
   await nav('exam');await wait('#allGroups');await page.check('#includeCode');
   await page.uncheck('#allTypes');await page.check('input[name=type][value=choice]');

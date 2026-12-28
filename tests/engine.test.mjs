@@ -9,6 +9,7 @@ import {Desk} from '../engine/store.mjs';
 import {Judge,compare} from '../engine/judge.mjs';
 import {parseLibrary,grade} from '../engine/library.mjs';
 import {FrameClock} from '../ui/frame.js';
+import {matchScore,similarRanges,bestMatches} from '../ui/study-tools.js';
 import {library,source} from './fixtures.mjs';
 import {contractWarning} from '../ui/intent.mjs';
 const temp=(t,dispose)=>{
@@ -232,4 +233,26 @@ test('uneven display callbacks keep their phase without duplicate paints or a lo
     for(let i=0;i<165;i++)fn(26000+1000*i/165);
     assert(Math.abs(delivered-start-30)<=1);
   }
+});
+
+test('multi-syllable search, alternative readings, tones, typos and exact text offsets',()=>{
+ for(const [name,queries] of [
+   ['自动换行',['zidonghuanhang','zidonghuanxing','zdhh','zidnghaunhang']],
+   ['运行',['yunxing','yùn xíng']],['打印一行文字',['yihang','dǎ yìn']],
+   ['刷新率',['shuaxinlv','shuāxīnlǜ','shuā xīn lǜ','shuaxinlü']],
+   ['重置',['chongzhi','zhongzhi']],['设置',['shezhi','sz']],
+   ['Practice notes',['pratice','prcatice','practcie']],['Settings',['setings','setitngs']]
+ ]){
+    for(const query of queries)assert(matchScore(name,query)>0,name+' '+query);
+ }
+ for(const [value,key] of [['一行','yihang'],['自动换行','zdhh'],['刷新率','shuaxinlv'],['重置','chongzhi']]){
+    const input='😃 '+value+' + '+value+'!';
+    const hits=similarRanges(input,key);
+    assert.deepEqual(hits.map(r=>input.slice(r.from,r.to)),[value,value]);
+ }
+ const group=['Settings','Setings'];
+ assert.deepEqual(bestMatches(group,t=>matchScore(t,'settings')),['Settings']);
+ assert.deepEqual(bestMatches(group.slice(1),t=>matchScore(t,'settings')),['Setings']);
+ assert.deepEqual(bestMatches(group,t=>matchScore(t,'nonexistent11')),[]);
+ assert(!matchScore('运行','zzzzzzzz'));
 });
