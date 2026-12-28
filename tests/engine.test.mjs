@@ -497,7 +497,30 @@ test('upgrade recovers older batch boundaries and handles a fully shared library
 });
 
 test('release stage is independent of the checked out branch',()=>{
-  assert.equal(releaseStage('v2.9.5-Demo').label,'Demo');
+  assert.equal(releaseStage('v2.9.6-Demo').label,'Demo');
   assert.equal(releaseStage('2.9.5-demo').label,'Demo');
   assert.equal(releaseStage('v3.0.0').label,'Main');
+});
+
+test('setup languages and display settings stay with the selected account',t=>{
+  let db;
+  const root=temp(t,()=>db?.close());
+  db=new Desk(root);
+  const a={name:'First',password:randomUUID(),language:'en'};
+  const b={name:'Second',password:randomUUID(),language:'zh'};
+  db.sign({...a,create:true});
+  db.preferences({language:'zh',theme:'dark',zoom:135,hz:30,wrap:false,grading:'set'});
+  const before=db.preferences({accent:'teal'});
+  assert.equal(before.zoom,135);
+  assert.equal(db.signOut().language,'en');
+  let initial=db.sign({...b,create:true}).prefs;
+  assert.equal(initial.zoom,100);assert.equal(initial.theme,'system');
+  const other=db.preferences({language:'en',theme:'light',accent:'violet',assist:2,zoom:80});
+  assert.equal(db.signOut().language,'zh');
+  assert.deepEqual(db.sign(a).prefs,before);db.signOut();
+  db.close();db=new Desk(root);
+  assert.deepEqual(db.sign(b).prefs,other);
+  db.deleteCurrent({current:b.password,confirmed:true});
+  assert.deepEqual(db.sign({...b,create:true}).prefs,initial);
+  db.signOut();assert.deepEqual(db.sign(a).prefs,before);
 });

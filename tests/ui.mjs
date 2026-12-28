@@ -154,7 +154,7 @@ try{
     assert.equal(await page.locator('.whatsRow').count(),0);
     assert.match(await text('.memberCols'),en?/Project progress/:/项目进度/);
     assert.match(await text('.memberCols'),en?/Commits/:/提交记录/);
-    assert.match(await text('#road'),/2\.9\.5-Demo/);assert.match(await text('#road'),/2\.9\.4-Demo/);
+    assert.match(await text('#road'),/2\.9\.6-Demo/);assert.match(await text('#road'),/2\.9\.5-Demo/);assert.match(await text('#road'),/2\.9\.4-Demo/);
     await snap(en?'project':'project-zh');
     assert.equal((await text('.memberCols .releaseStage')).trim(),'Demo');
     assert.equal((await text('.memberCols .mainBranch')).trim(),'test');
@@ -171,7 +171,7 @@ try{
     assert.equal(dims.length,2);
     assert(Math.abs(dims[0][0]-dims[1][0])<=1&&Math.abs(dims[0][1]-dims[1][1])<=1);
     if(dims[1][2])assert(Math.abs(dims[0][2]-dims[1][2])<=1);
-    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),12);await hot('Escape');
+    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),13);await hot('Escape');
     const base=await page.locator('.memberCols [data-sha]').evaluateAll(nodes=>nodes.map(x=>x.dataset.sha));
     await toggle('.memberCols','main');
     const mainCount=Number(await text('#branchCount'));
@@ -410,7 +410,17 @@ try{
   await act('profile');await act('switchUser');await wait('#confirmExit');
   assert.match(await text('.profileExit'),/保存|saved/);
   await snap('profile-switch-zh');
-  await click('#confirmExit');await wait('#auth');await act('switchMode');const independent=await register('Independent workspace');
+  await click('#confirmExit');await wait('#auth');
+  // The previous account was using Chinese and a dark theme. A fresh account
+  // starts in the language selected on the sign-in screen, with fresh defaults.
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  await act('lang');await wait('html[lang="zh-CN"] #auth');
+  await act('switchMode');const independent=await register('Independent workspace');
+  await act('settings');await wait('#rate');
+  assert.equal(await page.inputValue('#language'),'zh');
+  assert.equal(await page.inputValue('#theme'),'system');
+  assert.equal(await page.inputValue('#rate'),'0');
+  await hot('Escape');await page.locator('#modal').waitFor({state:'hidden'});
   await checkLibraries('zh');await checkImportPrompt('zh');await hot('Escape');await page.locator('#modal').waitFor({state:'hidden'});
   await act('scratch');await wait('.cm-content');await $('#stdin').focus();await hot('Control+z');assert.equal(await page.inputValue('#stdin'),'');assert.equal(await code(),'');
   stage='editor shortcuts';
