@@ -1,4 +1,4 @@
-import {installMenu,matchScore,queryParts,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
+import {installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
 import {A,L,$,$$,api,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
 import {shortcutGuide} from './shortcuts.js';
 import {installEditing,menuHistory,editTools,bindText,forgetEdits} from './editing.js';
@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.8.2-Demo';
+const version='v2.8.3-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -17,14 +17,15 @@ const navs=()=>[
 const nameOf=page=>navs().find(([k])=>k===page)?.[2]||'';
 const titleFor=id=>id==='@exam'?L('Mock exam','模拟考试'):id==='@scratch'?kindName('scratch'):A.home.items.find(q=>q.id===id)?.title||id;
 const itemButton=(q,cls='')=>`<button type="button" class="itemLine ${cls}" data-act="open" data-id="${esc(q.id)}">
-  <span class="typeIcon ${q.status==='passed'?'ok':q.status==='wrong'?'bad':''}">${ic(q.status==='passed'?'CheckCheck':q.kind==='lesson'?'GraduationCap':isCode(q)?'CodeXml':'BookOpen')}</span>
+  <span class="typeIcon ${q.status==='passed'?'ok':listStatus(q)==='wrong'?'bad':''}">${ic(q.status==='passed'?'CheckCheck':q.kind==='lesson'?'GraduationCap':isCode(q)?'CodeXml':'BookOpen')}</span>
   <span class="itemTitle"><strong>${esc(q.title)}</strong><small>${esc(q.group)} · ${esc(kindName(q.kind))}</small></span>
   ${q.star?ic('Star',15):''}</button>`;
 const importBtn=()=>button('import',L('Import library','导入题库'),'Upload','primary');
 const scratchBtn=()=>button('scratch',L('Open scratchpad','自由编程'),'Terminal','');
 const conditions={learn:q=>q.kind==='lesson',code:q=>isCode(q),theory:isTheory,wrong:q=>isTheory(q)&&q.status==='wrong',star:q=>q.star};
 const sets={},positions=new Map();
-const stateName=s=>s==='passed'?L('Complete','已完成'):s==='wrong'?L('Review','待订正'):L('Not started','未完成');
+const listStatus=q=>isCode(q)&&q.status==='wrong'?'working':q.status;
+const stateName=s=>s==='working'?L('In progress','练习中'):s==='passed'?L('Complete','已完成'):s==='wrong'?L('Review','待订正'):L('Not started','未完成');
 function showAuth(create=!A.home.exists){
   A.user=null;A.id=null;A.page='home';positions.clear();clearIndex();
   document.body.classList.add('auth-page');
@@ -132,6 +133,8 @@ function shelf(page){
   if(page==='learn'&&!list.some(q=>q.kind==='lesson'))filter.branch='plans';
   const branches=page==='learn'&&list.some(isCode)?`<div class="row wrap learnSwitch">${['book','plans'].map((part,i)=>button('learnSwitch',i?L('Coding plans','编程构思'):L('Lessons','课程目录'),i?'NotebookPen':'BookOpen',filter.branch===part?'primary':'ghost','data-mode="'+part+'"')).join('')}</div>`:'';
   actions.learnSwitch=b=>{filter.branch=b.dataset.mode;filter.offset=0;filter.kind=filter.group=filter.search=filter.state='';shelf(page)};
+  const states=['new',...(list.some(isCode)?['working']:[]),'passed',...(list.some(isTheory)?['wrong']:[])];
+  if(filter.state&&!states.includes(filter.state))filter.state='';
   const menu=(id,values,title,label=s=>s)=>`<select id="${id}" aria-label="${esc(title)}"><option value="">${esc(title)}</option>${values.map(v=>`<option value="${esc(v)}" ${v===filter[id]?'selected':''}>${esc(label(v))}</option>`).join('')}</select>`;
   main.innerHTML=`<div class="wrap-page">${heading(nameOf(page),'',`<div class="row wrap">${page==='code'?scratchBtn():''}${button('random',L('Random','随机练习'),'Shuffle')}${button('first',L('In order','顺序练习'),'Play','primary')}</div>`)}
     ${branches}<section class="card list">
@@ -139,13 +142,15 @@ function shelf(page){
         <label class="find">${ic('Search')}<input type="search" id="search" aria-label="${L('Search','搜索')}" placeholder="${L('Search titles, groups or IDs','搜索题名、分组或编号')}" value="${esc(filter.search)}"></label>
         ${menu('group',[...new Set(list.map(q=>q.group))],L('All groups','全部分组'))}
         ${menu('kind',[...new Set(list.map(q=>q.kind))],L('All types','全部题型'),kindName)}
-        ${menu('state',['new','passed','wrong'],L('All progress','全部进度'),stateName)}
+        ${menu('state',states,L('All progress','全部进度'),stateName)}
       </div>
       <div id="shelf"></div><div id="paging" class="row spread wrap"></div>
     </section></div>`;
   let index=filter.offset||0,filtered=[];
   const draw=()=>{
-    filtered=list.filter(q=>(page!=='learn'||!!isCode(q)===(filter.branch==='plans'))&&(!filter.group||filter.group===q.group)&&(!filter.kind||filter.kind===q.kind)&&(!filter.state||q.status===filter.state)&&matches(q,filter.search));
+    const available=list.filter(q=>(page!=='learn'||!!isCode(q)===(filter.branch==='plans'))&&(!filter.group||filter.group===q.group)&&(!filter.kind||filter.kind===q.kind)&&(!filter.state||listStatus(q)===filter.state));
+    const terms=queryParts(filter.search);
+    filtered=terms.length?bestMatches(available.map(q=>({q,rank:itemScore(q,terms)})),x=>x.rank).map(x=>x.q):available;
     if(index>=filtered.length)index=0;
     filter.offset=index;
     $('#shelf').innerHTML=filtered.slice(index,index+40).map(q=>itemButton(q)).join('')||`<p class="hint">${L('No matches. Try another filter.','没有符合条件的内容，请调整筛选。')}</p>`;
@@ -164,9 +169,9 @@ function shelf(page){
   };
   draw();
 }
-function matches(q,value){
+function itemScore(q,words){
   const key=[q.id,q.group,q.title,kindName(q.kind),q.searchText].join(' ').toLocaleLowerCase();
-  return !!matchScore(key,queryParts(value));
+  return Math.max(matchScore(key,words),matchScore(q.title,words));
 }
 function notePanel(){
   return `<div class="notebook studyNotes" data-note-panel><div class="row spread wrap"><h3>${ic('NotebookPen',16)} ${L('My plan','我的构思')}</h3><div class="row">${editTools('notes')}${tool('saveNotes',L('Save notes','保存构思'),'Save')}</div></div>
@@ -220,7 +225,7 @@ async function study(id,prior){
   const status=()=>{
     if(free)return;
     const st=$('#statusPill');
-    st.className='tag '+(draft.status==='wrong'?'bad':draft.status==='passed'?'ok':'');
+    st.className='tag '+(draft.status==='wrong'&&!isCode(q)?'bad':draft.status==='passed'?'ok':'');
     st.textContent=isCode(q)&&draft.status==='wrong'?L('In progress','练习中'):stateName(draft.status);
   };
   A.updateStatus=status;
@@ -448,6 +453,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.8.3',L('Search and navigation','拼音搜索与定位'),L('Search Chinese phrases by pinyin or initials. Jump straight to notes, word wrap and grading controls.','按词识别拼音和首字母，直接定位到草稿本、自动换行和判分方式。')],
     ['2.8.2',L('Setup notices','安装声明'),L('Both languages show the full credit and license scope in the main installer window.','安装首页完整显示署名及许可范围，支持中英文。')],
     ['2.8.1',L('Smooth scrolling','滚动与帧率'),L('Keep scroll and animation updates steady across brief rendering stalls. The selected limit stays in effect.','短暂卡顿后平稳恢复滚动与动效，继续遵守所选帧率上限。')],
     ['2.8.0',L('Practice and exams','练习与模考'),L('Combine theory and coding tasks. Review activity by day and search by spelling or pinyin.','理论与编程可混合组卷。查看每日明细，使用关键词或拼音搜索。')],
@@ -465,6 +471,9 @@ function developer(){
   const describe=entry=>{
     if(A.lang==='zh')return chinese[entry.hash.slice(0,7)]||entry.title;
     if(!/\p{Script=Han}/u.test(entry.title))return entry.title;
+    if(/2\.8\.3/.test(entry.title))return 'Release the 2.8.3 Demo with contextual pinyin search';
+    if(/多音字|拼音搜索/.test(entry.title))return /测试/.test(entry.title)?'Test pinyin, spelling mistakes and command navigation':'Improve phrase matching and jump to study tools from search';
+    if(/Windows 版本信息/.test(entry.title))return 'Update Windows version information for the Demo';
     if(/2\.8\.2/.test(entry.title))return 'Release the 2.8.2 Demo with legible installer notices';
     if(/安装首页/.test(entry.title))return 'Show complete credits and license terms in the installer';
     if(/版本路线/.test(entry.title)&&!/帧率/.test(entry.title))return /测试/.test(entry.title)?'Test the release history and license presentation':'Update the release history and license notes';
@@ -525,27 +534,38 @@ function userGuide(){
 }
 function find(initial=''){
   if(A.inPaper)return toast(L('Leave the exam to search.','请先暂离考试再搜索。'));
-  const names={home:'首页 主页 home',learn:'基础学习 学习 课程 lessons learn',theory:'理论练习 理论题 单选题 quiz theory',code:'编程练习 编程题 代码 code coding',exam:'模拟考试 组卷 exam',wrong:'错题集 错题本 错题 订正 mistakes review',star:'收藏 收藏夹 星标 saved favorites',stats:'统计 近七天练习量 statistics activity',history:'记录 学习记录 历史 history submissions',team:'团队 项目成员 开发者 contributors team'};
+  const names={home:'首页 主页 home',learn:'基础学习 学习 课程 lessons learn',theory:'理论练习 理论题 单选题 quiz theory',code:'编程练习 编程题 代码 code coding',exam:'模拟考试 模考 组卷 exam mock exams',wrong:'错题集 错题本 错题 订正 mistakes review',star:'收藏 收藏夹 星标 书签 课程书签 saved favorites bookmarks',stats:'统计 近七天练习量 statistics activity',history:'记录 学习记录 历史 history submissions',team:'团队 项目成员 开发者 contributors team'};
   const list=[...navs().map(([page,icon,name])=>[page,icon,name,names[page]]),
     ['settings','Settings',L('Settings','设置'),'设置 偏好 settings preferences'],
     ['settings','Languages',L('Language','语言'),'语言 英文 中文 English Chinese language','#language'],
     ['settings','Palette',L('Appearance','外观'),'主题色 深色 颜色 theme color dark','#theme'],
     ['settings','Timer',L('Refresh rate','刷新率'),'刷新率 平滑滚动 帧率 hz smooth refresh fps','#rate'],
-    ['profile','UserRound',L('Profile','个人中心'),'账号 用户 个人中心 account profile'],
-    ['help','CircleHelp',L('User guide','使用教程'),'教程 帮助 快捷键 help guide shortcuts'],
+    ['settings','Expand',L('Zoom','界面缩放'),'缩放 界面大小 zoom scale','[data-act=zoomIn]'],
+    ...(window.chrome?.webview?[['settings','Maximize',L('Window size','窗口分辨率'),'窗口大小 分辨率 resolution window size','#windowSize']]:[]),
+    ['profile','UserRound',L('Profile','个人中心'),'账号 用户 个人中心 自动登录 account profile'],
+    ['notebook','NotebookPen',L('Notebook','草稿本'),'草稿本 构思 我的构思 笔记 notes plan draft notebook','#notes'],
+    ['wrapControl','WrapText',L('Word wrap','自动换行'),'自动换行 折行 word wrap lines','[data-act=wrap]'],
+    ...(A.home.items.some(isTheory)?[['gradeControl','CheckCheck',L('Grading mode','判分方式'),'判分方式 批改 统一判分 即时判分 grade answers grading mode','#grading']]:[]),
+    ['licenseInfo','Info',L('Software license','软件许可'),'软件许可 开源协议 版权 许可证 许可范围 license copyright apache 2.0'],
+    ['roadLog','Layers3',L('Release history','版本路线'),'版本路线 全部版本 版本历史 更新日志 releases changelog'],
+    ['commitLog','Clock3',L('Commit history','全部提交'),'代码变更 提交历史 全部提交 git commits'],
+    ['help','CircleHelp',L('User guide','使用教程'),'使用教程 教程 帮助 快捷键 help guide shortcuts'],
     ['scratch','Terminal',L('Scratchpad','自由编程'),'自由编程 编辑器 scratchpad editor'],
-    ['import','Upload',L('Import library','导入题库'),'导入 题库 import library']];
+    ['import','Upload',L('Import library','导入题库'),'导入题库 导入 题库 import library']];
   showDialog(L('Search everywhere','全局搜索'),`<label class="find">${ic('Search')}<input id="global" type="search" placeholder="${L('Pages, settings or study material','页面、设置或学习内容，支持拼音')}"></label><div id="matches"></div>`);
   const f=$('#global');f.value=typeof initial==='string'?initial:'';
   let limit=60,at=-1;
   function render(){
     const words=queryParts(f.value);
     const options=list.map(([key,icon,title,alt],index)=>({
-      rank:matchScore(title+' '+alt,words),
+      rank:Math.max(matchScore(title,words),matchScore(alt,words)),
       html:button('goMatch',title,icon,'ghost','data-link="'+index+'"')
     })).filter(x=>x.rank).sort((a,b)=>b.rank-a.rank);
-    const rows=A.home.items.filter(q=>matches(q,f.value));
-    $('#matches').innerHTML=options.map(x=>x.html).join('')+rows.slice(0,limit).map(q=>itemButton(q)).join('')+
+    const ranked=A.home.items.map(q=>({q,rank:itemScore(q,words)})).filter(x=>x.rank);
+    const rows=bestMatches(ranked,x=>x.rank).sort((a,b)=>b.rank-a.rank).map(x=>x.q);
+    const direct=ranked.some(x=>x.rank>=60);
+    const tools=bestMatches(options,x=>x.rank).filter(x=>!direct||x.rank>=60);
+    $('#matches').innerHTML=tools.map(x=>x.html).join('')+rows.slice(0,limit).map(q=>itemButton(q)).join('')+
       (rows.length>limit?button('moreMatches',L('Show more','查看更多'),'ArrowRight','ghost'):'')||`<p>${L('No matches','没有找到相关内容')}</p>`;
     at=-1;
   }
@@ -553,7 +573,31 @@ function find(initial=''){
     const [page,,,,selector]=list[Number(b.dataset.link)];
     modal.close();
     if(navs().some(entry=>entry[0]===page))return go(page,null,true);
-    await actions[page]();if(selector){$(selector)?.focus();$(selector)?.scrollIntoView({block:'center'})}
+    if(page==='licenseInfo'||page==='roadLog'||page==='commitLog'){
+      if(A.page!=='team')await go('team');
+      if(A.page==='team')actions[page]();
+      return;
+    }
+    if(page==='gradeControl'){
+      const last=positions.get('theory')?.id;
+      const current=A.home.items.find(q=>q.id===A.id&&isTheory(q));
+      const q=current||A.home.items.find(q=>q.id===last&&isTheory(q))||A.home.items.find(isTheory);
+      if(q&&!$('#grading'))await go('theory',q.id);
+    }else if(page==='notebook'||page==='wrapControl'){
+      if(!$('.studio [data-tab=notes]')&&!(page==='wrapControl'&&$('[data-act=wrap]'))){
+         const usable=id=>id==='@scratch'||A.home.items.some(q=>q.id===id&&isCode(q));
+         const last=positions.get('code')?.id;
+         await go('code',usable(A.id)?A.id:usable(last)?last:'@scratch');
+      }
+      const notes=$('.studio [data-tab=notes]');
+      if(page==='notebook'&&notes)actions.tab(notes);
+    }else await actions[page]();
+    if(!selector)return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const target=$(selector);if(!target)return;
+      target.focus({preventScroll:true});target.scrollIntoView({block:'center',inline:'nearest'});
+      target.classList.add('matchFocus');setTimeout(()=>target.classList.remove('matchFocus'),1600);
+    }));
   };
   actions.moreMatches=()=>{limit+=60;render()};
   f.oninput=e=>{if(!e.isComposing){limit=60;render()}};f.oncompositionend=render;

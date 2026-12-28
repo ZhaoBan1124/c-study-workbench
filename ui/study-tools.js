@@ -2,29 +2,60 @@ import {pinyin} from 'pinyin-pro';
 import {EditorView} from '@codemirror/view';
 import {undoDepth,redoDepth} from '@codemirror/commands';
 
-// A small in-memory index. Never transliterate editor text or an answer in place.
-const roman=new Map();
+// Keep one searchable reading for each Chinese phrase and fall back to the
+// isolated character readings. Selection ranges always use original UTF-16 offsets.
 const han=/\p{Script=Han}/u;
-function sound(c){
- if(!han.test(c))return c;
- if(!roman.has(c))roman.set(c,pinyin(c,{toneType:'none',nonZh:'consecutive'}).toLowerCase());
- return roman.get(c);
-}
+const roman=new Map(),index=new Map();
 const lower=s=>String(s??'').normalize('NFKC').toLowerCase();
 const compact=s=>s.replace(/[\s·_-]+/g,'');
-const index=new Map();
+const fold=s=>s.normalize('NFD').replace(/u\u0308|u:/g,'v').replace(/\p{M}|['’]/gu,'');
 export function clearIndex(){index.clear()}
+function character(c){
+ if(!roman.has(c)){
+   const readings=pinyin(c,{toneType:'none',multiple:true,type:'array'}).map(fold);
+   roman.set(c,{one:readings[0]||c,multiple:readings.length>1});
+ }
+ return roman.get(c);
+}
+function phrase(text){
+ const chars=Array.from(text),base=chars.map(character);
+ const single=base.map(c=>c.one);
+ if(chars.length<2||!base.some(c=>c.multiple))return {chars,primary:single,single};
+ const primary=pinyin(text,{toneType:'none',type:'array'}).map(fold);
+ if(primary.length!==chars.length)return {chars,primary:single,single};
+ for(let i=0;i<chars.length;i++){
+    // Distinguish a row of text from running a program, and a retry from weight.
+    const c=chars[i],next=chars[i+1],last=chars[i-1];
+    if(c==='行'&&(/[换折多单空每首末整另]/.test(last||'')||/[首尾号数距列]/.test(next||'')&&!/[运执进]/.test(last||'')))primary[i]='hang';
+    if(c==='重'&&/[做置启试写排设命连]/.test(next||''))primary[i]='chong';
+ }
+ return {chars,primary,single};
+}
+function words(text){
+ // Keep adjacent labels separate during pronunciation, then remove separators.
+ const terms=text.split(/(\p{Script=Han}{1,256})/gu);
+ let full='',short='',alt='',altShort='';
+ const syllables=[];
+ for(let i=0;i<terms.length;i++){
+   const word=terms[i];if(!word)continue;
+   if(i%2===0){
+      const s=compact(word);
+      full+=s;alt+=s;short+=s;altShort+=s;
+   }else{
+      const {primary,single}=phrase(word);
+      syllables.push(primary);
+      for(let j=0;j<primary.length;j++){
+         full+=primary[j];alt+=single[j];
+         short+=primary[j][0];altShort+=single[j][0];
+      }
+   }
+ }
+ return {full,short,syllables,alt:full===alt?'':alt,altShort:short===altShort?'':altShort};
+}
 function tokens(src){
  if(index.has(src))return index.get(src);
  const text=lower(src),plain=compact(text);
- let phonetic='',initials='';
- if(han.test(text)){
-    for(const c of plain){
-      const ch=sound(c);
-      phonetic+=ch;initials+=ch[0]||'';
-    }
- }
- const result={text,plain,phonetic,initials};
+ const result={text,plain,sounds:null};
  if(index.size>=5000)index.clear();
  if(text.length<=12000)index.set(src,result);
  return result;
@@ -48,38 +79,117 @@ function near(hay,q){
  }
  return false;
 }
+// Two edits are only considered for longer Latin queries. With at most two
+// mistakes one of five disjoint chunks still occurs literally (a swap may
+// affect two chunks). Only check nearby offsets, never every substring.
+function nearLong(hay,q){
+ const n=q.length;if(n<9||n>64||hay.length<n-2||!/^[a-z]+$/.test(q))return false;
+ function walk(at,i,budget){
+    while(i<n&&hay[at]===q[i]){at++;i++}
+    if(i===n)return true;
+    if(!budget||hay.length-at<n-i-budget)return false;
+    if(hay[at]===q[i+1]&&hay[at+1]===q[i]&&walk(at+2,i+2,budget-1))return true;
+    return walk(at+1,i+1,budget-1)||walk(at+1,i,budget-1)||walk(at,i+1,budget-1);
+ }
+ const visited=new Set();
+ for(let part=0;part<5;part++){
+    const start=Math.floor(part*n/5),chunk=q.slice(start,Math.floor((part+1)*n/5));
+    for(let pos=hay.indexOf(chunk);pos>=0;pos=hay.indexOf(chunk,pos+1)){
+       for(let j=Math.max(0,pos-start-2);j<=Math.min(pos-start+2,hay.length-n+2);j++){
+          if(visited.has(j))continue;
+          visited.add(j);
+          if(walk(j,0,2))return true;
+       }
+    }
+ }
+ return false;
+}
+// Fuzzy pinyin must start and end on syllable boundaries. Otherwise a
+// short query can match fragments of several unrelated Chinese words.
+function closePinyin(groups,q){
+ if(q.length<4||q.length>64||!/^[a-z]+$/.test(q))return false;
+ const limit=q.length>=9?2:1;
+ for(const parts of groups){
+    if(parts.length<2)continue;
+    for(let i=0;i+1<parts.length;i++){
+       if(parts[i][0]!==q[0]&&parts[i][0]!==q[1]&&parts[i][1]!==q[1])continue;
+       let token=parts[i];
+       for(let j=i+1;j<parts.length;j++){
+          token+=parts[j];
+          if(token.length>q.length+limit)break;
+          if(token.length<q.length-limit)continue;
+          if(closeSpan(token,q,0)===token.length||limit===2&&nearLong(token,q))return true;
+       }
+    }
+ }
+ return false;
+}
 export function queryParts(term){return lower(term).trim().split(/\s+/).filter(Boolean)}
 export function matchScore(source,query){
  const parts=Array.isArray(query)?query:queryParts(query);
  if(!parts.length)return 1;
- const v=tokens(source);let score=0;
+ const v=tokens(source);let score=0,approximate=false;
  for(const part of parts){
    const key=compact(part);
-   if(v.text===part)score+=140;
-   else if(v.text.startsWith(part))score+=105;
-   else if(v.text.includes(part))score+=90;
-   else if(key&&v.plain.includes(key))score+=83;
-   else if(key.length>=2&&v.phonetic.includes(key))score+=76;
-   else if(key.length>=2&&v.initials.includes(key))score+=61;
-   else if(near(v.plain,key)||near(v.phonetic,key))score+=35;
+   if(v.text===part){score+=140;continue}
+   if(v.text.startsWith(part)){score+=105;continue}
+   if(v.text.includes(part)){score+=90;continue}
+   if(key&&v.plain.includes(key)){score+=83;continue}
+   const py=/^[a-z0-9]+$/.test(key)?key:fold(key);
+   if(py.length>=2&&han.test(v.text)){
+     const {full,short,alt,altShort,syllables}=v.sounds??=words(v.text);
+     if(full===py){score+=116;continue}
+     if(full.includes(py)||alt.includes(py)){score+=76;continue}
+     if(short===py){score+=99;continue}
+     if(short.includes(py)||altShort.includes(py)){score+=61;continue}
+     if(closePinyin(syllables,py)){score+=32;approximate=true;continue}
+   }
+   approximate=true;
+   if(near(v.plain,key))score+=35;
+   else if(nearLong(v.plain,key))score+=24;
    else return 0;
  }
- return score;
+ return approximate?Math.min(35,score):score;
+}
+// A literal match, full spelling or initials take precedence over a guessed typo.
+export function bestMatches(list,rank){
+ const threshold=list.some(item=>rank(item)>=60)?60:1;
+ return list.filter(item=>rank(item)>=threshold);
 }
 // Approximate matches may be inspected in the find panel but never replaced.
 export function similarRanges(src,query){
  const q=String(query).toLowerCase().trim(),result=[];
  if(!q||q.length>64||q.length<2||src.length>160000)return result;
  const hay=src.toLowerCase();if(hay.length!==src.length)return result;
- if(/^[a-z]+$/.test(q)&&han.test(hay)){
-    const offsets=[];let phonetic='';
-    for(let i=0;i<hay.length;){
-       const c=String.fromCodePoint(hay.codePointAt(i)),py=sound(c);
-       offsets[phonetic.length]=i;phonetic+=py;i+=c.length;
+ const py=fold(compact(q));
+ if(/^[a-z]{2,}$/.test(py)&&han.test(hay)){
+    const spans=new Map();
+    for(const run of hay.matchAll(/\p{Script=Han}+/gu)){
+       // A small overlap also covers matches crossing a chunk boundary in long notes.
+       const chars=Array.from(run[0]);let at=run.index;
+       for(let base=0;base<chars.length&&spans.size<300;base+=192){
+          const part=chars.slice(base,base+256),{primary,single}=phrase(part.join(''));
+          const scan=letters=>{
+             const offsets=new Map();let str='',i=at;
+             for(let k=0;k<part.length;k++){
+               offsets.set(str.length,i);str+=letters[k];i+=part[k].length;
+             }
+             offsets.set(str.length,i);
+             for(let p=str.indexOf(py);p>=0&&spans.size<300;p=str.indexOf(py,p+1)){
+               const from=offsets.get(p),to=offsets.get(p+py.length);
+               if(from!=null&&to!=null)spans.set(from,{from,to});
+             }
+          };
+          scan(primary);
+          if(primary!==single)scan(single);
+          scan(primary.map(item=>item[0]));
+          if(part.length<256)break;
+          at+=part.slice(0,192).join('').length;
+       }
+       if(spans.size>=300)break;
     }
-    offsets[phonetic.length]=hay.length;
-    for(let i=phonetic.indexOf(q);i>=0&&result.length<300;i=phonetic.indexOf(q,i+1)){
-      if(offsets[i]!=null&&offsets[i+q.length]!=null)result.push({from:offsets[i],to:offsets[i+q.length]});
+    for(const item of [...spans.values()].sort((a,b)=>a.from-b.from)){
+       if(!result.length||result.at(-1).to<=item.from)result.push(item);
     }
  }
  if(result.length||q.length<4||!/^[a-z0-9_]+$/.test(q))return result;
