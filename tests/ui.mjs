@@ -94,17 +94,71 @@ try{
     await page.evaluate(()=>{delete navigator.clipboard;delete window.__copyTemplate});
     await size(390,670);await checkLayout();await size(1440,890);
   };
+  const checkLibraries=async lang=>{
+    const en=lang==='en';
+    stage='library manager '+lang;
+    const showBanks=async()=>{
+      await hot('Control+k');await wait('#global');await field('global',en?'Manage libraries':'题库管理');await hot('Enter');await wait('.bankManager');
+    };
+    const checkButtons=async selector=>{
+      const bad=await page.locator(selector).evaluateAll(nodes=>nodes.filter(b=>{
+        if(!b.offsetWidth)return false;
+        const st=getComputedStyle(b);
+        return b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1||parseFloat(st.borderRadius)<4||
+          Math.abs(parseFloat(st.paddingTop)-parseFloat(st.paddingBottom))>1||st.alignItems!=='center';
+      }).map(b=>b.className));
+      assert.deepEqual(bad,[]);
+    };
+    await act('manageBanks');await wait('.bankEmpty');
+    assert.match(await text('.bankEmpty'),en?/No libraries yet/:/还没有导入题库/);
+    await click('[data-bank-add]');await wait('#importGuide');await click('#modal [data-act=manageBanks]');await wait('.bankEmpty');await hot('Escape');
+    const [,a,b,c]=library().items;
+    const attach=async(name,items)=>{
+      const response=page.waitForResponse(r=>r.url().endsWith('/api/import-file'));
+      await page.evaluate(()=>{window.oldIntro=document.querySelector('.intro')});
+      await page.setInputFiles('#libraryFile',{name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'c-study/v1',items}))});
+      assert.equal((await response).status(),200);
+      await page.waitForFunction(()=>!window.oldIntro.isConnected&&document.querySelector('.intro')&&!document.querySelector('main').inert);
+    };
+    const one='Alpha & Beta.json',two='Second.json';
+    await attach(one,[a,b]);await attach(two,[b,c]);await attach(two,[c,b]);
+    await showBanks();assert.equal(await page.locator('.bankRow').count(),2);
+    assert.equal(await page.locator('.bankShared').count(),2);assert((await text('.bankList')).includes(one));
+    await snap('libraries-'+lang);
+    await page.fill('.bankFilter input','alpha');await click('.bankSummary');
+    assert.equal(await page.locator('.bankPreview li').count(),2);
+    await snap('bank-items-'+lang);
+    for(const [width,height]of [[1024,650],[730,550],[390,720]]){
+      await size(width,height);await checkLayout();await checkButtons('#modal button');
+    }
+    await size(1440,890);await click('.bankDelete');await waitForConfirm();
+    async function waitForConfirm(){
+      await wait('.bankConfirm');assert((await text('.bankConfirm')).includes(one));
+      assert(await page.evaluate(()=>document.activeElement.hasAttribute('data-bank-cancel')));
+      await checkButtons('#modal button');
+    }
+    await snap('bank-confirm-'+lang);await hot('Escape');await wait('.bankList');
+    assert.equal(await page.inputValue('.bankFilter input'),'alpha');
+    await click('.bankDelete');await waitForConfirm();await click('[data-bank-cancel]');await wait('.bankList');
+    await click('.bankDelete');await waitForConfirm();await click('.bankConfirmDelete');await wait('.bankNotice');
+    assert.equal(await page.locator('.bankRow').count(),1);assert(!(await text('.bankList')).includes(one));assert((await text('.bankList')).includes(two));
+    await hot('Escape');await page.reload();await wait('.intro');await act('profile');await click('#modal [data-act=manageBanks]');await wait('.bankRow');
+    await click('.bankSummary');assert.equal(await page.locator('.bankPreview li').count(),2);
+    assert((await text('.bankPreview')).includes(b.title));assert(!(await text('.bankPreview')).includes(a.title));
+    await click('.bankDelete');await click('.bankConfirmDelete');await wait('.bankEmpty');
+    await hot('Escape');await wait('.intro');
+  };
   const checkContributors=async en=>{
     await wait('#road .update');
     assert.equal(await page.locator('#road .update').count(),2);
     assert.equal(await page.locator('.whatsRow').count(),0);
     assert.match(await text('.memberCols'),en?/Project progress/:/项目进度/);
     assert.match(await text('.memberCols'),en?/Commits/:/提交记录/);
-    assert.match(await text('#road'),/2\.9\.2-Demo/);assert.match(await text('#road'),/2\.9\.1-Demo/);
+    assert.match(await text('#road'),/2\.9\.3-Demo/);assert.match(await text('#road'),/2\.9\.2-Demo/);
     await snap(en?'project':'project-zh');
-    await act('expandRoad');assert.equal(await page.locator('#road .update').count(),9);
+    await act('expandRoad');assert.equal(await page.locator('#road .update').count(),10);
     await act('expandRoad');assert.equal(await page.locator('#road .update').count(),2);
-    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),9);await hot('Escape');
+    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),10);await hot('Escape');
     const recent=page.locator('.memberCols [data-sha]');
     if(!await recent.count()&&!existsSync('.git'))return;
     assert.equal(await recent.count(),5);
@@ -139,7 +193,7 @@ try{
   assert.equal(await page.locator('[data-act=switchMode]').count(),0);await wait('#repeat');
   await page.reload();await wait('#repeat');
   stage='new profile';
-  await register('Local workspace');await snap('home');
+  await register('Local workspace');await snap('home');await checkLibraries('en');
   assert.equal(await page.locator('button.itemLine').count(),0);
   for(const [w,h] of [[1920,1080],[1536,864],[1366,768],[1200,700],[1024,600],[810,540],[640,600],[390,800]]){
     await size(w,h);await checkLayout();
@@ -296,7 +350,7 @@ try{
   await nav('code');await click('[data-id=ribbon]');await click('[data-tab=notes]');await wait('#notes');assert.equal(await page.inputValue('#notes'),'Draft text');
   stage='profile isolation';
   await act('profile');await act('logout');await wait('#auth');await act('switchMode');const independent=await register('Independent workspace');
-  await checkImportPrompt('zh');await hot('Escape');await page.locator('#modal').waitFor({state:'hidden'});
+  await checkLibraries('zh');await checkImportPrompt('zh');await hot('Escape');await page.locator('#modal').waitFor({state:'hidden'});
   await act('scratch');await wait('.cm-content');await $('#stdin').focus();await hot('Control+z');assert.equal(await page.inputValue('#stdin'),'');assert.equal(await code(),'');
   stage='editor shortcuts';
   await click('[data-tab=notes]');await exerciseShortcuts({page,check:(name,passed)=>assert.ok(passed,name),shot:snap,resize:size,notes:'#notes',wide:1440,height:890});

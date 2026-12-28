@@ -387,3 +387,89 @@ test('older shared question table is split without exchanging IDs or progress',t
     assert.equal(db.list()[0].title,user.name);db.signOut();
   }
 });
+
+test('overlapping libraries retain shared items, mixed exam results and other profiles',t=>{
+  let desk;const dir=temp(t,()=>desk?.close());desk=new Desk(dir);
+  const [first,second]=['Tea','Coffee'].map(name=>({name,password:randomUUID(),create:true}));
+  const pack=(...items)=>({format:'c-study/v1',items});
+  const [,a,shared,b]=library().items;
+  const remove=bank=>({id:bank.id,exclusive:bank.items.length-bank.shared,confirmed:true});
+  desk.sign(first);assert.deepEqual(desk.libraryGroups(),[]);
+  const label='Local exercise.json';
+  desk.import(pack(a,shared),label);
+  const stale=remove(desk.libraryGroups()[0]);
+  desk.import(pack(b,shared),label);
+  desk.import(pack(shared,b),label);
+  const [keep,drop]=desk.libraryGroups();
+  assert.equal(desk.libraryGroups().length,2);
+  assert.equal(keep.filename,label);assert.equal(keep.shared,1);
+  assert.equal(drop.filename,label);assert.equal(drop.shared,1);
+  assert.notEqual(keep.seq,drop.seq);assert.notEqual(keep.id,drop.id);
+  for(const bad of [stale,{},null,{...remove(drop),confirmed:false},{...remove(drop),id:'@scratch'}]){
+    assert.throws(()=>desk.removeLibrary(bad));
+  }
+  const before=desk.libraryGroups();assert.throws(()=>desk.import(pack({...b,prompt:'Other'}),'failed.json'));
+  assert.deepEqual(before,desk.libraryGroups());
+  for(const item of [a,b,shared]){
+    desk.edit(item.id,{star:true,notes:item.title});
+    desk.mark(desk.item(item.id),'quiz',item.answers);
+  }
+  const paper=desk.startExam({groups:['Studio','Workshop'],types:['choice','multiple','boolean'],count:3,minutes:40});
+  assert.deepEqual(new Set(paper.ids),new Set([a.id,shared.id,b.id]));
+  assert(desk.libraryGroups().every(entry=>entry.inUse));
+  assert.throws(()=>desk.removeLibrary(remove(drop)));
+  for(const [i,id] of paper.ids.entries())desk.examAction({key:paper.key,index:i,answer:desk.item(id).answers});
+  const result=desk.examAction({key:paper.key,finish:true});
+  const keepProgress=desk.history(shared.id);
+  assert.equal(result.score,100);
+  desk.signOut();desk.sign(second);
+  desk.import(pack(a,shared),label);
+  desk.edit(a.id,{notes:'Separate profile',star:true});
+  const alone=desk.libraryGroups();
+  assert.throws(()=>desk.removeLibrary(remove(drop)));
+  desk.signOut();desk.sign({...first,create:false});
+  desk.db.exec("CREATE TEMP TRIGGER interrupted_removal BEFORE DELETE ON main.event BEGIN SELECT RAISE(ABORT,'interrupted cleanup'); END");
+  assert.throws(()=>desk.removeLibrary(remove(drop)),/interrupted cleanup/);
+  desk.db.exec('DROP TRIGGER interrupted_removal');
+  assert.deepEqual(desk.libraryGroups(),before);
+  assert.equal(desk.item(a.id).prompt,a.prompt);assert.equal(desk.state(a).star,true);
+  assert.deepEqual(desk.removeLibrary(remove(drop)).removed,[a.id]);
+  assert.throws(()=>desk.removeLibrary(remove(drop)));assert.throws(()=>desk.item(a.id));
+  assert.equal(desk.libraryGroups()[0].shared,0);
+  assert.equal(desk.history(a.id).rows.length,0);assert.deepEqual(desk.history(shared.id),keepProgress);
+  assert.equal(desk.state(shared).notes,shared.title);
+  const review=desk.detail(result.record);
+  assert.equal(review.score,100);assert.equal(review.ids[paper.ids.indexOf(a.id)],null);
+  assert.equal(review.answers[paper.ids.indexOf(a.id)],null);
+  assert.deepEqual(review.answers[paper.ids.indexOf(shared.id)],result.answers[paper.ids.indexOf(shared.id)]);
+  desk.close();desk=new Desk(dir);desk.sign({...second,create:false});
+  assert.deepEqual(desk.libraryGroups(),alone);assert.equal(desk.state(a).notes,'Separate profile');
+  desk.signOut();desk.sign({...first,create:false});
+  assert.equal(desk.list().length,2);assert.equal(desk.state(b).star,true);
+  desk.removeLibrary(remove(desk.libraryGroups()[0]));
+  assert.deepEqual(desk.list(),[]);assert.deepEqual(desk.libraryGroups(),[]);
+  desk.import(pack(a),'New.json');assert.equal(desk.state(a).star,false);
+  assert.equal(desk.state(a).notes,'');assert.equal(desk.history(a.id).rows.length,0);
+});
+
+test('upgrade recovers older batch boundaries and handles a fully shared library',t=>{
+  let desk;const dir=temp(t,()=>desk?.close());desk=new Desk(dir);
+  const user={name:'Lime',create:true,password:randomUUID()};
+  desk.sign(user);
+  const all=library(),first={...all,items:all.items.slice(0,3)},second={...all,items:all.items.slice(3)};
+  const lesson=first.items[0];
+  desk.import(first);desk.import(second);desk.visit(lesson.id);
+  desk.libraryDb.exec('DROP TABLE bank_members;DROP TABLE bank_catalog');
+  desk.close();desk=new Desk(dir);desk.sign({...user,create:false});
+  const prior=desk.libraryGroups();
+  assert.equal(prior.length,2);assert(prior.every(x=>x.created===0));
+  desk.import(first,'Shared.json');
+  const file=desk.libraryGroups()[0];assert.equal(file.shared,3);
+  const saved=desk.activity().visits;
+  assert.equal(saved.length,1);
+  desk.removeLibrary({id:file.id,confirmed:true,exclusive:0});
+  assert.deepEqual(desk.libraryGroups(),prior);assert.deepEqual(desk.activity().visits,saved);
+  desk.removeLibrary({id:prior[1].id,confirmed:true,exclusive:3});
+  assert.equal(desk.activity().visits.length,0);assert.equal(desk.list().length,4);
+  assert.equal(desk.item(second.items.at(-1).id).solution,second.items.at(-1).solution);
+});
