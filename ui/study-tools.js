@@ -935,3 +935,81 @@ export function manageLibraries({modal,open,icon,esc,en,uploadIcon='FileUp',owne
  }
  show();
 }
+
+// Shared wording and controls for changing the current local profile.
+// The service independently verifies the current exam before committing.
+export function watchProfile({modal,en,icon,phase,refresh}){
+ const area=modal.querySelector('#accountState');
+ const controls=modal.querySelectorAll('[data-act="switchUser"],[data-act="logout"],[data-act="deleteAccount"],[data-act="changePassword"],[data-act="manageBanks"],#changeAuto');
+ const tr=(zh,us)=>en?us:zh;
+ const messages={
+    paper:tr('正在答题。请先返回试卷，保存并暂离或交卷，再退出或切换账号。交卷前不能删除账号。','You are taking an exam. Return to the paper and leave it or submit it before signing out or switching profiles. Submit it before deleting the account.'),
+    paused:tr('有未交卷的考试。退出或切换后仍会计时，重新登录可继续作答。交卷前不能删除账号。','An unfinished exam is still timed. Sign back in to continue. Submit it before deleting this account.'),
+    grading:tr('正在交卷或评测，完成后才能更换或删除账号。','Your exam is being submitted or graded. Wait until it finishes before changing or deleting this profile.'),
+    busy:tr('请先停止运行或等待当前操作完成。','Stop the running program or wait for the current task to finish.'),
+    saving:tr('正在保存，请稍候。','Saving your changes. Please wait.')
+ };
+ let previous=null,polling=false,timer;
+ function stop(){
+   clearInterval(timer);modal.removeEventListener('close',onClose);
+ }
+ function onClose(){if(!area.isConnected||!modal.open)stop()}
+ function update(){
+   if(!area.isConnected||!modal.open){stop();return}
+   const state=phase();
+   if(state!==previous){
+     area.hidden=!state;area.dataset.phase=state;
+     area.innerHTML=state?icon(state==='busy'?'Info':'Clock3',16)+'<span>'+messages[state]+'</span>':'';
+     for(const button of controls){
+       button.disabled=!!state&&(state!=='paused'||button.dataset.act==='deleteAccount');
+       if(button.disabled)button.setAttribute('aria-describedby','accountState');
+       else button.removeAttribute('aria-describedby');
+     }
+     previous=state;
+   }
+   if(state==='grading'&&!polling){
+     polling=true;
+     refresh().catch(()=>{}).finally(()=>{polling=false});
+   }
+ }
+ timer=setInterval(update,450);
+ modal.addEventListener('close',onClose);update();
+ return update;
+}
+
+export function confirmProfileExit({modal,open,en,icon,esc,name,switching,paused,back,leave}){
+ const tr=(zh,us)=>en?us:zh;
+ const label=switching?tr('切换账号','Switch profile'):tr('退出登录','Sign out');
+ const info=tr('将保存当前进度并取消自动登录。保存成功后返回登录页。','Your progress will be saved and automatic sign-in turned off before returning to the sign-in screen.');
+ const clock=tr('模拟考试仍在计时。请在截止前重新登录此账号继续答题。','The exam timer will keep running. Sign back in to this profile before the deadline to continue.');
+ open(label,`<div class="profileExit">
+   <div class="exitIdentity">${icon('UserRound',19)}<bdi>${esc(name)}</bdi></div>
+   <p>${info}</p>
+   ${paused?`<div class="accountState" data-phase="paused">${icon('Clock3',16)}<span>${clock}</span></div>`:''}
+   <div id="formMessage" role="alert"></div>
+   <div class="exitChoices"><button class="btn" type="button" data-cancel-exit>${tr('取消','Cancel')}</button>
+      <button class="btn primary" type="button" data-act="confirmExit" id="confirmExit">${label}</button></div>
+ </div>`,'profileExitDialog');
+ const box=modal.querySelector('.profileExit'),cancel=box.querySelector('[data-cancel-exit]'),submit=box.querySelector('#confirmExit'),msg=box.querySelector('#formMessage');
+ const x=modal.querySelector('[data-act="close"]');
+ let busy=false;
+ cancel.focus();
+ cancel.onclick=()=>{if(!busy)back()};
+ submit.onclick=async event=>{
+   event.stopPropagation();
+   if(busy||!modal.open||!box.isConnected)return;
+   busy=true;cancel.disabled=submit.disabled=x.disabled=true;
+   msg.textContent='';submit.textContent=tr('正在保存…','Saving…');
+   const wait=e=>{if(e.type==='cancel'||e.target===modal){e.preventDefault();e.stopImmediatePropagation()}};
+   modal.addEventListener('cancel',wait,true);modal.addEventListener('click',wait,true);
+   try{await leave()}
+   catch(err){
+     if(!box.isConnected)return;
+     msg.textContent=err.message||tr('保存未完成，仍在原账号中。','Could not finish saving. You are still signed in.');
+     busy=false;cancel.disabled=submit.disabled=x.disabled=false;
+     submit.textContent=label;cancel.focus();
+   }finally{
+     modal.removeEventListener('cancel',wait,true);modal.removeEventListener('click',wait,true);
+   }
+ };
+}

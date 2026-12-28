@@ -1,5 +1,5 @@
 import {askApply} from './study-tools.js';
-import {A,L,$,$$,ic,button,actions,modal,showDialog,api,toast,catchUI} from './ui.js';
+import {A,L,$,$$,saveWorkspace,ic,button,actions,modal,showDialog,api,toast,catchUI} from './ui.js';
 import {clock,bindEffects} from './frame.js';
 
 const native=window.chrome?.webview;
@@ -76,7 +76,7 @@ native?.addEventListener('message',async e=>{
     A.closing=true;
     try{
       if(A.removing)await A.removing;
-      else{await A.flush?.();await A.savingPrefs}
+      else await saveWorkspace();
       send('saved|'+values[0]);
     }catch(err){A.closing=false;catchUI(err);send('saveError|'+values[0])}
   }

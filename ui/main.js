@@ -1,12 +1,12 @@
-import {importGuide,manageLibraries,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
-import {A,L,$,$$,api,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
+import {watchProfile,confirmProfileExit,importGuide,manageLibraries,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
+import {A,L,$,$$,api,saveWorkspace,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
 import {shortcutGuide} from './shortcuts.js';
 import {installEditing,menuHistory,editTools,bindText,forgetEdits} from './editing.js';
 import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.3-Demo';
+const version='v2.9.4-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -454,6 +454,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.9.4',L('Exams and profiles','考试与账号切换'),L('Leave the exam before switching profiles. Your progress is saved and the timer continues. Submit the exam before deleting the profile.','暂离后可切换账号，进度会保存，计时继续。请先交卷再删除账号。')],
     ['2.9.3',L('Manage libraries','题库管理'),L('Preview and delete individual imports. Shared items keep their progress.','逐份查看和删除导入的题库，保留共用题目及进度。')],
     ['2.9.2',L('Personal libraries and explanations','独立题库与可选解析'),L('Imported questions stay in your own folder. The AI prompt can ask for missing explanations.','导入题库按账号独立存放。复制提示词时可选是否补充缺少的解析。')],
     ['2.9.1',L('Setup and context menus','安装选项与右键菜单'),L('Choose whether to add a desktop shortcut. Search the web appears only when you select text.','安装时可选择创建桌面快捷方式。仅在选中文字后显示网页搜索。')],
@@ -509,6 +510,7 @@ function userGuide(){
     [L('Edit text','编辑文本'),L('Ctrl+Z undoes the last edit in the active field. Ctrl+Y or Ctrl+Shift+Z redoes it. History stays in memory for this session. Enter accepts a completion. In enhanced mode, Tab inserts call syntax.','Ctrl+Z 撤销当前输入框的最近操作，Ctrl+Y 或 Ctrl+Shift+Z 重做。编辑历史只在本次会话保留。Enter 接受补全，增强模式可按 Tab 插入调用格式。')],
     [L('Search and filter','搜索和筛选'),L('Press Ctrl+K and search by keyword, Chinese pinyin or initials. Filter by category and use Expand search for more room.','按 Ctrl+K 输入关键词、拼音或首字母。可按功能、课程、理论和编程筛选，用右上角按钮放大搜索。')],
     [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web appears only for selected text. It opens Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。选中文字后才会显示“网页搜索”，点击后用默认浏览器打开必应。请勿选择私人内容。')],
+    [L('Switch profiles','切换账号'),L('Leave the exam or submit it before signing out or switching profiles. The timer keeps running while you are away. Sign back in before the deadline to continue. Submit your exam before deleting the profile. Let any active run or grading finish. If saving fails, keep the window open and retry.','答题时，先暂离考试或交卷。暂离后可以退出或切换账号，计时仍会继续。请在截止前重新登录原账号继续答题。未交卷时不能删除账号。运行、交卷或评测期间，请先等待操作完成。保存失败时，先保留窗口并重试。')],
     [L('Delete an account','删除账号'),L('Open Profile, choose Delete account and enter your password. Confirm only after saving anything you need elsewhere. The account, its imported material and its study data cannot be restored after deletion. Other accounts and original files are unaffected.','打开个人中心，点“删除账号”并输入当前密码。请先把需要的内容另存。确认后当前账号、导入的资料和学习数据将一并删除，无法撤销。其他账号和原始文件不受影响。')],
     [L('Copy AI prompt','复制 AI 提示词'),L('Select Ask AI to add missing explanations before copying the prompt if you want them. Original explanations are always kept. Check all generated content before importing.','在导入窗口，可先勾选“缺少解析时让 AI 补充”再复制提示词。已有解析会保留，缺少解析时显示“无”。请核对答案和解析后再导入。')],
     [L('Manage libraries','题库管理'),L('In Manage libraries, select a library name to see its contents. Before you delete a library, check its name, number and item count. This removes items unique to that library and their practice records. Shared items and other profiles are unaffected.','在“题库管理”中，点题库名查看内容。核对题库名称、编号和删除数量后再确认。只在这份题库中的题目及相关练习记录会一并删除。共用题目和其他账号的数据不受影响。')],
@@ -623,7 +625,7 @@ async function go(page,id=null,resume=false,changeBank=null){
   main.inert=true;main.setAttribute('aria-busy','true');
   top.inert=true;
   try {
-    await A.flush?.();await A.savingPrefs;
+    await saveWorkspace();
     remember();
     const removed=changeBank?await changeBank():null;
     const previous=resume?positions.get(page):null;
@@ -666,29 +668,68 @@ async function go(page,id=null,resume=false,changeBank=null){
 }
 A.go=go;A.refresh=()=>go(A.page,A.id,true);A.sequence=[];
 const pageFor=q=>q.kind==='lesson'?'learn':isCode(q)?'code':'theory';
+function accountPhase(){
+  if(A.inPaper)return 'paper';
+  if(A.removing||A.leaving||A.closing)return 'saving';
+  if(A.busy||A.importing||A.profileTasks||main.inert)return 'busy';
+  const paper=A.home?.exam;
+  return paper?(paper.until<=Date.now()?'grading':'paused'):'';
+}
+function canLeave(deleting=false){
+  if(!A.home?.signed||!A.user)return false;
+  const phase=accountPhase();
+  if(!phase||!deleting&&phase==='paused')return true;
+  const msg=phase==='paper'?L('Leave the exam or submit it first.','请先暂离考试或交卷。'):
+     phase==='paused'?L('Submit your unfinished exam before deleting this account.','有未交卷的考试，请交卷后再删除账号。'):
+     L('Finish the current operation first.','请先完成当前操作。');
+  const panel=$('#profileMessage');if(panel)panel.textContent=msg;else toast(msg);
+  return false;
+}
+function exitProfile(switching){
+  if(!canLeave())return;
+  const session=A.home.session,keepExam=A.home.exam?.key;
+  confirmProfileExit({modal,en:A.lang==='en',icon:ic,esc,open:showDialog,name:A.user.name,switching,paused:!!keepExam,back:actions.profile,
+    leave:async()=>{
+      if(session!==A.home.session||!canLeave())throw Error(L('Check your current profile and try again.','请核对当前账号后重试。'));
+      const job=(async()=>{
+        await saveWorkspace();
+        const home=await api('logout',{keepExam},session);
+        A.dispose?.();forgetEdits('');
+        for(const k of Object.keys(sets))delete sets[k];
+        A.home=home;A.savingPrefs=null;A.sequence=[];A.saveTarget=null;
+        modal.close();modal.replaceChildren();showAuth(false);
+      })();
+      A.removing=job;try{await job}finally{A.removing=null}
+    }});
+}
 Object.assign(actions,{
   nav:b=>go(b.dataset.page,null,true),scratch:()=>go('code','@scratch'),back:()=>go(A.page),
   open:b=>{const id=b.dataset.id;if(modal.open){A.sequence=[];return go(pageFor(A.home.items.find(q=>q.id===id)),id)}return go(A.page,id)},
   jumpItem:b=>go(A.page,A.sequence[+b.dataset.next]),
   help:userGuide,search:find,
-  profile:()=>showDialog(L('Profile','个人中心'),`<div class="row"><span class="tile">${ic('UserRound')}</span><h2>${esc(A.user.name)}</h2></div>
+  profile:()=>{
+    if(!A.home?.signed||A.leaving||A.closing||A.removing)return;
+    showDialog(L('Profile','个人中心'),`<div class="row"><span class="tile">${ic('UserRound')}</span><h2>${esc(A.user.name)}</h2></div>
     <p>${A.home.automatic?L('Automatic sign-in is on. Signing out turns it off.','已启用自动登录，退出账号后自动关闭。'):L('This is a local profile.','此账号仅用于本机。')}</p>
-    <div class="bankProfileChoices">${manageBtn()}${button('logout',L('Sign out or switch profile','退出或切换账号'),'LogOut')}</div>
+    <div id="accountState" class="accountState" role="status" hidden></div>
+    <div class="bankProfileChoices">${manageBtn()}${button('switchUser',L('Switch profile','切换账号'),'Users')}${button('logout',L('Sign out','退出登录'),'LogOut')}</div>
     ${button('deleteAccount',L('Delete account','删除账号'),'Trash2','deleteAccountLink')}
-    <div id="profileMessage" role="alert"></div>`,'profileDialog'),
+    <div id="profileMessage" role="alert"></div>`,'profileDialog');
+    watchProfile({modal,en:A.lang==='en',icon:ic,phase:accountPhase,refresh:async()=>{
+       const session=A.home.session,exam=A.home.exam;
+       const result=await api('profile-status',{},session);
+       if(session===A.home.session&&exam===A.home.exam&&!A.inPaper&&!result.exam&&!result.grading)A.home.exam=null;
+    }});
+  },
   deleteAccount:()=>{
-    if(!A.user||A.closing||A.removing)return;
-    if(A.busy||A.inPaper||A.leaving){
-      $('#profileMessage').textContent=A.inPaper?L('Leave the exam or submit it before deleting this account.','请先暂离考试或交卷，再删除账号。'):L('Finish the current operation first.','请先完成当前操作。');
-      return;
-    }
+    if(!canLeave(true))return;
     removalDialog({modal,en:A.lang==='en',icon:ic,name:A.user.name,open:showDialog,cancel:actions.profile,
       details:L('This includes your imported library, progress, practice and exam history, saved items, notes, drafts and settings.','将一并删除导入的题库、学习进度、练习与考试记录、收藏、笔记、草稿和个人设置。'),
       retained:L('Other accounts and files saved outside the app are unaffected.','其他账号和保存在应用外的文件不受影响。'),
       remove:async current=>{
          const session=A.home.session;
          const job=(async()=>{
-            await A.flush?.();await A.savingPrefs;
+            await saveWorkspace();
             const home=await api('delete-account',{confirmed:true,current},session);
             if(!home.deleted)throw Error(L('Could not delete the account. Try again.','未能删除账号，请重试。'));
             A.dispose?.();forgetEdits('');
@@ -707,15 +748,11 @@ Object.assign(actions,{
       }
     });
   },
-  logout:async()=>{
-    if(A.busy)return toast(L('Stop the current run first.','请先停止运行。'));
-    await A.flush?.();await A.savingPrefs;
-    const home=await api('logout');A.dispose?.();forgetEdits('');
-    for(const k of Object.keys(sets))delete sets[k];
-    A.home=home;A.sequence=[];modal.close();modal.replaceChildren();showAuth(false);
-  },
+  logout:()=>exitProfile(false),
+  switchUser:()=>exitProfile(true),
   manageBanks:()=>showLibraries(),
   import:()=>{
+    if(A.inPaper)return toast(L('Leave the exam before importing.','请先暂离考试再导入题库。'));
     if(A.busy)return toast(L('Stop the current run first.','请先停止运行。'));
     showDialog(L('Import library','导入题库'),`<p class="importAbout">${L('Choose a UTF-8 c-study/v1 JSON file with up to 2,500 items and 8 MiB. Only this profile sees the library. Deleting the profile removes it.','选择 c-study/v1 格式的 UTF-8 JSON 文件，最多 2500 条、8 MiB。题库仅当前账号可见，删除账号时一并删除。')}</p>
     <div id="importGuide"></div>
@@ -774,13 +811,14 @@ async function showLibraries(notice=''){
 $('#libraryFile').onchange=async e=>{
   const [file]=e.target.files;
   e.target.value='';
-  if(!file||!A.home.signed)return;
+  if(!file||!A.home.signed||A.removing||A.closing||A.inPaper||A.importing)return;
   const session=A.home.session;
+  A.importing=true;
   if(modal.open)modal.close();
   try{
     if(file.size>8388608)throw Error(L('Choose a file of 8 MiB or less.','请选择不超过 8 MiB 的文件。'));
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
-    if(!A.home.signed||A.home.session!==session)return;
+    if(!A.home.signed||A.home.session!==session||A.removing||A.closing||A.inPaper)return;
     const result=await api('import-file',{library:data,filename:file.name},session);
     if(A.home.session!==session)return;
     await go('home');
@@ -788,7 +826,7 @@ $('#libraryFile').onchange=async e=>{
   }catch(err){
     if(!A.home.signed||A.home.session!==session)return;
     showDialog(L('Could not import','导入失败'),`<p>${esc(err instanceof SyntaxError||err instanceof TypeError?L('Check the JSON syntax and UTF-8 encoding.','请检查 JSON 语法及 UTF-8 编码。'):err.message)}</p>${button('chooseImport',L('Choose another file','重新选择文件'),'Upload')}${button('import',L('View import guide','查看导入说明'),'FileJson','ghost')}`);
-  }
+  }finally{A.importing=false}
 };
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.key.toLowerCase()==='k'&&A.home?.signed&&!A.leaving&&!main.inert&&!modal.open){e.preventDefault();find()}
@@ -801,7 +839,7 @@ async function boot(){
 installMenu({icon:ic,english:()=>A.lang==='en',history:menuHistory,notify:toast,
  signed:()=>!!A.home?.signed&&!A.closing&&!A.leaving&&!A.removing,exam:()=>!!A.inPaper,
  saveAll:async()=>{
-   await A.flush?.();await A.savingPrefs;
+   await saveWorkspace();
    toast(L('All changes saved','已保存全部更改'));
  },
  search:term=>{if(A.home?.signed&&!A.inPaper)find(term)},

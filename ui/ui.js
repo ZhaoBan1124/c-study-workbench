@@ -76,6 +76,11 @@ export function decodeMessage(msg=''){
     'An exam in progress uses this library. Submit it before deleting the library.':'有未交卷的考试正在使用这份题库，请交卷后再删除。',
     'The library is in use. Try again shortly.':'题库暂时被占用，请稍后重试。',
     'Stop the program or wait for grading to finish.':'请先停止运行或等待评测结束。',
+    'Submit your unfinished exam before deleting this account.':'有未交卷的考试，请交卷后再删除账号。',
+    'Your exam is being submitted or graded. Please wait.':'考试正在交卷或评测，请稍后再试。',
+    'Your exam status changed. Check the exam before continuing.':'考试状态已变化，请返回考试确认进度后再操作。',
+    'Stop the running program or wait for the current task to finish.':'请先停止运行或等待当前操作完成。',
+    'Leave the exam or submit it before changing accounts.':'请先暂离考试或交卷，再进行账号操作。',
     'This library belongs to a different profile.':'题库与当前账号不匹配，请检查题库文件。',
     'The original library is still safe. Check the copied questions and try again.':'原题库已保留。请检查复制的题目后重试。',
     'Unexpected files in this library folder. Move them elsewhere before deleting the account.':'题库文件夹中有其他文件。请先将这些文件移到安全位置，再删除账号。',
@@ -133,7 +138,27 @@ export function decodeMessage(msg=''){
     'This session changed. Reload the window.':'账号状态已变化，请重新加载窗口。'
   }[msg]||msg);
 }
-export async function api(path,data={},session=A.home?.session){
+const profileTasks=new Set(['run','start','answer','grade-set','import','import-file','delete-library']);
+const profileSaves=new Set(['settings','visit','edit','start','exam','answer','grade-set','import-file','delete-library']);
+export function api(path,data={},session=A.home?.session){
+  const job=sendRequest(path,data,session);
+  if(profileTasks.has(path)||path==='exam'&&data.finish){
+    A.profileTasks=(A.profileTasks||0)+1;
+    const release=()=>{A.profileTasks--};
+    job.then(release,release);
+  }
+  if(profileSaves.has(path)){
+    A.writes??=new Set();A.writes.add(job);
+    const release=()=>A.writes.delete(job);
+    job.then(release,release);
+  }
+  return job;
+}
+export async function saveWorkspace(){
+  await Promise.all([A.flush?.(),A.savingPrefs,...(A.writes||[])]);
+  while(A.writes?.size)await Promise.all([...A.writes]);
+}
+async function sendRequest(path,data,session){
   let response,result;
   try{
     response=await fetch('api/'+path,{method:'POST',headers:{'content-type':'application/json','x-desk':session||''},body:JSON.stringify(data)});
