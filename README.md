@@ -1,14 +1,14 @@
 # C Study Workbench
 
-**v2.8.2-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.8.3-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.8.2-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.8.3-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## In this Demo
 
-The 2.8.2 installer shows the full project credit and license scope in the main panel. The 2.8.1 update improves pacing when the display misses several frames in a row. The app never changes the Windows refresh rate.
+Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `zidonghuanhang` or `zdhh` for Word wrap and `caogaoben` for the Notebook. Exact matches take priority over guesses. The installer displays the license scope in the main panel. Display preferences only affect this app.
 
 - Use Ctrl+K to open pages, settings and local material. Search understands pinyin. In the editor, near matches help you navigate, while replacements always require exact text.
 - Choose instant feedback for single selections, or grade the answered items in your current set together. Only theory enters Review. Select a ring in Stats to see the day’s lessons and graded attempts.
@@ -17,7 +17,7 @@ The 2.8.2 installer shows the full project credit and license scope in the main 
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.8.2-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.8.3-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -73,7 +73,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.8.2-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.8.3-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -111,7 +111,7 @@ Use `npm start` to try the browser interface with a separate development profile
 
 ## 简体中文
 
-安装首页完整显示署名和许可范围。项目自有代码采用 Apache-2.0，第三方组件继续遵循各自的许可。
+按 Ctrl+K，试试输入 `zidonghuanhang` 或 `zdhh` 直接定位到自动换行，输入 `caogaoben` 打开草稿本。搜索会优先显示直接匹配的内容，也能容忍常见拼写错误。安装首页完整显示署名和许可范围。项目自有代码采用 Apache-2.0，第三方组件继续遵循各自的许可。
 
 先把光标放入代码区、笔记或测试输入。Ctrl+F 查找，Ctrl+H 替换，Ctrl+G 跳到行号或行号:列号。查找框中按 Enter 或 Shift+Enter 查找下一处或上一处，Esc 返回。全部替换可以一步撤销。
 
