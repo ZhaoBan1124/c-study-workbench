@@ -147,5 +147,15 @@ $tempZip=Join-Path $Build ([guid]::NewGuid().ToString('N')+'.zip')
 $manifest=Join-Path $Release 'APP-SHA256SUMS.txt'
 Copy-Checked (Join-Path $Build 'payload.txt') $manifest
 $sums=foreach ($p in @($installer,$portable,$manifest)) { (Get-Sha $p)+'  '+[IO.Path]::GetFileName($p) }
-[IO.File]::WriteAllLines((Join-Path $Release 'SHA256SUMS.txt'),[string[]]$sums,$utf8)
+# Use a canonical byte representation on Windows and the Linux signing runner.
+$checksums=Join-Path $Release 'SHA256SUMS.txt'
+[IO.File]::WriteAllText($checksums,([string[]]$sums -join "`n")+"`n",$utf8)
+foreach($path in @($checksums,$manifest)){
+    $contents=[IO.File]::ReadAllText($path,$utf8)
+    if($contents.Contains("`r") -or !$contents.EndsWith("`n")){throw 'Manifests must use LF line endings.'}
+}
+foreach($p in @($installer,$portable,$manifest)){
+    $line=(Get-Sha $p)+'  '+[IO.Path]::GetFileName($p)
+    if([IO.File]::ReadAllText($checksums,$utf8).Split("`n") -cnotcontains $line){throw 'Checksum round trip failed.'}
+}
 Write-Output "Built C Study Workbench v$version for Windows x64."
