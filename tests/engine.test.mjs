@@ -10,6 +10,7 @@ import {Judge,compare} from '../engine/judge.mjs';
 import {parseLibrary,grade} from '../engine/library.mjs';
 import {FrameClock} from '../ui/frame.js';
 import {library,source} from './fixtures.mjs';
+import {contractWarning} from '../ui/intent.mjs';
 const temp=(t,dispose)=>{
   const dir=mkdtempSync(join(tmpdir(),'cw-qa-'));
   t.after(()=>{dispose();const absolute=realpathSync.native(dir);if(dirname(absolute)!==realpathSync.native(tmpdir())||!/^cw-qa-[a-z0-9]{6}$/i.test(basename(absolute)))throw Error('Unexpected temporary folder');rmSync(absolute,{recursive:true,force:true,maxRetries:4})});
@@ -143,4 +144,67 @@ test('local HTTP workflow uses a disposable workspace and a fresh session',async
   assert.equal((await post('history',{},s)).value.rows.length,2);
   assert.equal((await post('logout',{},s)).value.signed,false);
   assert.equal((await post('history',{},s)).status,400);
+});
+
+test('batch feedback grades changed answers once and keeps profiles separate',t=>{
+  let db;db=new Desk(temp(t,()=>db?.close()));
+  db.sign({create:true,name:'Offline desk',password:randomUUID()});db.import(library());
+  db.edit('ink',{answers:[1]});db.edit('thread',{answers:[0,2]});db.edit('glaze',{answers:['satin','']});
+  const keys=['ink','thread','glaze'];
+  assert.equal(db.history().rows.length,0);
+  assert.deepEqual(db.gradeSet(keys).map(r=>r.verdict),['PASS','PASS']);
+  assert.equal(db.gradeSet(keys).length,0);
+  db.edit('glaze',{answers:['satin','dusk']});assert.equal(db.gradeSet(keys)[0].verdict,'PASS');
+  db.visit('palette');db.visit('palette');assert.equal(db.activity().visits.length,1);
+  assert.equal(db.activity().events.length,3);
+  db.edit('glaze',{answers:['satin','dusk']});
+  assert.equal(db.gradeSet(keys).length,1);
+  assert.equal(db.gradeSet(keys).length,0);
+  db.signOut();db.sign({create:true,name:'Second desk',password:randomUUID()});
+  assert.deepEqual(db.activity(),{events:[],visits:[]});
+});
+test('combined exams seal edits before grading, survive restart and do not replace practice',async t=>{
+  let db;const folder=temp(t,()=>db?.close());
+  const judge=new Judge();t.after(()=>judge.close());
+  db=new Desk(folder);
+  db.sign({create:true,name:'Test board',automatic:true,password:randomUUID()});db.import(library());
+  db.edit('ribbon',{source:'// practice',notes:'Keep these notes.'});
+  db.edit('ink',{answers:[0]});
+  const spec={includeCode:true,groups:['Studio'],types:['choice'],count:1,
+    codeGroups:['Studio','Workshop'],codeTypes:['program','function'],codeCount:2,minutes:20};
+  const exam=db.startExam(spec);
+  assert.equal(exam.ids.length,3);
+  assert(exam.items.every(q=>!('answers' in q)&&!('tests' in q)&&!('solution' in q)));
+  for(const [index,id] of exam.ids.entries()){
+    db.examAction({key:exam.key,index,next:index,answer:id==='ink'?[1]:db.item(id).solution});
+  }
+  assert.equal(db.history().rows.length,0);
+  assert(db.examAction({key:exam.key,finish:true}).sealed);
+  db.close();db=new Desk(folder);
+  assert.equal(db.currentExam().pos,2);
+  assert(db.examAction({key:exam.key,index:0,answer:[0]}).sealed);
+  const [first,other]=await Promise.all([db.gradePending(exam.key,judge),db.gradePending(exam.key,judge)]);
+  assert.equal(first.score,100);assert.equal(first.record,other.record);
+  assert.equal(db.history().rows.length,4);
+  assert.equal(db.examAction({key:exam.key,finish:true}).record,first.record);
+  assert.equal(db.state(db.item('ribbon')).source,'// practice');
+  assert.equal(db.state(db.item('ribbon')).notes,'Keep these notes.');
+  assert.deepEqual(db.state(db.item('ink')).answers,[0]);
+  const single=db.startExam({...spec,includeTheory:false,codeTypes:['function']});
+  assert.equal(single.items.length,1);
+  db.examAction({key:single.key,index:0,answer:'int peg(int n){ return n; }'});
+  const saved=db.currentExam();saved.until=Date.now()-50;
+  db.write('UPDATE exam SET body=? WHERE owner=?',JSON.stringify(saved),db.owner);
+  assert(db.examAction({key:single.key,index:0,answer:db.item('pin').solution}).sealed);
+  const late=await db.gradePending(single.key,judge);
+  assert(late.expired);assert.deepEqual(late.results,['WA']);assert.equal(late.score,0);
+  assert(!db.currentExam());
+});
+test('hints distinguish an unrelated call from comments and strings',()=>{
+  const spec={fn:true,expectsPrint:false,expectsRead:false,mainSupplied:true,en:true};
+  for(const source of ['int peg(int n){puts','int peg(int n){printf("tag");return n;}','int peg(int n){scanf\n}']){
+    assert(contractWarning({...spec,source}).intent);
+  }
+  assert.equal(contractWarning({...spec,source:'int peg(int n){/* puts */ const char *s="printf";return n;}'}),null);
+  assert.equal(contractWarning({...spec,expectsPrint:true,source:'void line(){puts("ok");}'}),null);
 });

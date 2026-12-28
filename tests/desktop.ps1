@@ -33,6 +33,9 @@ $inner=Read-FileList (Join-Path $release 'APP-SHA256SUMS.txt')
 if($outer.Count -ne 3 -or $inner.Count -ne 33){throw 'Release inventory changed.'}
 Test-Manifest $release $outer
 Test-Manifest $app $inner
+foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','notices/toolchain.txt','notices/frontend.txt')) {
+    if (!$inner.ContainsKey($required)) { throw 'Missing license acknowledgement.' }
+}
 $actual=@(Get-ChildItem -LiteralPath $release -Force)
 if ($actual.Count -ne 4 -or @($actual | Where-Object {$_.Name -ne 'SHA256SUMS.txt' -and !$outer.ContainsKey($_.Name)}).Count) { throw 'Unexpected release files.' }
 $archive=[IO.Compression.ZipFile]::OpenRead($zip)
@@ -120,6 +123,9 @@ try{
     & (Join-Path $app 'node.exe') --no-warnings tests/packaged.mjs @options
     if ($LASTEXITCODE){throw 'Packaged engine test failed.'}
     Test-Manifest $app $inner
+foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','notices/toolchain.txt','notices/frontend.txt')) {
+    if (!$inner.ContainsKey($required)) { throw 'Missing license acknowledgement.' }
+}
 }finally{
     $env:CW_TEST_ROOT=$prior
     $safe=(Resolve-Path -LiteralPath $tmp).Path
