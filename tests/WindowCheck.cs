@@ -17,6 +17,38 @@ class WindowCheck {
     int result=1;
     string url;
     Task<string> Eval(string code){return web.CoreWebView2.ExecuteScriptAsync(code);}
+    async Task EditorShortcuts(){
+        // In a hidden test host, a focused element alone does not receive focus
+        // events. Use the WebView test API to generate real focus/blur transitions.
+        await web.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setFocusEmulationEnabled","{\"enabled\":true}");
+        await Wait("document.hasFocus()","isolated editor window has page focus");
+        await Eval("window.qaKey=(target,key,mods={ctrlKey:true})=>target.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,cancelable:true,key,...mods}));window.qaEditor=document.querySelector('#editor .cm-content');window.qaCode=()=>Array.from(qaEditor.querySelectorAll('.cm-line')).map(x=>x.textContent).join('\\n');window.qaStart=qaCode();qaEditor.focus()");
+        await Wait("document.activeElement===qaEditor","editor focus");
+        await BrowserKeys(false);
+        await Eval("qaKey(qaEditor,'d')");
+        await Wait("qaCode().length>qaStart.length","duplicate a code line");
+        await Eval("qaKey(qaEditor,'z')");
+        await Wait("qaCode()===qaStart","undo code duplication");
+        await Eval("qaKey(qaEditor,'f')");
+        await Wait("document.querySelector('.localFind .lfQuery')===document.activeElement","editor search");
+        await Eval("qaKey(document.activeElement,'h')");
+        await Wait("document.querySelector('.lfReplacement').getClientRects().length>0","field replace");
+        await Eval("qaKey(document.activeElement,'Escape',{})");
+        await Wait("!document.querySelector('.localFind')&&document.activeElement===qaEditor","return to editor");
+        await Eval("document.querySelector('nav button').focus()");
+        await BrowserKeys(true);
+        await Wait("!qaEditor.contains(document.activeElement)&&qaKey(document.activeElement,'d')&&qaKey(document.activeElement,'h')&&qaKey(document.activeElement,'g')&&qaCode()===qaStart&&!document.querySelector('.localFind')","other controls ignore shortcuts");
+    }
+    async Task BrowserKeys(bool enabled){
+        for(int i=0;i<70;i++){
+            if(web.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled==enabled){
+                Console.WriteLine("PASS "+(enabled?"native browser keys restored outside editor":"browser key override scoped to editor"));
+                return;
+            }
+            await Task.Delay(35);
+        }
+        throw new Exception("Browser key routing did not follow focus");
+    }
     async Task Wait(string condition,string name){
         for(int i=0;i<230;i++){
             if(!form.IsDisposed&&web.CoreWebView2!=null&&await Eval("Boolean("+condition+")")=="true"){
@@ -72,6 +104,7 @@ class WindowCheck {
                 if(form.WindowState!=FormWindowState.Maximized)throw new Exception("Maximize not applied");
                 await Click("[data-act=scratch]");
                 await Wait("document.querySelector('#stdin')?.value==='109'&&document.querySelector('.cm-content')?.innerText.includes('main')","open scratchpad with saved draft");
+                await EditorShortcuts();
                 await Eval("(()=>{const e=document.querySelector('#stdin');e.focus();e.value='241';e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true}));})()");
                 await Wait("document.querySelector('#stdin').value==='109'","undo standard input");
                 await Click("[data-edit-for=stdin] [data-edit=redo]");

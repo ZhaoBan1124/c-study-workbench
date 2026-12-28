@@ -142,6 +142,12 @@ try{
   stage='profile isolation';
   await act('profile');await act('logout');await wait('#auth');await act('switchMode');await register('Independent workspace');
   await act('scratch');await wait('.cm-content');await $('#stdin').focus();await hot('Control+z');assert.equal(await page.inputValue('#stdin'),'');assert.equal(await code(),'');
+  stage='editor shortcuts';
+  await exerciseShortcuts({page,check:(name,passed)=>assert.ok(passed,name),shot:snap,resize:size,notes:'#notes',wide:1440,height:890});
+  await act('help');await click('#shortcutGuide summary');await wait('#shortcutGuide .keyLine');
+  assert((await page.locator('.keyLine').count())>=19);await snap('shortcut-reference');
+  await hot('Escape');
+  stage='profile isolation';
   await nav('theory');await wait('.empty');
   assert.deepEqual(issues,[]);
   console.log('Passed offline UI checks, including editing, grading, exams, layout and profile isolation.');
@@ -163,4 +169,127 @@ try{
   const dir=realpathSync.native(root);
   if(dirname(dir)===realpathSync.native(tmpdir())&&/^cw-ui-[A-Za-z0-9]{6}$/.test(basename(dir)))
     rmSync(dir,{recursive:true,force:true,maxRetries:5});
+}
+
+async function exerciseShortcuts({page,check,shot,resize,stdin='#stdin',notes='',wide=1366,height=750}) {
+ const cm='#editor .cm-content',button=cmd=>'.localFind [data-find="'+cmd+'"]';
+ const query='.localFind .lfQuery',rep='.localFind .lfReplacement';
+ const first=sel=>page.locator(sel).first(),focus=sel=>first(sel).focus(),click=sel=>first(sel).click();
+ const hot=k=>page.keyboard.press(k);
+ const settle=()=>page.waitForTimeout(50);
+ const src=()=>page.locator('#editor .cm-line').evaluateAll(lines=>lines.map(e=>e.textContent).join('\n'));
+ const typing=async(sel,value)=>{await focus(sel);await hot('Control+a');await page.keyboard.insertText(value);await settle()};
+ const selected=sel=>first(sel).evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd));
+ const text=s=>first(s).textContent();
+ const value=s=>page.inputValue(s);
+ const editor=async()=>first(cm).evaluate(e=>document.activeElement===e);
+ const isOpen=async()=>!!(await page.locator('.localFind').count());
+ const chord=async(sel,key)=>{await focus(sel);await hot(key);await settle()};
+ const fits=()=>first('.localFind').evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return r.width>150&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&el.scrollWidth<=el.clientWidth+1;
+ });
+ const sample='int stone;\nint leaf;\nint sky;';
+ await typing(cm,sample);
+ await hot('Control+Home');await hot('Control+d');
+ check('duplicate current line',await src()==='int stone;\n'+sample,await src());
+ await hot('Control+z');check('one undo for a duplicate',await src()===sample,await src());
+ await hot('Control+y');check('Ctrl+Y still redoes',await src()==='int stone;\n'+sample);
+ await hot('Control+z');await hot('Control+Home');
+ await hot('Alt+Shift+ArrowDown');
+ check('move current line down',await src()==='int leaf;\nint stone;\nint sky;',await src());
+ await hot('Alt+Shift+ArrowUp');
+ check('move up is the inverse',await src()===sample,await src());
+ await hot('Control+Home');await hot('Alt+Shift+ArrowUp');
+ check('first line stays at document start',await src()===sample);
+ await hot('Control+Home');await hot('Shift+End');await hot('Control+d');
+ check('duplicate a selection without a newline',await src()==='int stone;'+sample,await src());
+ await hot('Control+z');await hot('Control+Home');await hot('Control+Shift+k');
+ check('delete line is separate from redo and app search',await src()==='int leaf;\nint sky;'&&!(await page.locator('dialog[open]').count()),await src());
+ await hot('Control+z');await hot('Control+Home');await hot('Shift+Enter');
+ check('insert below without splitting the line',await src()==='int stone;\n\nint leaf;\nint sky;',await src());
+ await hot('Control+z');await hot('Control+Home');await hot('Control+Alt+Enter');
+ check('insert above without triggering run',await src()==='\n'+sample,await src());
+ await hot('Control+z');await hot('Control+a');await hot('Control+Slash');
+ check('line comments apply to the selection',await src().then(s=>s.split('\n').every(l=>l.startsWith('//'))),await src());
+ await hot('Control+Slash');check('toggle line comments off',await src()===sample,await src());
+ await hot('Control+Home');await hot('Shift+End');await hot('Control+Shift+Slash');
+ check('comment block',/^\/\*.*stone.*\*\//.test(await src()),await src());
+ await hot('Control+Shift+Slash');check('uncomment block',await src()===sample,await src());
+ await typing(cm,'int main(void){\nreturn 0;\n}');
+ await hot('Control+a');await hot('Control+Alt+i');
+ check('reindent multiple lines',/\n[ \t]+return/.test(await src()),await src());
+ await typing(cm,sample);await hot('Control+Home');await hot('End');await hot('ArrowLeft');await hot('Control+Shift+u');
+ check('change identifier case',await src()===sample.replace('stone','STONE'),await src());
+ await hot('Control+z');await hot('Control+Home');await hot('Control+g');
+ await first(query).waitFor({state:'visible'});
+ await page.fill(query,'49');await hot('Enter');
+ check('invalid line is reported in place',await isOpen()&&await first('.lfInfo').isVisible());
+ await page.fill(query,'2:5');await hot('Enter');await page.keyboard.insertText('wide_');
+ check('go to line and column',await src()===sample.replace('leaf','wide_leaf')&&await editor(),await src());
+ await typing(cm,'red.blue\nredXblue\nRed.blue\nred.blue');
+ await hot('Control+Home');await hot('Shift+End');await hot('Control+f');
+ check('seed search from selected text',await value(query)==='red.blue');
+ check('literal matching with punctuation',await text('.lfCount')==='1 / 3',await text('.lfCount'));
+ await hot('Enter');check('next occurrence',await text('.lfCount')==='2 / 3');
+ await hot('Shift+Enter');check('previous occurrence',await text('.lfCount')==='1 / 3');
+ await hot('Shift+F3');check('wrap to the last match',await text('.lfCount')==='3 / 3');
+ await hot('F3');await click(button('case'));
+ check('match case toggle',await text('.lfCount')==='1 / 2',await text('.lfCount'));
+ await hot('Control+r');await page.fill(rep,'$&');await shot('local-find-code');
+ check('CLion replace panel is visible',await fits()&&await first(rep).isVisible());
+ await click(button('all'));await hot('Escape');
+ check('replace all is literal and case-sensitive',await src()==='$&\nredXblue\nRed.blue\n$&',await src());
+ await hot('Control+z');
+ check('one undo for the entire replacement',await src()==='red.blue\nredXblue\nRed.blue\nred.blue',await src());
+ await hot('Control+Home');await hot('Control+h');await page.fill(query,'red.blue');await page.fill(rep,'x');
+ await hot('Enter');await hot('Escape');
+ check('Word replace changes a single occurrence',await src()==='x\nredXblue\nRed.blue\nred.blue',await src());
+ await hot('Control+z');
+ const current=await src();
+ await typing(stdin,'first value\nalpha beta\nalpha');
+ await hot('Control+Home');await hot('Control+Shift+ArrowRight');
+ check('select one word in text', (await selected(stdin)).trim()==='first',await selected(stdin));
+ await hot('Control+End');await hot('Control+Backspace');
+ check('word deletion is scoped',!(await value(stdin)).endsWith('alpha')&&await src()===current);
+ await hot('Control+z');await hot('Control+Home');await hot('Control+Delete');
+ check('delete next word',!(await value(stdin)).startsWith('first'));
+ await hot('Control+z');await hot('Control+End');await hot('Shift+F3');
+ check('cycle to title case', (await value(stdin)).endsWith('Alpha'),await value(stdin));
+ await hot('Shift+F3');check('cycle to upper case',(await value(stdin)).endsWith('ALPHA'));
+ await hot('Shift+F3');check('cycle to lower case',(await value(stdin)).endsWith('alpha'));
+ await hot('Control+Home');await hot('Control+h');await page.fill(query,'alpha');await page.fill(rep,'leaf');
+ check('replace in test input only',await text('.lfCount')==='1 / 2'&&await fits());
+ await shot('local-find-text');await click(button('all'));await hot('Escape');
+ check('text field and program source stay independent',await value(stdin)==='first value\nleaf beta\nleaf'&&await src()===current,await value(stdin));
+ await hot('Control+z');check('restore the full input',await value(stdin)==='first value\nalpha beta\nalpha');
+ await hot('Control+g');await page.fill(query,'2:3');await hot('Enter');await page.keyboard.insertText('!');
+ check('line and column inside textarea',await value(stdin)==='first value\nal!pha beta\nalpha',await value(stdin));
+ await hot('Control+z');await chord(stdin,'Control+f');
+ await page.fill(query,'notFound');check('no matches disables replace',await first(button('next')).isDisabled());
+ await hot('Escape');check('Escape restores text focus',await first(stdin).evaluate(el=>el===document.activeElement));
+ await focus(cm);
+ const ignored=await page.evaluate(()=>{
+   const field=document.querySelector('#editor .cm-content');
+   function send(target,key,more={}){return target.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,ctrlKey:true,...more}))}
+   return [
+     send(document.body,'d'),send(document.body,'f'),send(document.body,'h'),send(document.body,'g'),
+     send(field,'d',{isComposing:true}),send(field,'d',{keyCode:229,isComposing:true})
+   ];
+ });
+ check('shortcut scope and IME guard',ignored.every(Boolean)&&await src()===current&&!await isOpen(),ignored);
+ if(notes){
+   await typing(notes,'blue sky 中文');await hot('Control+a');await hot('Shift+F3');
+   check('notes case change leaves non-Latin text intact',await value(notes)==='Blue Sky 中文',await value(notes));
+   await hot('Control+z');await hot('Control+Home');await chord(notes,'Control+h');
+   await page.fill(query,'blue');await page.fill(rep,'oceans');await click(button('all'));await hot('Escape');
+   check('replace in notes',await value(notes)==='oceans sky 中文');
+   await hot('Control+z');check('one undo in notes',await value(notes)==='blue sky 中文');
+ }
+ await chord(cm,'Control+h');await page.fill(query,'red');
+ for(const [w,h] of [[1024,620],[748,500],[390,730]]){
+   await resize(w,h);check('compact panel '+w,await fits());
+ }
+ await resize(wide,height);await hot('Escape');
+ check('dismissed panel releases its controls',!await isOpen());
 }
