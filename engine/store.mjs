@@ -11,6 +11,99 @@ const fresh = q=>({source:q?.kind==='lesson'?q.example:'',input:q?.kind==='lesso
   notes:'',answers:[],star:false,status:'new'});
 const byId=(rows)=>Object.fromEntries(rows.map(row=>[row.item,parse(row.body)]));
 const defaults={language:'en',theme:'system',accent:'blue',zoom:100,window:'auto',hz:0,smooth:true,assist:0,wrap:true,grading:'instant'};
+// One local collection per file. A repeated question can belong to multiple
+// collections without duplicating its answers or study history.
+function makeCatalog(db,schema){
+  db.exec(`CREATE TABLE IF NOT EXISTS ${schema}.bank_catalog(
+     seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT NOT NULL UNIQUE,filename TEXT NOT NULL,created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS ${schema}.bank_members(
+     bank TEXT NOT NULL,item TEXT NOT NULL,PRIMARY KEY(bank,item));
+    CREATE INDEX IF NOT EXISTS ${schema}.bank_item ON bank_members(item)`);
+}
+function recordBank(db,schema,name,ids,id=randomUUID(),created=Date.now()){
+  const filename=typeof name==='string'?name.split(/[/\\]/).pop().replace(/[\p{Cc}\p{Cf}]/gu,'').trim().slice(0,255):'';
+  const members=schema+'.bank_members';
+  const keys=[...new Set(ids)];
+  if(!keys.length)return;
+  // Same filename and exactly the same items is a retry or an enrichment.
+  // Files with only some shared items remain independently removable.
+  if(created&&db.prepare(`SELECT 1 FROM ${schema}.bank_catalog b
+      WHERE filename=? AND created>0 AND (SELECT count(*) FROM ${members} WHERE bank=b.id)=?
+      AND NOT EXISTS(SELECT item FROM ${members} WHERE bank=b.id EXCEPT SELECT value FROM json_each(?))
+      LIMIT 1`).get(filename,keys.length,JSON.stringify(keys)))return;
+  db.prepare(`INSERT INTO ${schema}.bank_catalog(id,filename,created) VALUES(?,?,?)`).run(id,filename,created);
+  const add=db.prepare(`INSERT INTO ${members}(bank,item) VALUES(?,?)`);
+  for(const key of keys)add.run(id,key);
+}
+function seedCatalog(db,schema,raw){
+  makeCatalog(db,schema);
+  const missing=db.prepare(`SELECT * FROM (${raw}) q WHERE NOT EXISTS(
+      SELECT 1 FROM ${schema}.bank_members m WHERE m.item=q.item)`).all();
+  if(!missing.length)return;
+  // 2.9.2 kept a batch key but no filename. For older data only the
+  // original groups are recoverable. Never guess a file name or date.
+  const buckets=new Map();
+  for(const r of missing){
+    const key=r.batch&&r.batch!=='previous'?'batch:'+r.batch:'group:'+JSON.parse(r.body).group;
+    if(!buckets.has(key))buckets.set(key,[]);
+    buckets.get(key).push(r.item);
+  }
+  db.exec('BEGIN IMMEDIATE');
+  try{
+    for(const keys of buckets.values())recordBank(db,schema,'',keys,randomUUID(),0);
+    db.exec('COMMIT');
+  }catch(err){db.exec('ROLLBACK');throw err}
+}
+function listBanks(db,schema,active){
+  const sets=new Map(db.prepare(`SELECT id,seq,filename,created FROM ${schema}.bank_catalog
+    ORDER BY seq DESC`).all().map(row=>[row.id,{...row,items:[],shared:0,inUse:false}]));
+  const current=new Set(active);
+  for(const {bank,item,shared} of db.prepare(`SELECT bank,item,EXISTS(
+      SELECT 1 FROM ${schema}.bank_members n WHERE n.item=m.item AND n.bank<>m.bank) AS shared
+      FROM ${schema}.bank_members m ORDER BY m.rowid`).all()){
+    const group=sets.get(bank);
+    group.items.push(item);
+    if(shared)group.shared++;
+    else if(current.has(item))group.inUse=true;
+  }
+  return [...sets.values()];
+}
+function deleteBankRows(db,schema,request,active,remove){
+  const {id,confirmed,exclusive}=request||{};
+  check(confirmed===true&&typeof id==='string'&&id.length===36&&Number.isSafeInteger(exclusive)&&exclusive>=0,'Confirm which library to delete first.');
+  const entry=db.prepare(`SELECT id FROM ${schema}.bank_catalog WHERE id=?`).get(id);
+  check(entry,'Library not found. Reopen Manage libraries.');
+  const unique=db.prepare(`SELECT item FROM ${schema}.bank_members m WHERE bank=?
+    AND NOT EXISTS(SELECT 1 FROM ${schema}.bank_members n WHERE n.item=m.item AND n.bank<>m.bank)`).all(id);
+  const ids=new Set(unique.map(r=>r.item));
+  check(ids.size===exclusive,'The library changed. Reopen Manage libraries and check the item count.');
+  check(!active.some(item=>ids.has(item)),'An exam in progress uses this library. Submit it before deleting the library.');
+  remove(ids);
+  db.prepare(`DELETE FROM ${schema}.bank_members WHERE bank=?`).run(id);
+  db.prepare(`DELETE FROM ${schema}.bank_catalog WHERE id=?`).run(id);
+  return [...ids];
+}
+// Use rollback journals for the one operation spanning two database files.
+// No progress or question writes are attempted if either journal is busy.
+function editBankAndProgress(db,schema,fn){
+  const mode=()=>db.prepare('PRAGMA main.journal_mode').get().journal_mode;
+  const wal=mode()==='wal';
+  try{
+    if(wal)db.exec('PRAGMA main.journal_mode=DELETE');
+    if(schema!=='main'){
+      db.exec(`PRAGMA ${schema}.synchronous=FULL; PRAGMA ${schema}.secure_delete=ON`);
+      const other=db.prepare(`PRAGMA ${schema}.journal_mode`).get().journal_mode;
+      check(mode()==='delete'&&other==='delete','The library is in use. Try again shortly.');
+    }
+    db.exec('BEGIN IMMEDIATE');
+    try{const value=fn();db.exec('COMMIT');return value}
+    catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+  }finally{
+    // WAL is also selected at the next normal startup.
+    if(wal){try{db.exec('PRAGMA main.journal_mode=WAL')}catch{}}
+  }
+}
+
 export class Desk {
   constructor(folder){
     mkdirSync(folder,{recursive:true});
@@ -112,6 +205,7 @@ export class Desk {
           if(this.db.isTransaction)move();else this.transaction(move);
         }
       }
+      seedCatalog(lib,'main','SELECT item,body,batch FROM library ORDER BY rowid');
       return lib;
     }catch(err){
       if(lib.isTransaction)lib.exec('ROLLBACK');
@@ -232,7 +326,44 @@ export class Desk {
     this.setting('language',saved.language);
     return saved;
   }
-  import(data){
+  libraryGroups(){
+    check(this.owner&&this.libraryDb,'Sign in first.');
+    return listBanks(this.libraryDb,'main',this.currentExam()?.ids||[]);
+  }
+  removeLibrary(request){
+    check(this.owner&&this.libraryDb,'Sign in first.');
+    check(!this.grading,'Stop the program or wait for grading to finish.');
+    const source=this.libraryLocation(this.owner);
+    check(source,'Library not found. Reopen Manage libraries.');
+    this.write('ATTACH DATABASE ? AS imported',source.file);
+    try{
+      const removed=editBankAndProgress(this.db,'imported',()=>{
+        check(this.one('SELECT owner FROM imported.identity')?.owner===this.owner,'This library belongs to a different profile.');
+        return deleteBankRows(this.db,'imported',request,this.currentExam()?.ids||[],ids=>{
+          if(!ids.size)return;
+          const erase=this.db.prepare('DELETE FROM imported.library WHERE item=?');
+          const related=['draft','event','daily_lesson'].map(table=>
+            this.db.prepare('DELETE FROM '+table+' WHERE owner=? AND item=?'));
+          for(const id of ids){
+            check(erase.run(id).changes===1,'The library changed. Reopen Manage libraries and check the item count.');
+            for(const statement of related)statement.run(this.owner,id);
+          }
+          // Keep scores and all other exam entries at their original positions.
+          for(const row of this.many("SELECT id,body FROM event WHERE owner=? AND kind='exam'",this.owner)){
+            const e=parse(row.body);
+            if(!e.ids.some(id=>ids.has(id)))continue;
+            for(const [i,id] of e.ids.entries())if(ids.has(id)){
+              e.ids[i]=null;e.answers[i]=null;
+              if(e.records?.[i])e.records[i]=null;
+            }
+            this.write('UPDATE event SET body=? WHERE id=? AND owner=?',stringify(e),row.id,this.owner);
+          }
+        });
+      });
+      return {removed};
+    }finally{this.db.exec('DETACH DATABASE imported')}
+  }
+  import(data,filename=''){
     const lib=this.libraryDb;
     check(this.owner&&lib,'Sign in first.');
     const batch=parseLibrary(data),id=randomUUID();
@@ -255,6 +386,7 @@ export class Desk {
         if(!prior.explanation&&q.explanation){fill.run(stringify(q),q.id);updated++}
         else skipped++;
       }
+      recordBank(lib,'main',filename,batch.map(q=>q.id),id);
       lib.exec('COMMIT');
       return {inserted,skipped,...(updated?{updated}:{})};
     }catch(error){lib.exec('ROLLBACK');throw error}

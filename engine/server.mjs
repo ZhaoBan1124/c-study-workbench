@@ -53,6 +53,11 @@ export function start(folder){
       case 'logout':check(!running&&!desk.grading,'Stop the program before signing out.');return desk.signOut();
       case 'settings':return desk.preferences(data);
       case 'import':return desk.import(data);
+      case 'import-file':return desk.import(data.library,data.filename);
+      case 'libraries':return desk.libraryGroups();
+      case 'delete-library':
+        check(!running&&!desk.grading,'Stop the program or wait for grading to finish.');
+        return desk.removeLibrary(data);
       case 'visit':return desk.visit(id);
       case 'week':return desk.activity();
       case 'grade-set':return desk.gradeSet(data.ids);
