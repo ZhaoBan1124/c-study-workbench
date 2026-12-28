@@ -10,7 +10,7 @@ import {Desk} from '../engine/store.mjs';
 import {Judge,compare} from '../engine/judge.mjs';
 import {parseLibrary,grade} from '../engine/library.mjs';
 import {FrameClock} from '../ui/frame.js';
-import {matchScore,similarRanges,bestMatches} from '../ui/study-tools.js';
+import {releaseStage,matchScore,similarRanges,bestMatches} from '../ui/study-tools.js';
 import {library,source} from './fixtures.mjs';
 import {contractWarning} from '../ui/intent.mjs';
 const temp=(t,dispose)=>{
@@ -494,4 +494,10 @@ test('upgrade recovers older batch boundaries and handles a fully shared library
   desk.removeLibrary({id:prior[1].id,confirmed:true,exclusive:3});
   assert.equal(desk.activity().visits.length,0);assert.equal(desk.list().length,4);
   assert.equal(desk.item(second.items.at(-1).id).solution,second.items.at(-1).solution);
+});
+
+test('release stage is independent of the checked out branch',()=>{
+  assert.equal(releaseStage('v2.9.5-Demo').label,'Demo');
+  assert.equal(releaseStage('2.9.5-demo').label,'Demo');
+  assert.equal(releaseStage('v3.0.0').label,'Main');
 });

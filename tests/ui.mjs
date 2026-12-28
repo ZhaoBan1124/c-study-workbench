@@ -150,15 +150,42 @@ try{
   };
   const checkContributors=async en=>{
     await wait('#road .update');
-    assert.equal(await page.locator('#road .update').count(),2);
+    assert.equal(await page.locator('#road .update').count(),3);
     assert.equal(await page.locator('.whatsRow').count(),0);
     assert.match(await text('.memberCols'),en?/Project progress/:/项目进度/);
     assert.match(await text('.memberCols'),en?/Commits/:/提交记录/);
-    assert.match(await text('#road'),/2\.9\.4-Demo/);assert.match(await text('#road'),/2\.9\.3-Demo/);
+    assert.match(await text('#road'),/2\.9\.5-Demo/);assert.match(await text('#road'),/2\.9\.4-Demo/);
     await snap(en?'project':'project-zh');
-    await act('expandRoad');assert.equal(await page.locator('#road .update').count(),11);
-    await act('expandRoad');assert.equal(await page.locator('#road .update').count(),2);
-    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),11);await hot('Escape');
+    assert.equal((await text('.memberCols .releaseStage')).trim(),'Demo');
+    assert.equal((await text('.memberCols .mainBranch')).trim(),'test');
+    const toggle=async (host,name)=>{
+      await click(host+' [data-act=chooseBranch][data-branch='+name+']');
+      await wait(host+' [data-branch='+name+'][aria-pressed=true]');
+      assert.equal((await text('.memberCols .mainBranch')).trim(),name);
+    };
+    assert.equal(await page.locator('.memberCols .releaseStage svg').count(),1);
+    assert.equal(await page.locator('.memberCols [aria-controls=road]').count(),0);
+    await click('.memberCols .releaseStage');assert.equal(await page.locator('#road .update').count(),3);
+    const dims=await page.locator('.memberCols>section').evaluateAll(items=>items.map(e=>[
+       e.offsetHeight,e.querySelector('.headline').offsetHeight,Math.round(e.querySelector('.footAction')?.getBoundingClientRect().bottom||0)]));
+    assert.equal(dims.length,2);
+    assert(Math.abs(dims[0][0]-dims[1][0])<=1&&Math.abs(dims[0][1]-dims[1][1])<=1);
+    if(dims[1][2])assert(Math.abs(dims[0][2]-dims[1][2])<=1);
+    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),12);await hot('Escape');
+    const base=await page.locator('.memberCols [data-sha]').evaluateAll(nodes=>nodes.map(x=>x.dataset.sha));
+    await toggle('.memberCols','main');
+    const mainCount=Number(await text('#branchCount'));
+    assert.equal(await page.locator('.memberCols [data-sha]').count(),Math.min(mainCount,5));
+    if(!mainCount)assert.match(await text('.memberCols .noBranchItems'),/main/);
+    await snap(en?'project-main':'project-main-zh');
+    await act('commitLog');await wait('#modal [data-branch=main][aria-pressed=true]');
+    assert.equal(await page.locator('#modal [data-sha]').count(),mainCount);
+    await toggle('#modal','test');await snap(en?'branches':'branches-zh');
+    assert.equal(await page.locator('#modal [data-sha]').count(),Number(await text('#branchCount')));
+    await toggle('#modal','main');await hot('Escape');
+    assert.equal(await text('.memberCols .mainBranch'),'main');
+    await toggle('.memberCols','test');
+    assert.deepEqual(await page.locator('.memberCols [data-sha]').evaluateAll(nodes=>nodes.map(x=>x.dataset.sha)),base);
     const recent=page.locator('.memberCols [data-sha]');
     if(!await recent.count()&&!existsSync('.git'))return;
     assert.equal(await recent.count(),5);
