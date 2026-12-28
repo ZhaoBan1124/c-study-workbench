@@ -1,5 +1,6 @@
 import {build} from 'esbuild';
-import {mkdirSync, readFileSync, writeFileSync, renameSync} from 'node:fs';
+import {execFileSync} from "node:child_process";
+import {existsSync,mkdirSync, readFileSync, writeFileSync, renameSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {relative} from 'node:path';
 const folder='web/';
@@ -9,9 +10,80 @@ const put=(name,bytes)=>{
   writeFileSync(temp,bytes,{flag:'wx'});renameSync(temp,path);
   if(!Buffer.from(bytes).equals(readFileSync(path)))throw Error('Write verification failed');
 };
-// The application shows hand-written release notes for learners.
+// Include only recognized public subjects. A local build must never add
+// personal branch names, remotes, unreviewed messages, paths or author data.
+const translations=new Map(Object.entries({
+  "发布 2.9.0-Demo，更新中英文使用说明与安装入口": "Release 2.9.0-Demo and update the bilingual guide and setup links",
+  "优化全局搜索与右键菜单，支持账号删除和复制题库整理提示词": "Improve search and context menus, add account removal and copyable import prompts",
+  "验证本机账号隔离、导入提示词、搜索窗口与打印内容": "Test profile isolation, import prompts, search resizing and printed output",
+  "应用内展示面向学习者的更新说明": "Show release highlights for learners",
+  "确认当前密码后删除本机账号和专属学习记录": "Verify the current password before removing an account and its study data",
+  "用默认浏览器打开网页搜索并完善桌面窗口的双语提示": "Open web searches in the default browser and localize desktop messages",
+  "测试设置延迟保存时的编辑焦点、撤销及账号隔离": "Test editor focus, undo and profile isolation during delayed saves",
+  "修复切换补全后编辑焦点被抢回及页面切换时误操作的问题": "Keep editor focus while toggling completion or switching pages",
+  "发布 2.8.3-Demo，完善中文搜索和功能定位": "Release 2.8.3-Demo with better Chinese search and navigation",
+  "测试多音字、拼写容错与功能定位": "Test pinyin, spelling correction and command navigation",
+  "同步 Demo 的 Windows 版本信息和安装程序": "Update Windows version details and the Demo installer",
+  "优化多音字和拼音搜索，增加草稿本、换行与判分直达入口": "Improve pinyin search and add shortcuts for notes, word wrap and grading",
+  "发布 2.8.2-Demo，修复中英文安装声明显示不全的问题": "Release 2.8.2-Demo with complete bilingual setup notices",
+  "测试版本路线展开后是否包含全部版本": "Test that the expanded history contains all releases",
+  "更新版本路线并补充安装许可说明": "Update the release history and installer license notices",
+  "调整安装首页，完整显示项目署名、适用范围和版本": "Show credits, license scope and version in the setup window",
+  "发布 2.8.1-Demo，改善短时卡顿后的滚动体验": "Release 2.8.1-Demo with smoother scrolling after short stalls",
+  "补充帧率波动、菜单和版本路线测试": "Test uneven frame rates, menus and release history",
+  "更新 Windows 窗口和安装程序的 Demo 版本信息": "Update the Demo version in Windows and setup",
+  "修复帧率波动，减少不符合题意的补全提示": "Stabilize frame timing and reduce irrelevant completion hints",
+  "发布 2.8.0-Demo，加入混合模考与学习辅助": "Release 2.8.0-Demo with mixed exams and study tools",
+  "核对组件许可、文件清单与离线构建": "Check component licenses, file inventories and offline builds",
+  "更新桌面窗口和安装许可声明": "Update the desktop window and installer notices",
+  "增加混合考试、重启恢复和编辑器交互测试": "Test mixed exams, restart recovery and editor interactions",
+  "更新双语界面、编程笔记、提示与全局搜索": "Improve the bilingual workspace, coding notes, hints and global search",
+  "支持混合试卷统一判分和按日学习记录": "Grade mixed exams on submission and track daily activity",
+  "Release C Study Workbench v2.7.4-Demo with editor shortcuts": "发布带编辑快捷键的 2.7.4-Demo",
+  "Route editing shortcuts only while an editor has focus": "编辑器获得焦点时才启用快捷键",
+  "Check shortcut scope, undo, input methods and native focus changes": "验证快捷键作用范围、撤销和输入法",
+  "Validate the shortcut module in the public source inventory": "核对公开源码中的快捷键模块",
+  "Add local find, replace, line navigation and code editing commands": "加入本地查找、替换、行定位及代码编辑命令",
+  "Write and verify identical LF checksum lines on Windows and Linux": "统一 Windows 与 Linux 校验清单的换行",
+  "Resolve Windows short folder names before checking staged setup files": "核验安装文件前规范化 Windows 短路径",
+  "Exercise offline setup in Windows temporary folders with short names": "验证短路径临时目录中的离线安装",
+  "Build, sign and attest v2.7.3-Demo from test": "从 test 构建并签署 2.7.3-Demo，生成来源证明",
+  "Test editing, local practice, grading, Windows setup and recovery": "测试编辑、练习、判题、安装和恢复",
+  "Verify source history, runtime pins and the installer inventory": "核验源码历史、运行库版本和安装清单",
+  "Build the Windows host and offline installer with repair support": "构建 Windows 窗口与支持修复的离线安装包",
+  "Build the bilingual study workspace and independent undo histories": "构建双语学习工作区与独立撤销记录",
+  "Add local profiles, library imports and the isolated C17 engine": "加入本机账号、题库导入和 C17 运行环境",
+  "Document the offline Demo and lock its dependencies": "编写离线版说明并锁定依赖版本",
+  "Initialize the Demo review branch with LF source files": "初始化 Demo 审核分支并统一源码换行",
+  "安装时可选桌面快捷方式，修复时保留选择": "Make desktop shortcuts optional and remember the choice during repairs",
+  "按公开仓库记录生成双语提交摘要": "Create bilingual summaries from the public commit history",
+  "恢复项目进度和提交记录，仅在选中文字时显示网页搜索": "Restore project progress and commits and show web search only for selected text",
+  "验证选区菜单、提交详情和双语版本路线": "Test selection menus, commit details and the bilingual release history",
+  "发布 2.9.1-Demo，更新安装选项与使用说明": "Release 2.9.1-Demo with updated setup options and instructions"
+}));
+function publicChanges(){
+  if(!existsSync('.git'))return [];
+  const git=(...args)=>execFileSync('git',args,{encoding:'utf8',windowsHide:true});
+  if(!git('rev-list','HEAD').split('\n').includes('b31058576226b58113908d904a0888c656992ab9'))return [];
+  const paths=new Set(git('ls-files','-z').split('\0').filter(Boolean));
+  const entries=[];
+  for(const line of git('log','--no-merges','--format=%H%x09%aI%x09%s').trimEnd().split('\n')){
+    const [hash,stamp,title]=line.split('\t');
+    if(!translations.has(title))continue;
+    if(!/^[0-9a-f]{40}$/.test(hash)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(stamp))throw Error('Invalid revision data.');
+    const files=git('diff-tree','--root','--no-renames','--no-commit-id','-r','--numstat','-z',hash)
+      .split('\0').filter(Boolean).map(item=>{
+         const [added,removed,file]=item.split('\t');
+         if(!paths.has(file)||!/^[A-Za-z0-9._/-]+$/.test(file)||file.includes('..'))throw Error('Unexpected project path.');
+         return {file,added:Number(added)||0,removed:Number(removed)||0};
+      });
+    const pair=translations.get(title),zh=/\p{Script=Han}/u.test(title);
+    entries.push({hash,stamp,files,en:zh?pair:title,zh:zh?title:pair});
+  }
+  return entries;
+}
 const result=await build({
-  define:{__PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))},
+  define:{__REVIEW_LOG__:JSON.stringify(publicChanges()),__PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))},
   entryPoints:['ui/main.js','ui/style.css'],outdir:folder,bundle:true,platform:'browser',format:'iife',
   target:'edge110',treeShaking:true,minify:true,legalComments:'inline',charset:'utf8',sourcemap:false,
   write:false,metafile:true
@@ -24,7 +96,7 @@ for(const f of result.outputFiles){
 put('index.html',readFileSync('ui/index.html'));
 const libraries=new Set();
 for(const k of Object.keys(result.metafile.inputs)){
-  if(k.startsWith('ui/'))continue;
+  if(k.startsWith('ui/')||k==='<define:__REVIEW_LOG__>')continue;
   if(!k.startsWith('node_modules/'))throw Error('Unexpected module');
   const pieces=k.split('/');
   libraries.add(pieces.slice(0,pieces[1].startsWith('@')?3:2).join('/'));
