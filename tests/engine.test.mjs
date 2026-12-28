@@ -169,7 +169,8 @@ test('combined exams seal edits before grading, survive restart and do not repla
   let db;const folder=temp(t,()=>db?.close());
   const judge=new Judge();t.after(()=>judge.close());
   db=new Desk(folder);
-  db.sign({create:true,name:'Test board',automatic:true,password:randomUUID()});db.import(library());
+  const localPassword=randomUUID();
+  db.sign({create:true,name:'Test board',automatic:true,password:localPassword});db.import(library());
   db.edit('ribbon',{source:'// practice',notes:'Keep these notes.'});
   db.edit('ink',{answers:[0]});
   const spec={includeCode:true,groups:['Studio'],types:['choice'],count:1,
@@ -185,7 +186,15 @@ test('combined exams seal edits before grading, survive restart and do not repla
   db.close();db=new Desk(folder);
   assert.equal(db.currentExam().pos,2);
   assert(db.examAction({key:exam.key,index:0,answer:[0]}).sealed);
-  const [first,other]=await Promise.all([db.gradePending(exam.key,judge),db.gradePending(exam.key,judge)]);
+  const verifyBlocked=()=>{
+    assert.throws(()=>db.signOut(exam.key));
+    assert.throws(()=>db.deleteCurrent({confirmed:true,current:localPassword}));
+    assert.equal(db.currentExam().key,exam.key);
+  };
+  verifyBlocked();
+  const pending=db.gradePending(exam.key,judge);
+  verifyBlocked();
+  const [first,other]=await Promise.all([pending,db.gradePending(exam.key,judge)]);
   assert.equal(first.score,100);assert.equal(first.record,other.record);
   assert.equal(db.history().rows.length,4);
   assert.equal(db.examAction({key:exam.key,finish:true}).record,first.record);
@@ -273,7 +282,10 @@ test('confirmed deletion removes exactly one local profile and clears its saved 
     return db.owner;
   };
   const first=seed(keep);
-  const before=db.home();db.signOut();
+  const before=db.home();
+  assert.throws(()=>db.signOut(),/exam status changed/i);
+  assert.throws(()=>db.signOut('old-key'),/exam status changed/i);
+  db.signOut(before.exam.key);
   const second=seed(drop),session=db.session;
   const confirm={confirmed:true,current:drop.password};
   const tally=owner=>{
@@ -284,8 +296,15 @@ test('confirmed deletion removes exactly one local profile and clears its saved 
     try{return result.concat(lib.prepare('SELECT count(*) AS n FROM library').get().n)}
     finally{lib.close()}
   };
+  const activeCounts=tally(second);
+  assert(activeCounts.every(x=>x>0));
+  assert.throws(()=>db.deleteCurrent(confirm),/unfinished exam/);
+  assert.deepEqual(tally(second),activeCounts);
+  assert.equal(db.session,session);
+  db.examAction({finish:true});
   const counts=tally(second);
-  assert(counts.every(x=>x>0));
+  assert.equal(counts[3],0);
+  assert(counts[1]>activeCounts[1]);
   for(const payload of [{current:drop.password},{confirmed:true,current:keep.password},{...confirm,id:first}])
     assert.throws(()=>db.deleteCurrent(payload));
   db.db.exec("CREATE TEMP TRIGGER reject_change BEFORE DELETE ON profile BEGIN SELECT RAISE(ABORT,'test'); END");
@@ -296,18 +315,21 @@ test('confirmed deletion removes exactly one local profile and clears its saved 
   const result=db.deleteCurrent(confirm);
   assert(result.deleted&&!result.signed&&result.exists);assert.notEqual(db.session,session);
   assert(!db.setting('automatic'));assert(tally(second).every(x=>x===0));
-  assert.deepEqual(tally(first),counts);
+  assert.deepEqual(tally(first),activeCounts);
   assert(!db.one('SELECT 1 FROM profile WHERE id=?',second));
   db.close();db=new Desk(dir);assert(!db.home().signed);
   assert.throws(()=>db.sign({...drop,create:false}));
   const remaining=db.sign({...keep,create:false});
   assert.deepEqual(remaining.items,before.items);assert.deepEqual(remaining.stats,before.stats);
   assert.equal(db.state(db.item('ribbon')).notes,keep.name);
-  db.signOut();const fresh=db.sign(drop);
+  assert.equal(db.currentExam().key,before.exam.key);
+  db.signOut(before.exam.key);const fresh=db.sign(drop);
   assert(!fresh.items.length&&!fresh.exam&&!fresh.stats.attempts&&fresh.session!==session);
   assert.equal(db.state(db.item('@scratch')).notes,'');
   db.deleteCurrent(confirm);
   db.sign({...keep,create:false});
+  assert.throws(()=>db.deleteCurrent({confirmed:true,current:keep.password}),/unfinished exam/);
+  db.examAction({finish:true});
   assert.equal(db.deleteCurrent({confirmed:true,current:keep.password}).exists,false);
   assert.equal(db.one('PRAGMA integrity_check').integrity_check,'ok');
 });
