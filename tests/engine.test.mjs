@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,realpathSync} from 'node:fs';
+import {mkdtempSync,rmSync,realpathSync,existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -275,7 +276,14 @@ test('confirmed deletion removes exactly one local profile and clears its saved 
   const before=db.home();db.signOut();
   const second=seed(drop),session=db.session;
   const confirm={confirmed:true,current:drop.password};
-  const tally=owner=>['draft','library','event','daily_lesson','exam'].map(k=>db.one('SELECT count(*) AS n FROM '+k+' WHERE owner=?',owner).n);
+  const tally=owner=>{
+    const result=['draft','event','daily_lesson','exam'].map(k=>db.one('SELECT count(*) AS n FROM '+k+' WHERE owner=?',owner).n);
+    const file=join(dir,'libraries',owner,'library.sqlite3');
+    if(!existsSync(file))return result.concat(0);
+    const lib=new DatabaseSync(file,{readOnly:true});
+    try{return result.concat(lib.prepare('SELECT count(*) AS n FROM library').get().n)}
+    finally{lib.close()}
+  };
   const counts=tally(second);
   assert(counts.every(x=>x>0));
   for(const payload of [{current:drop.password},{confirmed:true,current:keep.password},{...confirm,id:first}])
@@ -302,4 +310,80 @@ test('confirmed deletion removes exactly one local profile and clears its saved 
   db.sign({...keep,create:false});
   assert.equal(db.deleteCurrent({confirmed:true,current:keep.password}).exists,false);
   assert.equal(db.one('PRAGMA integrity_check').integrity_check,'ok');
+});
+
+test('optional explanations, per-owner files, rollback and deletion recovery',t=>{
+  let db;const dir=temp(t,()=>db?.close());
+  db=new Desk(dir);
+  const person=label=>({name:label,password:randomUUID(),create:true,automatic:true});
+  const first=person('Indigo'),next=person('Sienna');
+  const pack=(...items)=>({format:'c-study/v1',items});
+  const q={...library().items[1],prompt:'Profile A only',explanation:undefined};
+  db.sign(first);
+  const a=db.owner,file=id=>join(dir,'libraries',id,'library.sqlite3');
+  for(const content of [undefined,null,'','   ','\t\n']){
+    assert.equal(parseLibrary(pack({...q,explanation:content}))[0].explanation,'');
+  }
+  assert.throws(()=>parseLibrary(pack({...q,explanation:[]})));
+  assert.throws(()=>parseLibrary(pack({...q,explanation:'one',analysis:'two'})));
+  assert.equal(db.import(pack(q)).inserted,1);
+  db.edit(q.id,{star:true,notes:'preserve'});
+  assert.equal(db.item(q.id).explanation,'');
+  const explain='The answer is second.\n<safe text> & symbols';
+  const withText={...q,explanation:explain};
+  assert.throws(()=>db.import(pack(withText,{...library().items[2],answers:['bad']})));
+  assert.equal(db.item(q.id).explanation,'');
+  assert.deepEqual(db.import(pack({...q,'解析':explain})),{inserted:0,updated:1,skipped:0});
+  assert.equal(db.item(q.id).explanation,explain);
+  assert.throws(()=>db.import(pack({...q,explanation:'different'})));
+  assert.equal(db.import(pack(q)).skipped,1);
+  assert.equal(db.state(q).notes,'preserve');
+  assert.equal(db.state(q).star,true);
+  assert(existsSync(file(a)));
+  assert(!db.one("SELECT 1 FROM sqlite_master WHERE name='library'"));
+  assert(!readFileSync(join(dir,'workbench.sqlite3')).includes(Buffer.from(q.prompt)));
+  db.signOut();assert.equal(db.libraryDb,null);
+  db.sign(next);const b=db.owner;assert.notEqual(a,b);
+  assert.equal(db.home().items.length,0);assert.throws(()=>db.item(q.id));
+  const other={...q,prompt:'Only visible to B',analysis:'independent'};
+  db.import(pack(other));assert.equal(db.item(q.id).explanation,'independent');
+  assert.notEqual(file(a),file(b));assert(!readFileSync(file(b)).includes(Buffer.from(q.prompt)));
+  assert(!readFileSync(file(a)).includes(Buffer.from(other.prompt)));
+  db.close();db=new Desk(dir);
+  assert.equal(db.owner,b);assert.equal(db.item(q.id).prompt,other.prompt);
+  const sentinel=join(dirname(file(b)),'manual.txt');
+  writeFileSync(sentinel,'keep');
+  const remove={confirmed:true,current:next.password};
+  assert.throws(()=>db.deleteCurrent(remove));
+  assert.equal(readFileSync(sentinel,'utf8'),'keep');unlinkSync(sentinel);
+  db.finishRemoval=()=>false;
+  assert.equal(db.deleteCurrent(remove).cleanupPending,true);assert(existsSync(file(b)));
+  db.close();db=new Desk(dir);
+  assert(!existsSync(dirname(file(b)))&&existsSync(file(a)));
+  assert(!db.home().signed);
+  db.sign(next);assert.equal(db.list().length,0);db.signOut();
+  db.sign({...first,create:false});
+  assert.equal(db.item(q.id).explanation,explain);
+  assert.equal(db.item(q.id).prompt,q.prompt);
+});
+
+test('older shared question table is split without exchanging IDs or progress',t=>{
+  let db;const dir=temp(t,()=>db?.close());db=new Desk(dir);
+  const users=['Cobalt','Ochre'].map(name=>({name,password:randomUUID(),create:true}));
+  const owners=users.map(spec=>{db.sign(spec);const id=db.owner;db.signOut();return id});
+  db.db.exec('CREATE TABLE library(owner TEXT NOT NULL,item TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,item))');
+  const base=parseLibrary(library())[1];
+  for(const [i,user] of users.entries()){
+    const row={...base,title:user.name,prompt:'Migrated '+user.name,explanation:'Reason '+i};
+    db.write('INSERT INTO library VALUES(?,?,?)',owners[i],base.id,JSON.stringify(row));
+    db.write('INSERT INTO draft VALUES(?,?,?)',owners[i],base.id,JSON.stringify({notes:'Plan '+i}));
+  }
+  db.close();db=new Desk(dir);
+  assert(!db.one("SELECT 1 FROM sqlite_master WHERE name='library'"));
+  for(const [i,user] of users.entries()){
+    db.sign({...user,create:false});
+    assert.equal(db.item(base.id).explanation,'Reason '+i);
+    assert.equal(db.state(base).notes,'Plan '+i);
+    assert.equal(db.list()[0].title,user.name);db.signOut();
+  }
 });
