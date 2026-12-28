@@ -55,7 +55,7 @@ export function contractWarning({source,scope,expectsRead,expectsPrint,writeBack
        const pointer=local?.writeBack??writeBack;
        const suggestion=pointer?tr('调用方会读取你写回的值。请通过指针或数组更新结果。','Write the result through the pointer or array. The caller will read the changed values.'):
          tr('调用方负责使用结果。请把算出的值通过 return 交给调用方。','Return the computed value to the caller. The caller decides how to use it.');
-       add(hit.index,tr(place+'不需要 '+hit.name+' 输出',place?place+'should not print with '+hit.name:'No output is needed here'),
+       add(hit.index,tr(place+'不需要 '+hit.name+' 输出',place?place+'should not print with '+hit.name:'No output is needed here. Remove '+hit.name),
         tr('先删掉或注释掉这条输出。调试文字也会被当成答案。','Remove or comment out this output. Even a debug message becomes part of the answer.')+' '+suggestion);
      }
    }

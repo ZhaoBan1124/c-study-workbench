@@ -184,7 +184,7 @@ function showResult(result){
 }
 export function mountCode(q,draft,save){
   const mode=new Compartment(),colors=new Compartment(),wrap=new Compartment();
-  const usage=$('#usage');
+  const usage=$('#usage'),taskContract=contract(q);
   const input=$('#stdin');
   input.value=draft.input;
   bindText(input,'in/'+q.id);
@@ -198,7 +198,9 @@ export function mountCode(q,draft,save){
     const found=/([A-Za-z_]\w*)(?:\([^;{}]*)?$/.exec(line.text.slice(0,pos-line.from));
     const name=found?.[1];
     const node=syntaxTree(state).resolveInner(pos,-1).name;
-    const on=A.home.prefs.assist===2&&Object.hasOwn(calls,name)&&!/Comment|String|CharLiteral/.test(node);
+    const conflict=taskContract.expectsPrint===false&&/^(?:printf|puts|putchar)$/.test(name)||
+      taskContract.expectsRead===false&&/^(?:scanf|getchar|fgets)$/.test(name);
+    const on=!conflict&&A.home.prefs.assist===2&&Object.hasOwn(calls,name)&&!/Comment|String|CharLiteral/.test(node);
     usage.hidden=!on;usage.textContent=on?name+calls[name]:'';
     if(on&&!found[0].includes('(')&&state.doc.sliceString(pos,pos+1)!=='(')usage.textContent+='   ·   Tab';
   };

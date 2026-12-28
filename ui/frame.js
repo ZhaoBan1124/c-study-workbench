@@ -40,7 +40,11 @@ export class FrameClock {
     if(t+this.slack<this.deadline||t===this.last){
         this.ticket=this.schedule(this.tick);return;
     }
-    this.deadline+=Math.max(1,1+Math.floor((t+this.slack-this.deadline)/this.period))*this.period;
+    // A short rendering stall can span several deadlines. Dropping the
+    // entire remainder loses cadence even when there are enough callbacks.
+    // Keep at most three ticks (40 ms), and never paint twice in one frame.
+    const debt=Math.min(3*this.period,40);
+    this.deadline=Math.max(this.deadline+this.period,t-debt);
     this.last=t;
     this.delivering=true;
     const end=this.sequence;

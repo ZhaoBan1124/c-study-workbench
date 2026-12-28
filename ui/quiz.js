@@ -153,7 +153,11 @@ function mountExam(e){
     pending=pending.catch(()=>{}).then(async()=>{
       if(!active)return;
       const result=await api('exam',args);
-      if(result.done&&active){A.home.exam=null;dispose();modal.close();await reviewExam(result)}
+      if(result.done&&active){
+         A.home.exam=null;dispose();modal.close();
+         $('#status')?.classList.remove('on');
+         await reviewExam(result);
+      }
     });
     return pending;
   }

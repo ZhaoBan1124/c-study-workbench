@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.8.0-Demo';
+const version='v2.8.1-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -448,6 +448,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.8.1',L('Smooth scrolling','滚动与帧率'),L('Keep scroll and animation updates steady across brief rendering stalls. The selected limit stays in effect.','短暂卡顿后平稳恢复滚动与动效，继续遵守所选帧率上限。')],
     ['2.8.0',L('Practice and exams','练习与模考'),L('Combine theory and coding tasks. Review activity by day and search by spelling or pinyin.','理论与编程可混合组卷。查看每日明细，使用关键词或拼音搜索。')],
     ['2.7.4',L('Editor shortcuts','编辑快捷键'),L('Find and replace text, move lines and jump to a position.','在当前编辑区查找替换、移动代码行和跳转行列。')],
     ['2.7.3',L('Offline workspace','离线工作区'),L('Import a local library, create profiles and test C17 programs offline.','导入本机资料、创建独立账号并离线测试 C17 程序。')]
@@ -463,6 +464,8 @@ function developer(){
   const describe=entry=>{
     if(A.lang==='zh')return chinese[entry.hash.slice(0,7)]||entry.title;
     if(!/\p{Script=Han}/u.test(entry.title))return entry.title;
+    if(/2\.8\.1/.test(entry.title))return 'Release the 2.8.1 Demo with steadier scrolling';
+    if(/不均匀|帧率|滚动/.test(entry.title))return /测试/.test(entry.title)?'Test uneven display callbacks and recovery':'Stabilize animation and scrolling after short stalls';
     if(/2\.8\.0/.test(entry.title))return 'Prepare v2.8.0-Demo with mixed exams and study tools';
     if(/许可/.test(entry.title))return 'Add project licensing and third-party notices';
     if(/测试/.test(entry.title))return 'Extend the offline regression suite';
