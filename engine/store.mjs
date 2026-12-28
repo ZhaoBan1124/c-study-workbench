@@ -267,6 +267,8 @@ export class Desk {
       }
       lib=this.openLibrary(id);
       this.setting('automatic',automatic===true?id:'');
+      // The sign-in language is independent of the signed-in profile.
+      if(language==='en'||language==='zh')this.setting('language',language);
     })}catch(err){
       lib?.close();
       if(create===true&&!row&&!this.one('SELECT 1 FROM profile WHERE id=?',id))this.finishRemoval(id);
@@ -321,7 +323,9 @@ export class Desk {
     return this.home();
   }
   preferences(prefs){
-    const p={...defaults,...prefs};
+    check(this.owner,'Sign in first.');
+    const current=this.one('SELECT prefs FROM profile WHERE id=?',this.owner);
+    const p={...defaults,...parse(current.prefs),...prefs};
     const [width,height]=String(p.window).split('x').map(Number);
     check(['en','zh'].includes(p.language)&&['system','light','dark'].includes(p.theme)
       && ['blue','teal','violet','rose','amber','slate','sky','leaf'].includes(p.accent)
@@ -332,7 +336,6 @@ export class Desk {
       && typeof p.smooth==='boolean'&&[0,1,2].includes(p.assist),'Choose values from the settings panel.');
     const saved=Object.fromEntries(Object.keys(defaults).map(k=>[k,p[k]]));
     this.write('UPDATE profile SET prefs=? WHERE id=?',stringify(saved),this.owner);
-    this.setting('language',saved.language);
     return saved;
   }
   libraryGroups(){
