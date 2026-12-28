@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Collections.Generic;
 using System.Text;
+using System.Runtime.InteropServices;
 
 // Only the marked app subfolder is updated. User files live in a separate profile.
 static class Install {
@@ -12,6 +13,27 @@ static class Install {
     const string App="app", Next=".workbench-next", Prior=".workbench-before";
     static readonly StringComparer CI=StringComparer.OrdinalIgnoreCase;
     static Dictionary<string,string> files=new Dictionary<string,string>(CI);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true,ExactSpelling=true)]
+    static extern uint GetLongPathNameW(string shortPath,StringBuilder longPath,uint size);
+    // NSIS can supply an 8.3 TEMP alias, even when .NET expands that alias for a
+    // child path. Expand the existing prefix before checking any descendant.
+    static string FolderPath(string input){
+        string full=Path.GetFullPath(input);
+        if(!full.Contains("~"))return full;
+        string existing=full;
+        var pending=new Stack<string>();
+        while(!Directory.Exists(existing)){
+            pending.Push(Path.GetFileName(existing));
+            existing=Path.GetDirectoryName(existing);
+            if(string.IsNullOrEmpty(existing))throw new IOException();
+        }
+        var buffer=new StringBuilder(32768);
+        uint size=GetLongPathNameW(existing,buffer,(uint)buffer.Capacity);
+        if(size==0||size>=buffer.Capacity)throw new IOException();
+        string path=buffer.ToString();
+        foreach(var part in pending)path=Path.Combine(path,part);
+        return path;
+    }
     static string Child(string root,string relative){
         if(string.IsNullOrWhiteSpace(relative)||Path.IsPathRooted(relative)||relative.Contains(":")||
            relative.Split('\\','/').Any(n=>n==""||n=="."||n==".."||n.TrimEnd(' ','.')!=n))throw new IOException();
@@ -85,10 +107,10 @@ static class Install {
     }
     static int Apply(string location){
         ReadList();
-        string root=Path.GetFullPath(location).TrimEnd('\\');
+        string root=FolderPath(location).TrimEnd('\\');
         if(root.Length<4||root.Length>170||!Path.IsPathRooted(root))return 22;
         CheckPath(root);
-        var source=Child(AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\'),"payload");
+        var source=Child(FolderPath(AppDomain.CurrentDomain.BaseDirectory).TrimEnd('\\'),"payload");
         if(!Verify(source))return 25;
         string marker=Child(root,Marker), live=Child(root,App), next=Child(root,Next), prior=Child(root,Prior);
         if(!File.Exists(marker)){
