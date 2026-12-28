@@ -6,6 +6,9 @@ SetCompressor zlib
 SetCompress force
 CRCCheck force
 XPStyle on
+SetFont "Microsoft YaHei UI" 9
+!include "nsDialogs.nsh"
+!include "WinMessages.nsh"
 AutoCloseWindow true
 !include "LogicLib.nsh"
 !include "x64.nsh"
@@ -14,12 +17,12 @@ AutoCloseWindow true
 !define PRODUCT "C Study Workbench Demo"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CStudyWorkbenchDemo"
 Name "${PRODUCT}"
-BrandingText "© 2026 ZhaoBan · C Study Workbench  |  Apache-2.0"
+BrandingText "v${VERSION} · x64"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\CStudyWorkbenchDemo"
 Icon "${BUILD}\Workbench.ico"
 UninstallIcon "${BUILD}\Workbench.ico"
-VIProductVersion "2.8.1.0"
+VIProductVersion "2.8.2.0"
 VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
@@ -32,14 +35,14 @@ VIAddVersionKey /LANG=2052 "FileDescription" "C Study Workbench Demo 离线安�
 VIAddVersionKey /LANG=2052 "LegalCopyright" "© 2026 ZhaoBan · C Study Workbench"
 VIAddVersionKey /LANG=2052 "Comments" "Apache-2.0 · 项目自有软件"
 VIAddVersionKey /LANG=1033 "Comments" "Apache-2.0 · original software"
-Page components
+Page custom Welcome
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles
 LoadLanguageFile "${NSISDIR}\Contrib\Language files\English.nlf"
 LoadLanguageFile "${NSISDIR}\Contrib\Language files\SimpChinese.nlf"
-LangString intro ${LANG_ENGLISH} "Install or repair v${VERSION} for the current Windows user. Offline setup. Third-party components keep their own terms."
-LangString intro ${LANG_SIMPCHINESE} "为当前 Windows 用户安装或修复 v${VERSION}。运行组件已内置，第三方组件适用各自条款。"
+LangString intro ${LANG_ENGLISH} "Install or repair the offline app for this Windows account."
+LangString intro ${LANG_SIMPCHINESE} "为当前 Windows 用户离线安装或修复，保留本机学习数据。"
 LangString content ${LANG_ENGLISH} "C17 editor, offline compiler and runtime"
 LangString content ${LANG_SIMPCHINESE} "C17 编辑器、离线编译器和运行组件"
 LangString shortcut ${LANG_ENGLISH} "Create a desktop shortcut"
@@ -52,12 +55,19 @@ LangString reboot ${LANG_ENGLISH} "Restart Windows before opening the app."
 LangString reboot ${LANG_SIMPCHINESE} "请在重启 Windows 后打开应用。"
 LangString use64 ${LANG_ENGLISH} "Windows 10 or 11 x64 is required."
 LangString use64 ${LANG_SIMPCHINESE} "需要 Windows 10 或 11 x64。"
-ComponentText "$(intro)"
+LangString scope ${LANG_ENGLISH} "Original code only. Third-party components keep their terms."
+LangString scope ${LANG_SIMPCHINESE} "仅适用于自有代码，第三方组件按各自条款使用。"
+LangString space ${LANG_ENGLISH} "Space required"
+LangString space ${LANG_SIMPCHINESE} "所需空间"
 UninstallText "$(leave)"
 Var testOnly
 Var needsNet
 Var needsWeb
 Var restart
+Var makeShortcut
+Var shortcutBox
+Var logoHandle
+Var headingFace
 !macro fail msg code
   MessageBox MB_OK|MB_ICONEXCLAMATION "${msg} (${code})" /SD IDOK
   SetErrorLevel ${code}
@@ -72,9 +82,20 @@ Function .onInit
   ${EndIf}
   SetRegView 64
   SetShellVarContext current
+  StrCpy $makeShortcut 1
   StrCpy $testOnly 0
   StrCpy $restart 0
   ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/ENGLISH" $R1
+  ${IfNot} ${Errors}
+    StrCpy $LANGUAGE ${LANG_ENGLISH}
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "/CHINESE" $R1
+  ${IfNot} ${Errors}
+    StrCpy $LANGUAGE ${LANG_SIMPCHINESE}
+  ${EndIf}
   ClearErrors
   ${GetOptions} $R0 "/CHECKONLY" $R1
   ${IfNot} ${Errors}
@@ -84,6 +105,56 @@ Function .onInit
     StrCpy $INSTDIR "$PLUGINSDIR"
   ${EndIf}
   ClearErrors
+FunctionEnd
+
+Function ShortcutChanged
+  Pop $0
+  ${NSD_GetState} $shortcutBox $makeShortcut
+FunctionEnd
+
+; Keep the full attribution inside the page. The narrow NSIS branding strip
+; only accommodates a short release identifier under localized Windows fonts.
+Function Welcome
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+  ${NSD_CreateIcon} 5u 5u 26u 26u ""
+  Pop $1
+  ${NSD_SetIconFromInstaller} $1 $logoHandle
+  ${NSD_CreateLabel} 34u 2u 256u 17u "C Study Workbench Demo"
+  Pop $1
+  CreateFont $headingFace "Microsoft YaHei UI" 14 700
+  SendMessage $1 ${WM_SETFONT} $headingFace 1
+  SetCtlColors $1 0x1C52CD transparent
+  ${NSD_CreateLabel} 35u 20u 258u 11u "© 2026 ZhaoBan · C Study Workbench  |  Apache-2.0"
+  Pop $1
+  SetCtlColors $1 0x48566D transparent
+  ${NSD_CreateLabel} 35u 31u 258u 12u "$(scope)"
+  Pop $1
+  SetCtlColors $1 0x48566D transparent
+  ${NSD_CreateHLine} 4u 45u 291u 1u ""
+  Pop $1
+  ${NSD_CreateLabel} 6u 50u 286u 12u "$(intro)"
+  Pop $1
+  ${NSD_CreateLabel} 6u 64u 286u 12u "$(content)"
+  Pop $1
+  SetCtlColors $1 0x48566D transparent
+  SectionGetSize 0 $2
+  IntOp $2 $2 + 1023
+  IntOp $2 $2 / 1024
+  ${NSD_CreateLabel} 6u 77u 286u 12u "$(space)  $2 MiB"
+  Pop $1
+  ${NSD_CreateLabel} 6u 89u 286u 20u "$INSTDIR"
+  Pop $1
+  SetCtlColors $1 0x48566D transparent
+  ${NSD_CreateCheckbox} 6u 111u 286u 13u "$(shortcut)"
+  Pop $shortcutBox
+  ${NSD_SetState} $shortcutBox $makeShortcut
+  ${NSD_OnClick} $shortcutBox ShortcutChanged
+  nsDialogs::Show
+  ${NSD_FreeIcon} $logoHandle
 FunctionEnd
 
 !macro Runtime kind
@@ -161,6 +232,7 @@ Section "$(content)"
 SectionEnd
 Section "$(shortcut)"
   ${If} $testOnly = 0
+  ${AndIf} $makeShortcut = 1
     CreateShortCut "$DESKTOP\${PRODUCT}.lnk" "$INSTDIR\app\CStudyWorkbench.exe"
   ${EndIf}
 SectionEnd
