@@ -1,0 +1,109 @@
+// The app ships without study material. Parse only explicitly supported JSON fields.
+export const theory = ['choice', 'multiple', 'boolean', 'fill'];
+export const coding = ['program', 'function'];
+export const kinds = [...theory, ...coding, 'lesson'];
+export const MAX_BYTES = 8 * 1024 * 1024;
+export class InputError extends Error {}
+export function check(value, message='Invalid input.'){
+  if(!value) throw new InputError(message);
+}
+export function text(value, size, required=false) {
+  check(typeof value==='string' && Buffer.byteLength(value)<=size && !value.includes('\0') && value.isWellFormed(), 'Check text length and encoding.');
+  if(required) check(value.trim(), 'A required field is empty.');
+  return value.replace(/\r\n?/g,'\n');
+}
+function record(value, fields) {
+  check(value && typeof value==='object' && !Array.isArray(value), 'Expected a JSON object.');
+  check(Object.keys(value).every(k=>fields.includes(k)), 'The file contains an unsupported field.');
+}
+function array(items, min, max, validate) {
+  check(Array.isArray(items) && items.length>=min && items.length<=max, 'Unexpected number of entries.');
+  return items.map(validate);
+}
+function distinct(items) {
+  check(new Set(items).size===items.length,'Duplicate entries are not allowed.');
+  return items;
+}
+function cases(data,source) {
+  return array(data,0,48,(item,i)=>{
+    record(item,['input','output','name','alternatives']);
+    return {name:text(item.name??String(i+1),128,true),source,
+      input:text(item.input??'',65536),output:text(item.output,131072),
+      alternatives:array(item.alternatives??[],0,8,s=>text(s,131072))};
+  });
+}
+function parseItem(item) {
+  const basic=['id','kind','group','title','prompt','explanation','hints'];
+  const kind=item?.kind;
+  check(kinds.includes(kind),'Unsupported item type.');
+  const fields=theory.includes(kind)?(kind==='fill'||kind==='boolean'?['answers']:['choices','answers']):
+    kind==='lesson'?['example','input','steps']:
+    ['samples','tests','starter','solution','strictEnd',...(kind==='function'?['driver']:[])];
+  record(item,[...basic,...fields]);
+  const id=text(item.id,64,true);
+  check(/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id),'Use a short letter or number ID.');
+  const q={id,kind,title:text(item.title,240,true),group:text(item.group,96,true),
+    prompt:text(item.prompt,64000,true),explanation:text(item.explanation??'',64000),
+    hints:array(item.hints??[],0,24,h=>text(h,4096,true))};
+  if(kind==='lesson'){
+    q.example=text(item.example??'',16384);q.input=text(item.input??'',65536);
+    q.steps=array(item.steps??[],0,128,x=>text(x,4096,true));
+  }else if(coding.includes(kind)){
+    q.samples=cases(item.samples??[],'sample');
+    q.tests=cases(item.tests??[],'local');
+    q.solution=text(item.solution??'',16384);
+    q.starter=text(item.starter??'',16384);
+    if(kind==='function')q.driver=text(item.driver,16384,true);
+    check(q.samples.length+q.tests.length>0,'Add a sample or a local test.');
+    check(item.strictEnd===undefined||typeof item.strictEnd==='boolean','strictEnd must be a boolean.');
+    q.strictEnd=!!item.strictEnd;
+  }else if(kind==='fill'){
+    // Each inner list holds alternatives for a single blank, in display order.
+    q.answers=array(item.answers,1,24,x=>array(x,1,12,a=>text(a,1024,true).trim()));
+  }else if(kind==='boolean'){
+    q.answers=array(item.answers,1,1,v=>{check(typeof v==='boolean','Use true or false.');return v});
+  }else{
+    q.choices=distinct(array(item.choices,2,26,x=>text(x,4096,true).trim()));
+    q.answers=distinct(array(item.answers,1,kind==='choice'?1:q.choices.length,x=>{
+      check(Number.isInteger(x)&&x>=0&&x<q.choices.length,'Answer index is outside the list of choices.');
+      return x;
+    })).sort((a,b)=>a-b);
+  }
+  return q;
+}
+export function parseLibrary(data){
+  record(data,['format','items']);
+  check(data.format==='c-study/v1','Choose a c-study/v1 JSON file.');
+  check(Buffer.byteLength(JSON.stringify(data))<=MAX_BYTES,'The import limit is 8 MiB.');
+  const result=array(data.items,1,2500,(x,i)=>{
+    try{return parseItem(x)}catch(e){
+      if(e instanceof InputError) throw new InputError('Item '+(i+1)+'. '+e.message);
+      throw e;
+    }
+  });
+  distinct(result.map(q=>q.id));
+  return result;
+}
+export function grade(q,answer) {
+  check(theory.includes(q.kind),'This item does not accept quiz answers.');
+  if(q.kind==='fill'){
+    const values=array(answer,0,q.answers.length,v=>text(v,1024).trim());
+    return q.answers.length===values.length && q.answers.every((options,index)=>options.includes(values[index]));
+  }
+  if(q.kind==='boolean')return Array.isArray(answer)&&answer.length===1&&answer[0]===q.answers[0];
+  const values=distinct(array(answer,0,q.choices.length,v=>{
+    check(Number.isInteger(v)&&v>=0&&v<q.choices.length,'Invalid choice.');return v;
+  })).sort((a,b)=>a-b);
+  return values.length===q.answers.length && q.answers.every((n,i)=>values[i]===n);
+}
+export function newScratch() {
+  return {id:'@scratch',kind:'scratch',group:'',title:'',prompt:'',samples:[],tests:[],hints:[]};
+}
+export function shuffle(values) {
+  const result=[...values];
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+}
