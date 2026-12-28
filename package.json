@@ -1,6 +1,6 @@
 {
   "name": "c-study-workbench",
-  "version": "2.7.3-Demo",
+  "version": "2.7.4-Demo",
   "description": "A local C17 study desk for Windows",
   "private": true,
   "type": "module",

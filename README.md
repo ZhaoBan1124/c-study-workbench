@@ -1,18 +1,22 @@
 # C Study Workbench
 
-**v2.7.3-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.7.4-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.7.3-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.7.4-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.7.3-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.7.4-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
 In the editor, **Ctrl+Enter** runs your code and **Ctrl+S** saves a draft. Each field has its own undo history. Use **Ctrl+Z** to undo and **Ctrl+Y** or **Ctrl+Shift+Z** to redo. The assist button cycles through completion, completion with usage hints, and off. Enter accepts a suggestion. Tab inserts call syntax when a usage hint appears.
+
+With the cursor in code, notes or test input, press Ctrl+F to find, Ctrl+H to replace, or Ctrl+G to go to a line or a line and column such as 8:4. In the search box, Enter moves forward and Shift+Enter moves back. Esc returns to the field. Undo a bulk replacement in one step.
+
+In code, Ctrl+D duplicates a selection or line. Alt+Shift+Up or Down moves lines. Ctrl+/ toggles line comments and Ctrl+Shift+/ toggles block comments. Shift+Enter inserts a line below, Ctrl+Alt+Enter inserts one above, Ctrl+Alt+I reindents and Ctrl+Shift+K deletes lines. Ctrl+Shift+U changes letter case. Ctrl+R also opens Replace. In notes and test input, Shift+F3 cycles through letter cases. Ctrl+Y always means redo. These shortcuts stay inside the focused editor.
 
 The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. Exit the app before backing up this folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
 
@@ -60,7 +64,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.7.3-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.7.4-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -97,6 +101,10 @@ npm run test:ui
 Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The workflow builds on standard GitHub-hosted runners for this public project, signs releases with the workflow identity and publishes only new Demo tags as prereleases. An existing tag is never overwritten. The app includes third-party notices in `notices`.
 
 ## 简体中文
+
+先把光标放入代码区、笔记或测试输入。Ctrl+F 查找，Ctrl+H 替换，Ctrl+G 跳到行号或行号:列号。查找框中按 Enter 或 Shift+Enter 查找下一处或上一处，Esc 返回。全部替换可以一步撤销。
+
+编写代码时，Ctrl+D 复制当前行或所选文字，Alt+Shift+↑/↓ 移动代码行，Ctrl+/ 切换行注释，Ctrl+Shift+/ 切换块注释。Shift+Enter 在下方另起一行，Ctrl+Alt+Enter 在上方插行。Ctrl+Alt+I 调整缩进，Ctrl+Shift+K 删除行，Ctrl+Shift+U 切换大小写。也可用 Ctrl+R 替换。输入区和笔记中，Shift+F3 切换英文大小写。Ctrl+Y 始终用于重做。
 
 公开版默认空题库。无网络安装请选择带 `Setup-x64.exe` 的离线安装包。已有 WebView2 和 .NET Framework 4.8 的电脑也可完整解压 ZIP，再运行 `CStudyWorkbench.exe`。首次使用时可选择简体中文并创建本机账号。
 
