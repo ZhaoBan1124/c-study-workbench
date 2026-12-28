@@ -1,12 +1,17 @@
 # C Study Workbench
 
-**v2.8.3-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.9.0-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.8.3-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.0-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## In this Demo
+
+- Press Ctrl+K, choose a category and expand the results with the button next to Close. Use ↑ and ↓ to navigate and Enter to open a result. Restore the window without losing your query.
+- Right-click an editor and choose **Save all** to save the current workspace. Right-click an empty area to refresh the current view. **Print** opens a print dialog for the selection or current material.
+- Local search works offline. **Search the web** opens Bing in your default browser with the selected words or a query you enter. Check the text before sending it. Keep personal data out of searches.
+- To delete the current local account, open **Profile**, choose **Delete account**, verify the account name, enter the current password and choose **Delete permanently**. This removes the profile and its imported library, settings, drafts, notes, saved items and learning records. You cannot undo deletion. Other accounts and files saved outside the app are unaffected.
 
 Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `zidonghuanhang` or `zdhh` for Word wrap and `caogaoben` for the Notebook. Exact matches take priority over guesses. The installer displays the license scope in the main panel. Display preferences only affect this app.
 
@@ -17,7 +22,7 @@ Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `z
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.8.3-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.9.0-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -30,6 +35,8 @@ In code, Ctrl+D duplicates a selection or line. Alt+Shift+Up or Down moves lines
 The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. Exit the app before backing up this folder. The installer keeps profiles in place during repairs and removal. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
 
 ## Import local material
+
+Choose Copy AI prompt in the import dialog. Paste it into your AI chat and attach the worksheets, images or answer keys. The prompt asks the AI to solve unanswered questions, check the text against the scans, combine files, remove duplicates and create questions.json. Remove personal information first and share only material you have permission to use. Check the answers, especially those marked “AI-derived, please verify”, before importing the JSON file. The app does not upload your material.
 
 Choose a UTF-8 JSON file up to 8 MiB. This minimal file illustrates the format.
 
@@ -73,7 +80,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.8.3-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.9.0-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -110,6 +117,13 @@ npm run test:ui
 Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The workflow builds on standard GitHub-hosted runners for this public project, signs releases with the workflow identity and publishes only new Demo tags as prereleases. An existing tag is never overwritten. The app includes third-party notices in `notices`.
 
 ## 简体中文
+
+在导入窗口点“复制 AI 提示词”，粘贴到 AI 对话中，附上试卷、截图或答案表即可发送。提示词会要求 AI 先解答缺少答案的题目，再校对、合并去重并生成 questions.json。请先去掉个人信息，只分享有权使用的资料。核对结果，尤其是标有“AI 推导，待核对”的答案，再选择生成的 JSON 文件导入。应用不会替你上传资料。
+
+- 按 Ctrl+K 打开全局搜索，按分类筛选。点击关闭按钮旁的图标放大或还原，保留当前关键词和分类。按 ↑ 或 ↓ 选择，Enter 打开。
+- 在编辑区右键选择“保存全部”，可一起保存当前工作区的修改。Ctrl+S 保存当前编辑区。右键点空白处可刷新当前页面。选择“打印”会先打开打印窗口。
+- 应用内搜索可离线使用。只有选择“网页搜索”才会通过系统默认浏览器将所选文字或输入的搜索词发给必应。请勿发送隐私信息。
+- 在个人中心点击“删除账号”，核对账号名，输入当前密码，再点“永久删除账号”。该账号及其导入的题库、设置、学习记录、收藏、草稿和笔记都会一并删除，无法撤销。其他账号和另存到应用外的文件不受影响。
 
 按 Ctrl+K，试试输入 `zidonghuanhang` 或 `zdhh` 直接定位到自动换行，输入 `caogaoben` 打开草稿本。搜索会优先显示直接匹配的内容，也能容忍常见拼写错误。安装首页完整显示署名和许可范围。项目自有代码采用 Apache-2.0，第三方组件继续遵循各自的许可。
 

@@ -1,7 +1,7 @@
 {
   "license": "Apache-2.0",
   "name": "c-study-workbench",
-  "version": "2.8.3-Demo",
+  "version": "2.9.0-Demo",
   "description": "A local C17 study desk for Windows",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "build": "node scripts/bundle.mjs",
     "start": "npm run build && node engine/server.mjs",
     "test": "npm run build && node --test --test-concurrency=1 tests/engine.test.mjs",
-    "test:ui": "node tests/ui.mjs",
+    "test:ui": "npm run build && node tests/ui.mjs",
     "check": "node scripts/audit.mjs",
     "package:win": "pwsh -NoProfile -File scripts/build.ps1"
   },
