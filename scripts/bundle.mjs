@@ -13,6 +13,12 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步 2.9.3-Demo 窗口和安装信息": "Update the 2.9.3-Demo window and installer metadata",
+  "记录独立题库及共享题目，按账号确认删除": "Track libraries and shared questions for per-profile removal",
+  "补充题库管理和按钮改进的双语提交说明": "Add bilingual history entries for library controls and buttons",
+  "核验题库管理、跨库保留和按钮状态": "Check library management, shared progress and button states",
+  "加入双语题库管理和删除确认，统一操作按钮样式": "Add bilingual library management, confirm deletion and align action buttons",
+  "发布 2.9.3-Demo，说明单库删除与进度保留规则": "Release 2.9.3-Demo with instructions for removing individual libraries and retaining progress",
   "同步 2.9.2-Demo 窗口和安装信息": "Update the window and setup version for 2.9.2-Demo",
   "分账号保存导入题库，迁移旧资料并支持可选解析": "Separate imported libraries by account, migrate older data and allow optional explanations",
   "补齐独立题库与解析功能的双语提交说明": "Localize revision summaries for private libraries and explanations",
