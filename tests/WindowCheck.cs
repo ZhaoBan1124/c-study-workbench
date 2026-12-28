@@ -73,6 +73,8 @@ class WindowCheck {
                 if(form.Handle==IntPtr.Zero||web.Handle==IntPtr.Zero)throw new Exception("Window handles");
                 typeof(Form).GetMethod("OnShown",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(form,new object[]{EventArgs.Empty});
                 await Wait("document.querySelector('.intro')","automatic local sign-in");
+                if(web.CoreWebView2.Settings.AreDefaultContextMenusEnabled||web.CoreWebView2.Settings.AreDevToolsEnabled)
+                    throw new Exception("Check the app menu settings.");
                 var disk=web.CoreWebView2.Environment.UserDataFolder.TrimEnd('\\');
                 if(!String.Equals(disk,Environment.GetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER"),StringComparison.OrdinalIgnoreCase))throw new Exception("Profile mismatch");
                 await Click("[data-act=settings]");

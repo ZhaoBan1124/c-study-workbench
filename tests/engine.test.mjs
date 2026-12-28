@@ -208,3 +208,28 @@ test('hints distinguish an unrelated call from comments and strings',()=>{
   assert.equal(contractWarning({...spec,source:'int peg(int n){/* puts */ const char *s="printf";return n;}'}),null);
   assert.equal(contractWarning({...spec,expectsPrint:true,source:'void line(){puts("ok");}'}),null);
 });
+
+test('uneven display callbacks keep their phase without duplicate paints or a long backlog',()=>{
+  for(const hz of [30,48,60,75,90,100,120,144,165]){
+    let fn,delivered=0,available=0,last=-1;
+    const clock=new FrameClock(f=>{fn=f;return 1},()=>{});
+    clock.configure(hz,165);
+    function animate(t){
+      assert(t>last);last=t;delivered++;
+      clock.request(animate);
+    }
+    clock.request(animate);
+    for(let i=0;i<1650;i++){
+      if(i%19===1||i%19>=15||i%23===8)continue;
+      available++;fn(i*1000/165);
+    }
+    const expected=Math.min(hz,available/10);
+    assert(Math.abs(delivered/10-expected)<=1,hz+' Hz after uneven callbacks');
+    const count=delivered;
+    fn(25000);fn(25000);assert.equal(delivered,count+1);
+    clock.configure(30,165);
+    const start=delivered;
+    for(let i=0;i<165;i++)fn(26000+1000*i/165);
+    assert(Math.abs(delivered-start-30)<=1);
+  }
+});
