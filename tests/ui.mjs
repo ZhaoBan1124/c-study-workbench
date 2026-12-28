@@ -30,7 +30,11 @@ try{
   const wait=s=>$(s).waitFor({state:'visible'});
   const click=s=>$(s).click();
   const act=id=>click('[data-act="'+id+'"]');
-  const nav=id=>click('nav [data-page="'+id+'"]');
+  const nav=async id=>{
+    await click('nav [data-page="'+id+'"]');
+    await wait('nav [data-page="'+id+'"][aria-current]');
+    await wait('main:not([aria-busy])');
+  };
   const field=(id,v)=>page.fill('#'+id,v);
   const text=s=>$(s).innerText();
   const pause=ms=>page.waitForTimeout(ms);
@@ -85,8 +89,20 @@ try{
   await wait('.cm-tooltip-autocomplete');await hot('Enter');assert.equal(await code(),'printf');
   await act('assist');await wait('#usage');assert.match(await text('#usage'),/^printf/);
   await hot('Tab');assert.equal(await code(),'printf("")');
+  stage='assist toggle and input focus';
+  // Hold only this settings write. Switching fields must work before it returns.
+  let release;
+  const pending=new Promise(resolve=>{release=resolve});
+  await page.route('**/api/settings',async r=>{await pending;await r.continue()},{times:1});
+  const saved=page.waitForResponse(r=>r.url().endsWith('/api/settings'));
+  await type(cm,'pri');
   await act('assist');await type(cm,source);
-  await type('#stdin','52');await type('#stdin','84');
+  await type('#stdin','52');
+  release();await saved;await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),'stdin');
+  assert.equal(await page.inputValue('#stdin'),'52');
+  assert.equal(await code(),source);
+  await type('#stdin','84');
   await hot('Control+z');assert.equal(await page.inputValue('#stdin'),'52');
   await hot('Control+y');assert.equal(await page.inputValue('#stdin'),'84');
   await click('[data-edit-for=stdin] [data-edit=clear]');await click('[data-edit-for=stdin] [data-edit=undo]');
@@ -101,7 +117,7 @@ try{
   await load(library());await wait('.metric');await wait('.intro');
   await page.waitForFunction(()=>document.querySelector('.intro p').textContent.includes('7'));
   await snap('imported');
-  await nav('code');await wait('.wrap-page');await pause(210);if(await page.locator('.studio').count())await act('back');await wait('#shelf');
+  await nav('code');await wait('.wrap-page');if(await page.locator('.studio').count())await act('back');await wait('#shelf');
   assert.equal(await page.locator('#shelf .itemLine').count(),2);
   await click('[data-id=ribbon]');await wait('#editor');await click('[data-tab=solution]');await act('solution');
   await act('judge');await wait('#result .ok');assert.match(await text('#result'),/4 \/ 4/);
@@ -121,7 +137,8 @@ try{
   await nav('theory');await wait('#shelf');
   await click('[data-id=ink]');await wait('#answerFields');await click('.choice');await wait('#feedback .bad');
   await nav('wrong');await wait('[data-id=ink]');await click('[data-id=ink]');await click('#answerFields input[value="1"]');await wait('#feedback .ok');
-  await nav('theory');await wait('#answerFields');await act('back');await click('[data-id=glaze]');await wait('.blank');
+  await nav('theory');await wait('nav [data-page=theory][aria-current]');
+  await wait('main:not([aria-busy]) #answerFields');await act('back');await wait('#shelf');await click('[data-id=glaze]');await wait('.blank');
   await type('.blank input','Satin');await hot('Enter');await page.keyboard.insertText('dusk');await hot('Enter');await wait('#feedback .ok');
   await nav('learn');await click('[data-id=palette]');await wait('#steps');await click('#steps [data-i="1"]');assert.equal(await text('#traceText'),'Inspect the result');await act('done');await wait('#statusPill.ok');
   stage='delayed feedback';
@@ -192,8 +209,9 @@ try{
   await act('help');await click('#shortcutGuide summary');await wait('#shortcutGuide .keyLine');
   assert((await page.locator('.keyLine').count())>=19);await snap('shortcut-reference');
   await hot('Escape');
-  stage='profile isolation';
+  stage='new profile has an empty library';
   await nav('theory');await wait('.empty');
+  stage='uncaught browser errors';
   assert.deepEqual(issues,[]);
   console.log('Passed offline UI checks, including editing, grading, exams, layout and profile isolation.');
 }catch(error){
