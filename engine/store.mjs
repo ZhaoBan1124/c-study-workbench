@@ -1,5 +1,5 @@
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,lstatSync,readdirSync,rmdirSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 import {randomUUID, randomBytes, scryptSync, timingSafeEqual} from 'node:crypto';
 import {check, text, parseLibrary, newScratch, grade, theory, coding, shuffle} from './library.mjs';
@@ -14,6 +14,8 @@ const defaults={language:'en',theme:'system',accent:'blue',zoom:100,window:'auto
 export class Desk {
   constructor(folder){
     mkdirSync(folder,{recursive:true});
+    this.libraryRoot=join(folder,'libraries');
+    this.libraryDb=null;
     this.db=new DatabaseSync(join(folder,'workbench.sqlite3'));
     this.db.exec(`
       PRAGMA foreign_keys=ON;
@@ -25,9 +27,7 @@ export class Desk {
         salt BLOB NOT NULL, signature BLOB NOT NULL, prefs TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS local(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS library(
-        owner TEXT NOT NULL, item TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(owner,item)
-      );
+      CREATE TABLE IF NOT EXISTS removed_library(owner TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS draft(
         owner TEXT NOT NULL, item TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(owner,item)
       );
@@ -39,13 +39,106 @@ export class Desk {
       CREATE TABLE IF NOT EXISTS daily_lesson(owner TEXT NOT NULL,item TEXT NOT NULL,day TEXT NOT NULL,time INTEGER NOT NULL,PRIMARY KEY(owner,item,day));
       CREATE INDEX IF NOT EXISTS event_day ON event(owner,time);
       CREATE TABLE IF NOT EXISTS exam(owner TEXT PRIMARY KEY, body TEXT NOT NULL);
-      PRAGMA user_version=1;`);
+      PRAGMA user_version=2;`);
+    this.legacy=!!this.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='library'");
+    for(const row of this.many('SELECT owner FROM removed_library'))this.finishRemoval(row.owner);
+    // A pre-upgrade library is split one owner at a time. If a folder is
+    // locked, leave its original rows intact and retry when the owner signs in.
+    if(this.legacy){
+      for(const {owner} of this.many('SELECT DISTINCT owner FROM library JOIN profile ON profile.id=library.owner')){
+        try{this.openLibrary(owner).close()}catch{}
+      }
+      if(!this.one('SELECT 1 FROM library LIMIT 1')){
+        this.db.exec('DROP TABLE library');
+        this.legacy=false;
+        try{this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')}catch{}
+      }
+    }
     this.attempts=0; this.nextTry=0;
     this.owner=this.setting('automatic')||null;
     if(this.owner&&!this.one('SELECT id FROM profile WHERE id=?',this.owner)) this.owner=null;
+    if(this.owner){
+      try{this.libraryDb=this.openLibrary(this.owner)}
+      catch{this.owner=null;this.setting('automatic','')}
+    }
     this.session=randomUUID();
   }
-  close(){this.db.close()}
+  close(){this.libraryDb?.close();this.libraryDb=null;this.db.close()}
+  libraryLocation(owner,create=false){
+    const error='Unable to open the library for this profile. Check the library folder and try again.';
+    check(typeof owner==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(owner),error);
+    const folder=join(this.libraryRoot,owner);
+    for(const dir of [this.libraryRoot,folder]){
+      if(create)mkdirSync(dir,{recursive:true});
+      const info=lstatSync(dir,{throwIfNoEntry:false});
+      if(!info)return null;
+      check(info.isDirectory()&&!info.isSymbolicLink(),error);
+    }
+    const file=join(folder,'library.sqlite3');
+    for(const suffix of ['','-shm','-wal','-journal']){
+      const stat=lstatSync(file+suffix,{throwIfNoEntry:false});
+      check(!stat||(stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1),error);
+    }
+    return {folder,file};
+  }
+  openLibrary(owner){
+    const {file}=this.libraryLocation(owner,true);
+    const lib=new DatabaseSync(file);
+    try{
+      lib.exec(`PRAGMA synchronous=FULL;
+        PRAGMA secure_delete=ON;
+        PRAGMA busy_timeout=3000;
+        CREATE TABLE IF NOT EXISTS identity(owner TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS library(item TEXT PRIMARY KEY,body TEXT NOT NULL,batch TEXT NOT NULL);`);
+      if(!lib.prepare('SELECT owner FROM identity').get())lib.prepare('INSERT INTO identity VALUES(?)').run(owner);
+      check(lib.prepare('SELECT owner FROM identity').get().owner===owner,'This library belongs to a different profile.');
+      if(this.legacy){
+        const old=this.many('SELECT item,body FROM library WHERE owner=? ORDER BY rowid',owner);
+        if(old.length){
+          const add=lib.prepare("INSERT OR IGNORE INTO library VALUES(?,?,'previous')");
+          const get=lib.prepare('SELECT body FROM library WHERE item=?');
+          lib.exec('BEGIN IMMEDIATE');
+          for(const row of old)add.run(row.item,row.body);
+          lib.exec('COMMIT');
+          // Only retire records after the dedicated file has committed and
+          // all originals have been verified. Interrupted retries are safe.
+          check(old.every(row=>get.get(row.item)?.body===row.body),'The original library is still safe. Check the copied questions and try again.');
+          const move=()=>{
+            const rows=this.many('SELECT item,body FROM library WHERE owner=? ORDER BY rowid',owner);
+            check(rows.length===old.length&&rows.every((q,i)=>q.item===old[i].item&&q.body===old[i].body),
+              'The original library is still safe. Check the copied questions and try again.');
+            this.write('DELETE FROM library WHERE owner=?',owner);
+          };
+          if(this.db.isTransaction)move();else this.transaction(move);
+        }
+      }
+      return lib;
+    }catch(err){
+      if(lib.isTransaction)lib.exec('ROLLBACK');
+      lib.close();
+      throw err;
+    }
+  }
+  checkRemoval(owner){
+    const data=this.libraryLocation(owner);
+    if(!data)return null;
+    const files=readdirSync(data.folder,{withFileTypes:true});
+    check(files.every(f=>f.isFile()&&!f.isSymbolicLink()&&/^library\.sqlite3(?:-wal|-shm|-journal)?$/.test(f.name)),
+      'Unexpected files in this library folder. Move them elsewhere before deleting the account.');
+    return {folder:data.folder,files:files.map(f=>join(data.folder,f.name))};
+  }
+  finishRemoval(owner){
+    try{
+      if(this.one('SELECT 1 FROM profile WHERE id=?',owner))return false;
+      const data=this.checkRemoval(owner);
+      if(data){
+        for(const file of data.files)unlinkSync(file);
+        rmdirSync(data.folder);
+      }
+      this.write('DELETE FROM removed_library WHERE owner=?',owner);
+      return true;
+    }catch{return false}
+  }
   one(sql,...args){return this.db.prepare(sql).get(...args)}
   many(sql,...args){return this.db.prepare(sql).all(...args)}
   write(sql,...args){return this.db.prepare(sql).run(...args)}
@@ -69,7 +162,8 @@ export class Desk {
     const salt=row?.salt||randomBytes(16);
     const sig=scryptSync(password,salt,64);
     const id=row?.id||randomUUID();
-    this.transaction(()=>{
+    let lib;
+    try{this.transaction(()=>{
       if(create===true){
         check(!row,'That name is already in use.');
         this.write('INSERT INTO profile VALUES(?,?,?,?,?,?)',id,clean,folded,salt,sig,stringify({...defaults,language:language==='zh'?'zh':'en'}));
@@ -77,8 +171,14 @@ export class Desk {
         if(++this.attempts>=5)this.nextTry=Date.now()+5000;
         check(false,'Check your name and password.');
       }
+      lib=this.openLibrary(id);
       this.setting('automatic',automatic===true?id:'');
-    });
+    })}catch(err){
+      lib?.close();
+      if(create===true&&!row&&!this.one('SELECT 1 FROM profile WHERE id=?',id))this.finishRemoval(id);
+      throw err;
+    }
+    this.libraryDb=lib;
     this.attempts=this.nextTry=0;
     this.owner=id;this.session=randomUUID();
     return this.home();
@@ -96,21 +196,25 @@ export class Desk {
       if(++this.attempts>=5)this.nextTry=Date.now()+5000;
       check(false,'Check your current password.');
     }
+    this.checkRemoval(owner);
     this.transaction(()=>{
+      this.write('INSERT INTO removed_library VALUES(?)',owner);
+      if(this.legacy)this.write('DELETE FROM library WHERE owner=?',owner);
       // These tables are shared by all local profiles. Never drop a table
       // or remove the database file when one account is deleted.
-      for(const table of ['daily_lesson','event','exam','draft','library']){
+      for(const table of ['daily_lesson','event','exam','draft']){
         this.write('DELETE FROM '+table+' WHERE owner=?',owner);
       }
       this.write("DELETE FROM local WHERE key='automatic' AND value=?",owner);
       check(this.write('DELETE FROM profile WHERE id=?',owner).changes===1,'Sign in first.');
     });
+    this.libraryDb.close();this.libraryDb=null;
     this.owner=null;this.session=randomUUID();this.attempts=this.nextTry=0;
     try{this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')}catch{}
-    return {...this.home(),deleted:true};
+    return {...this.home(),deleted:true,cleanupPending:!this.finishRemoval(owner)};
   }
   signOut(){
-    this.setting('automatic','');this.owner=null;this.session=randomUUID();
+    this.setting('automatic','');this.libraryDb?.close();this.libraryDb=null;this.owner=null;this.session=randomUUID();
     return this.home();
   }
   preferences(prefs){
@@ -129,29 +233,42 @@ export class Desk {
     return saved;
   }
   import(data){
-    const batch=parseLibrary(data);
-    return this.transaction(()=>{
-      let inserted=0,skipped=0;
+    const lib=this.libraryDb;
+    check(this.owner&&lib,'Sign in first.');
+    const batch=parseLibrary(data),id=randomUUID();
+    const find=lib.prepare('SELECT body FROM library WHERE item=?');
+    const put=lib.prepare('INSERT INTO library VALUES(?,?,?)');
+    const fill=lib.prepare('UPDATE library SET body=? WHERE item=?');
+    let inserted=0,skipped=0,updated=0;
+    lib.exec('BEGIN IMMEDIATE');
+    try{
       for(const q of batch){
-        const old=this.one('SELECT body FROM library WHERE owner=? AND item=?',this.owner,q.id);
-        if(old){
-          check(old.body===stringify(q),'An ID belongs to a different item. Use a new ID for the changed item.');
-          skipped++;
-        }else{
-          this.write('INSERT INTO library VALUES(?,?,?)',this.owner,q.id,stringify(q));inserted++;
-        }
+        const old=find.get(q.id);
+        if(!old){put.run(q.id,stringify(q),id);inserted++;continue}
+        const prior=parse(old.body);
+        if(!prior.explanation?.trim())prior.explanation='';
+        // Only add an explanation to a previously unexplained item. Never
+        // overwrite answers, nonempty explanations or progress on a retry.
+        check(stringify({...prior,explanation:q.explanation})===stringify(q)&&
+          (!prior.explanation||!q.explanation||q.explanation===prior.explanation),
+          'An ID belongs to a different item. Use a new ID for the changed item.');
+        if(!prior.explanation&&q.explanation){fill.run(stringify(q),q.id);updated++}
+        else skipped++;
       }
-      return {inserted,skipped};
-    });
+      lib.exec('COMMIT');
+      return {inserted,skipped,...(updated?{updated}:{})};
+    }catch(error){lib.exec('ROLLBACK');throw error}
   }
   list(){
-    return this.many(`SELECT l.body, d.body AS progress FROM library l
-       LEFT JOIN draft d ON d.owner=l.owner AND d.item=l.item WHERE l.owner=? ORDER BY l.rowid`,this.owner)
-      .map(row=>{
-        const {star=false,status='new'}=parse(row.progress||'{}');
-        const q=parse(row.body);
-        return {...summary(q),star,status,searchText:q.prompt.slice(0,2000),pending:!!parse(row.progress||'{}').pending};
-      });
+    if(!this.owner||!this.libraryDb)return [];
+    const drafts=new Map(this.many(`SELECT item,json_extract(body,'$.star') AS star,
+      json_extract(body,'$.status') AS status,json_extract(body,'$.pending') AS pending
+      FROM draft WHERE owner=?`,this.owner).map(r=>[r.item,r]));
+    return this.libraryDb.prepare('SELECT item,body FROM library ORDER BY rowid').all().map(row=>{
+      const {star,status,pending}=drafts.get(row.item)||{};
+      const q=parse(row.body);
+      return {...summary(q),star:!!star,status:status||'new',searchText:q.prompt.slice(0,2000),pending:!!pending};
+    });
   }
   home(){
     const signed=!!this.owner;
@@ -169,9 +286,11 @@ export class Desk {
   }
   item(id){
     if(id==='@scratch')return newScratch();
-    const row=this.one('SELECT body FROM library WHERE owner=? AND item=?',this.owner,text(id,64,true));
+    const row=this.libraryDb?.prepare('SELECT body FROM library WHERE item=?').get(text(id,64,true));
     check(row,'This item is not in your library.');
-    return parse(row.body);
+    const item=parse(row.body);
+    if(!item.explanation?.trim())item.explanation='';
+    return item;
   }
   state(q){
     const row=this.one('SELECT body FROM draft WHERE owner=? AND item=?',this.owner,q.id);

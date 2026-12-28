@@ -33,7 +33,7 @@ function cases(data,source) {
   });
 }
 function parseItem(item) {
-  const basic=['id','kind','group','title','prompt','explanation','hints'];
+  const basic=['id','kind','group','title','prompt','explanation','analysis','解析','题目解析','hints'];
   const kind=item?.kind;
   check(kinds.includes(kind),'Unsupported item type.');
   const fields=theory.includes(kind)?(kind==='fill'||kind==='boolean'?['answers']:['choices','answers']):
@@ -42,8 +42,10 @@ function parseItem(item) {
   record(item,[...basic,...fields]);
   const id=text(item.id,64,true);
   check(/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id),'Use a short letter or number ID.');
+  const notes=[item.explanation,item.analysis,item['解析'],item['题目解析']].filter(v=>v!=null).map(v=>text(v,64000)).filter(v=>v.trim());
+  check(new Set(notes).size<=1,'This item has conflicting explanations. Keep just one.');
   const q={id,kind,title:text(item.title,240,true),group:text(item.group,96,true),
-    prompt:text(item.prompt,64000,true),explanation:text(item.explanation??'',64000),
+    prompt:text(item.prompt,64000,true),explanation:notes[0]||'',
     hints:array(item.hints??[],0,24,h=>text(h,4096,true))};
   if(kind==='lesson'){
     q.example=text(item.example??'',16384);q.input=text(item.input??'',65536);
