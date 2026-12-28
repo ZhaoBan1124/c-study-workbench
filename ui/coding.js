@@ -1,3 +1,4 @@
+import {contractWarning,ioFacts,codeMask} from './intent.mjs';
 import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars} from '@codemirror/view';
 import {EditorState, Prec, Compartment} from '@codemirror/state';
 import {defaultKeymap,history,historyKeymap,indentWithTab} from '@codemirror/commands';
@@ -45,6 +46,27 @@ function message(s){
 function masked(source){
   return source.replace(/\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"(?:\\.|[^"\\\n])*(?:"|$)|'(?:\\.|[^'\\\n])*(?:'|$)/gm,m=>m.replace(/[^\n]/g,' '));
 }
+function contract(q){
+  const fn=q.kind==='function',known=!!q.solution?.trim(),demo=ioFacts(q.solution||'');
+  const cases=[...(q.samples||[]),...(q.tests||[])];
+  const entry=q.starter?.match(/\b([a-zA-Z_]\w*)\s*\([^;{}()]*\)\s*\{/);
+  return {fn,known,entry:entry?.[1],expectsRead:known?!!demo.reads.length:!fn&&cases.length?cases.some(s=>s.input!==''):undefined,
+    expectsPrint:known?!!demo.writes.length:!fn&&cases.some(s=>s.output!=='')?true:undefined,
+    writeBack:fn&&/^\s*void\b/.test(q.starter||q.solution||''),mainSupplied:fn&&/\bmain\s*\(/.test(codeMask(q.driver||''))};
+}
+export function progressHints(src,q){
+ const spec=contract(q),mask=codeMask(src),io=ioFacts(src),ref=codeMask(q.solution||'');
+ const stage=[];
+ const add=(title,ok)=>stage.push({title,ok});
+ add(spec.fn?L('Function body','函数体'):L('Program entry','程序入口'),spec.fn?/\w+\s*\([^;{}]*\)\s*\{/.test(mask):/\bmain\s*\([^;{}]*\)\s*\{/.test(mask));
+ if(spec.expectsRead)add(L('Input','读取输入'),!!io.reads.length&&/\)\s*[;){]/.test(mask));
+ if(/\b(for|while|do)\b/.test(ref))add(L('Iteration or equivalent','遍历或等价算法'),/\b(for|while|do|qsort|bsearch)\b/.test(mask)||!!spec.entry&&mask.split(spec.entry).length>=3);
+ if(/\b(if|switch)\b|\?/.test(ref))add(L('Check the cases','分类判断'),/\b(if|switch)\b|\?|[<>]|==|!=/.test(mask));
+ if(spec.writeBack&&!spec.expectsPrint)add(L('Update arguments','写回参数'),/(?:\*\s*\w+|\w+\s*\[[^\]]+\])\s*(?:[-+*]?=)(?!=)/.test(mask));
+ if(spec.fn&&!spec.writeBack)add(L('Return a value','返回结果'),/\breturn\s+[^;]+;/.test(mask));
+ if(spec.expectsPrint)add(L('Output','输出'),io.writes.some(x=>/^\s*\([^;]*\)\s*;/.test(mask.slice(x.index+x.name.length))));
+ return stage;
+}
 export function diagnose(src,q){
   if(!src.trim())return q.kind==='function'?L('Read the function declaration. Copy its name, return type and parameters exactly.','先看函数声明，照着写出返回类型、函数名和参数。'):
     L('Start with the headers you need. For terminal input or output, type #include <stdio.h> on its own line.','先确定需要哪些头文件。使用标准输入输出时，单独写一行 #include <stdio.h>。');
@@ -62,6 +84,11 @@ export function diagnose(src,q){
       }
     }
   }
+  const spec=contract(q);
+  const warn=contractWarning({...spec,source:src,en:A.lang!=='zh'});
+  if(warn)return L('Line ','第 ')+warn.line+L(' · ',' 行 · ')+warn.title+'\n'+warn.advice;
+  if(spec.fn&&spec.entry&&clean.includes('{')&&!new RegExp('\\b'+spec.entry+'\\s*\\(').test(clean))
+    return L('Check the required function name and parameters. The starter names the function ','先核对指定函数名和形参。模板中的函数名为 ')+spec.entry+'.';
   if(q.kind!=='function'&&!/\bmain\s*\(/.test(clean))return L('Declare the entry point with int main(void). Use braces for the function body.','声明入口 int main(void)，用一对花括号围住函数体。');
   const stack=[];
   for(const c of clean){
@@ -71,6 +98,13 @@ export function diagnose(src,q){
   if(stack.length)return L('Close the open delimiter ','先补齐尚未闭合的符号 ')+stack.at(-1);
   if(/\bscanf\s*\(\s*,\s*[a-zA-Z_]\w*\s*\)/.test(clean))return L('Check the destination in scanf. Use & for a scalar variable. An array name already points to its first element here.','检查 scanf 的目标。普通变量要传地址，数组名在此处已指向首元素。');
   if(/(?:\bmain\s*\([^)]*\)|\w+\s*\([^)]*\))\s*\{\s*(?:return\s+0\s*;)?\s*\}/.test(clean))return L('The function is still empty. Write down one input, the calculation it needs and the exact output.','函数体还没有实际操作。写下一个输入、它需要的计算和预期输出。');
+  const steps=progressHints(src,q),pos=steps.findIndex(s=>!s.ok);
+  if(pos>=0){
+    const ahead=steps.slice(pos+1).filter(x=>x.ok).at(-1);
+    const reply=ahead?L('It’s fine to start with “'+ahead.title+'”. Keep that part. ','先写“'+ahead.title+'”也可以。先保留这一部分。'):'';
+    return reply+L('Next, check “'+steps[pos].title+'”. ','接下来检查“'+steps[pos].title+'”。')+
+      (q.hints?.[pos]||q.hints?.[0]||L('Trace a small example, then verify the result locally. Equivalent algorithms are fine.','用最小样例跟踪变量，再实际运行验证。使用等价写法也可以。'));
+  }
   return L('Run a small input you can work through by hand. Check the first differing line, including spaces and line breaks.','用能手算的小数据运行，对照第一处差异，留意空格和换行。');
 }
 function suggestions(ctx){
@@ -93,6 +127,8 @@ const assistLabel=()=>[L('Assist off','辅助关'),L('Complete','自动补全'),
 const palette=()=>isDark()?[oneDark]:[];
 export const controls=()=>`<div class="row wrap">
   <button id="assistMode" class="splitBtn" type="button" data-act="assist" title="${L('Cycle through completion modes','切换辅助模式')}"><span>${ic('Braces',16)}${esc(assistLabel())}</span><span>${ic('Lightbulb',16)}</span></button>
+  ${tool('wrap',A.home.prefs.wrap?L('Disable word wrap','关闭自动换行'):L('Enable word wrap','开启自动换行'),'WrapText','aria-pressed="'+A.home.prefs.wrap+'"')}
+  ${tool('saveCode',L('Save code','保存代码'),'Save')}
   ${tool('undo',L('Undo','撤销')+' · Ctrl+Z','Undo2')}${tool('redoCode',L('Redo','重做')+' · Ctrl+Y','Redo2')}
   ${tool('copyCode',L('Copy code','复制代码'),'Copy')}${tool('clearCode',L('Clear code','清空代码'),'RotateCcw')}
 </div>`;
@@ -129,7 +165,7 @@ export function workspace(q) {
 export const labels=()=>({
   AC:L('Accepted','答案正确'),WA:L('Wrong answer','答案错误'),CE:L('Compilation error','编译错误'),
   RE:L('Runtime error','运行错误'),TLE:L('Time limit exceeded','运行超时'),OK:L('Finished','运行完成'),CHECKED:L('No syntax errors','语法检查通过'),
-  PASS:L('Correct','正确'),FAIL:L('Incorrect','错误'),DONE:L('Complete','已完成')
+  SKIP:L('Not answered','未答'),PASS:L('Correct','正确'),FAIL:L('Incorrect','错误'),DONE:L('Complete','已完成')
 });
 function showResult(result){
   const {verdict,log,ms,cases,passed,total,compileMs,mode}=result;
@@ -147,14 +183,14 @@ function showResult(result){
     }).join('')}`;
 }
 export function mountCode(q,draft,save){
-  const mode=new Compartment(),colors=new Compartment();
+  const mode=new Compartment(),colors=new Compartment(),wrap=new Compartment();
   const usage=$('#usage');
   const input=$('#stdin');
   input.value=draft.input;
   bindText(input,'in/'+q.id);
-  const changed=()=>{
+  const changed=field=>{
     if($('#result')?.dataset.finished)$('#time').textContent=L('Edits since last run','修改后请重新运行');
-    save();
+    save(field);
     A.updateHint?.();
   };
   const guide=state=>{
@@ -176,25 +212,25 @@ export function mountCode(q,draft,save){
     return true;
   }
   const view=createCodeEditor($('#editor'),'code/'+q.id,draft.source,[
-    EditorView.lineWrapping,lineNumbers(),highlightActiveLineGutter(),highlightSpecialChars(),history(),foldGutter(),drawSelection(),
+    wrap.of(A.home.prefs.wrap?EditorView.lineWrapping:[]),lineNumbers(),highlightActiveLineGutter(),highlightSpecialChars(),history(),foldGutter(),drawSelection(),
     EditorState.allowMultipleSelections.of(true),indentOnInput(),syntaxHighlighting(defaultHighlightStyle,{fallback:true}),
     bracketMatching(),highlightActiveLine(),cpp(),colors.of(palette()),mode.of(assistPack(A.home.prefs.assist)),
     EditorView.contentAttributes.of({'aria-label':L('C source','C 语言源码'),spellcheck:'false',autocorrect:'off'}),
     Prec.highest(keymap.of([
       {key:'Ctrl-Enter',run:()=>{actions.run().catch(catchUI);return true}},
-      {key:'Ctrl-s',run:()=>{A.flush().then(()=>toast(L('Draft saved','草稿已保存'))).catch(catchUI);return true}},
+      {key:'Ctrl-s',run:()=>{A.saveTarget(view.contentDOM).then(()=>toast(L('Draft saved','草稿已保存'))).catch(catchUI);return true}},
       {key:'Enter',run:v=>!!A.home.prefs.assist&&completionStatus(v.state)==='active'&&acceptCompletion(v)},
       {key:'Tab',run:insertCall}
     ])),
     keymap.of([...completionKeymap,...defaultKeymap,...historyKeymap,...foldKeymap,indentWithTab]),
     EditorView.updateListener.of(u=>{
       if(u.docChanged||u.selectionSet)guide(u.state);
-      if(u.docChanged){draft.source=u.state.doc.toString();changed()}
+      if(u.docChanged){draft.source=u.state.doc.toString();changed("source")}
     })
   ]);
   guide(view.state);
   const read=()=>view.state.doc.toString();
-  input.addEventListener('input',()=>{draft.input=input.value;changed()});
+  input.addEventListener('input',()=>{draft.input=input.value;changed("input")});
   input.addEventListener('keydown',e=>{
     if(e.ctrlKey&&e.key==='Enter'&&!e.isComposing){e.preventDefault();actions.run().catch(catchUI)}
   });
@@ -228,6 +264,13 @@ export function mountCode(q,draft,save){
     finally{A.busy=false;for(const b of buttons){b.disabled=false;b.hidden=b.dataset.act==='stop'}}
   }
   Object.assign(actions,{
+    wrap:async b=>{
+      await applyPrefs({wrap:!A.home.prefs.wrap});
+      if(!b.isConnected)return;
+      const enabled=A.home.prefs.wrap;
+      b.setAttribute('aria-pressed',String(enabled));b.title=enabled?L('Disable word wrap','关闭自动换行'):L('Enable word wrap','开启自动换行');b.setAttribute('aria-label',b.title);
+      view.dispatch({effects:wrap.reconfigure(enabled?EditorView.lineWrapping:[])});view.requestMeasure();
+    },
     assist:async b=>{
       const assist=(A.home.prefs.assist+1)%3;
       await applyPrefs({assist});
@@ -244,6 +287,6 @@ export function mountCode(q,draft,save){
   if(q.kind==='function'&&!q.starter)$('[data-act=starter]').hidden=true;
   return ()=>{
     disposeCodeEditor(view);A.source=null;A.updateTheme=A.updateBar;
-    for(const key of ['starter','sampleIn','undo','redoCode','copyCode','clearCode','solution','stop','run','inspect','samples','judge','assist'])delete actions[key];
+    for(const key of ['starter','sampleIn','undo','redoCode','copyCode','clearCode','solution','stop','run','inspect','samples','judge','assist','wrap'])delete actions[key];
   };
 }

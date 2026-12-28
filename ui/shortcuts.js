@@ -1,3 +1,4 @@
+import {similarRanges} from './study-tools.js';
 // Local editor commands. Listeners belong to the individual editable element
 // or its temporary find panel. No app-wide or system-wide keyboard hooks.
 import {EditorSelection} from '@codemirror/state';
@@ -243,11 +244,13 @@ function findPanel(b,mode,direction=0){
     info.textContent=value;info.hidden=!value;info.classList.toggle('lfError',error);
     position();
   }
+  let approximate=false;
   function report(){
     const exists=matches.length>0;
     count.textContent=!input.value?'':exists?(index+1)+' / '+matches.length:tr('No matches','无匹配');
     count.classList.toggle('lfError',!!input.value&&!exists);
-    for(const name of ['prev','next','replace','all'])btn(name).disabled=!exists;
+    for(const name of ['prev','next','replace','all'])btn(name).disabled=!exists||approximate&&['replace','all'].includes(name);
+    if(approximate)notice(tr('Similar matches · exact text is required to replace','相似结果 · 替换时请使用精确文本'));
     const preview=get('.lfPreview');
     preview.hidden=!exists||b.code;preview.replaceChildren();
     if(exists){
@@ -270,10 +273,13 @@ function findPanel(b,mode,direction=0){
   function search(start=origin,reverse=false){
     notice();
     const q=input.value,doc=contents(b);
-    b.query=q;b.exact=exact;matches=[];index=-1;
+    b.query=q;b.exact=exact;matches=[];index=-1;approximate=false;
     if(q){
       const regex=new RegExp(escaped(q),exact?'gu':'giu');
       for(const m of doc.matchAll(regex))matches.push({from:m.index,to:m.index+m[0].length});
+      if(!matches.length&&!exact){
+         matches=similarRanges(doc,q);approximate=!!matches.length;
+      }
       if(matches.length){
         index=reverse?matches.findLastIndex(m=>m.from<start):matches.findIndex(m=>m.from>=start);
         if(index===-1)index=reverse?matches.length-1:0;
@@ -289,7 +295,7 @@ function findPanel(b,mode,direction=0){
   }
   function replace(all){
     if(dirty)search(range(b).from);
-    if(index<0)return;
+    if(index<0||approximate)return;
     const group=all?matches:[matches[index]];
     const value=rep.value;
     const first=group[0];

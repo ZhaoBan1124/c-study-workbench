@@ -1,4 +1,5 @@
-import {A,L,$,$$,ic,button,actions,showDialog,api,toast,catchUI} from './ui.js';
+import {askApply} from './study-tools.js';
+import {A,L,$,$$,ic,button,actions,modal,showDialog,api,toast,catchUI} from './ui.js';
 import {clock,bindEffects} from './frame.js';
 
 const native=window.chrome?.webview;
@@ -106,6 +107,19 @@ actions.settings=()=>{
     <div class="formRow"><span>${L('Zoom','界面缩放')}</span><div class="row">${button('zoomOut','−')}<span id="scaleValue">${actualZoom}%</span>${button('zoomIn','+')}</div></div>
     <label class="formRow">${L('Refresh rate','刷新率')}<select id="rate">${option(0,L('Automatic','自动')+(screenHz?' · '+Math.round(screenHz)+' Hz':''),p.hz)+rates.map(n=>option(n,n+' Hz',p.hz)).join('')}</select></label>
     <div class="row spread wrap"><label class="check"><input type="checkbox" id="smooth" ${p.smooth?'checked':''}>${L('Smooth scrolling','平滑滚动')}</label>${button('apply',L('Apply settings','应用设置'),'Check','primary')}</div>`,'settings');
+  const done=$('.dialog-heading [data-act=close]');
+  done.className='btn primary small';done.title=done.textContent=L('Done','完成');done.setAttribute('aria-label',done.title);
+  let confirming=false;
+  A.confirmSettings=async()=>{
+    if(confirming)return false;
+    if(!$('#rate')||Number($('#rate').value)===p.hz&&$('#smooth').checked===p.smooth)return true;
+    confirming=true;
+    try{
+      const result=await askApply(modal,A.lang==='en');
+      if(result==='apply')await actions.apply();
+      return result==='discard';
+    }finally{confirming=false}
+  };
   if(native)$('#windowSize').onchange=()=>{$('#sizeFields').hidden=$('#windowSize').value!=='custom'};
 };
 actions.apply=async()=>{
@@ -116,7 +130,8 @@ actions.apply=async()=>{
     updated.window=Number($('#widthPx').value)+'x'+Number($('#heightPx').value);
   }
   await A.flush?.();
-  await applyPrefs(updated);
+  const old={...A.home.prefs};
+  try{await applyPrefs(updated)}catch(e){A.home.prefs=old;throw e}
   A.lang=updated.language;repaint(true);
   await A.refresh();
   toast(L('Settings applied','设置已应用'));

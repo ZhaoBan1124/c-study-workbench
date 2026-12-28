@@ -1,9 +1,9 @@
-import {createElement,House,BookOpen,GraduationCap,CodeXml,Bookmark,Clock3,ChartNoAxesColumn,ClipboardCheck,
+import {createElement,Palette,WrapText,Save,House,BookOpen,GraduationCap,CodeXml,Bookmark,Clock3,ChartNoAxesColumn,ClipboardCheck,
   Users,Upload,ArrowRight,ArrowLeft,Settings,Sun,Moon,UserRound,LogOut,Maximize,Minimize,FileCode2,Lightbulb,
   Undo2,Redo2,Copy,X,Check,CheckCheck,Square,Search,Play,ChevronRight,RotateCcw,NotebookPen,BookX,Shuffle,
   Eye,EyeOff,CircleHelp,Info,ArrowUpRight,LockKeyhole,FolderOpen,Terminal,Clipboard,Braces,Languages,Layers3,
   ListChecks,Star,LibraryBig,Expand,ArrowDownToLine,ArrowUpFromLine,TriangleAlert,FileJson,Flag,Timer} from 'lucide';
-const icons={House,BookOpen,GraduationCap,CodeXml,Bookmark,Clock3,ChartNoAxesColumn,ClipboardCheck,Users,Upload,
+const icons={Palette,WrapText,Save,House,BookOpen,GraduationCap,CodeXml,Bookmark,Clock3,ChartNoAxesColumn,ClipboardCheck,Users,Upload,
   ArrowRight,ArrowLeft,Settings,Sun,Moon,UserRound,LogOut,Maximize,Minimize,FileCode2,Lightbulb,Undo2,Redo2,
   Copy,X,Check,CheckCheck,Square,Search,Play,ChevronRight,RotateCcw,NotebookPen,BookX,Shuffle,Eye,EyeOff,
   CircleHelp,Info,ArrowUpRight,LockKeyhole,FolderOpen,Terminal,Clipboard,Braces,Languages,Layers3,ListChecks,
@@ -21,6 +21,7 @@ export function ic(name,n=18){
   if(!cached.has(key)){
     const el=createElement(icons[name]||Info);
     el.setAttribute('aria-hidden','true');
+    if(name==='Bookmark')el.setAttribute('fill','currentColor');
     el.setAttribute('height',n);el.setAttribute('width',n);
     cached.set(key,el.outerHTML);
   }
@@ -78,6 +79,8 @@ export function decodeMessage(msg=''){
     'The local operation failed. Check the available space and try again.':'操作失败。请核对磁盘空间后重试。',
     'Check text length and encoding.':'请核对文本长度与编码。',
     'The file contains an unsupported field.':'文件包含不支持的字段。',
+    'Choose a valid question count.':'请检查题量范围。','This exam has already closed.':'这份试卷已经结束。',
+    'Invalid question selection.':'请重新选择题目。','Choose a lesson.':'请打开一节课程。',
     'This session changed. Reload the window.':'账号状态已变化，请重新加载窗口。'
   }[msg]||msg);
 }
@@ -90,9 +93,21 @@ export async function api(path,data={},session=A.home?.session){
   if(!response.ok)throw Error(decodeMessage(result.error));
   return result;
 }
-export const actions={close:()=>modal.close('cancel')};
+export const actions={close:async()=>{
+  if(!modal.open)return;
+  if(modal.classList.contains('settings')&&A.confirmSettings&&!await A.confirmSettings())return;
+  modal.close('cancel');
+}};
+modal.addEventListener('cancel',e=>{
+  if(e.target===modal&&modal.classList.contains('settings')){e.preventDefault();actions.close().catch(catchUI)}
+});
+modal.addEventListener('click',e=>{
+  if(e.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)actions.close().catch(catchUI);
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
-  if(!b||b.disabled||!actions[b.dataset.act])return;
+  if(A.closing||!b||b.disabled||!actions[b.dataset.act])return;
   try{Promise.resolve(actions[b.dataset.act](b,e)).catch(catchUI)}catch(err){catchUI(err)}
 });

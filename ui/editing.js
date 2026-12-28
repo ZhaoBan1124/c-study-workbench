@@ -280,7 +280,7 @@ export function installEditing(){
     if(!['z','y','s'].includes(key)&&/^Key[ZY]$/.test(e.code))key=e.code[3].toLowerCase();
     if(key==='s'&&!e.shiftKey&&e.target.matches?.('#stdin,#notes')){
        e.preventDefault();
-       if(!modal.open&&!A.leaving&&!A.closing)Promise.resolve(A.flush?.()).then(()=>toast(L('Draft saved on this device','草稿已保存在本机'))).catch(catchUI);
+       if(!modal.open&&!A.leaving&&!A.closing)Promise.resolve(A.saveTarget?A.saveTarget(e.target):A.flush?.()).then(()=>toast(L('Draft saved on this device','草稿已保存在本机'))).catch(catchUI);
        return;
     }
     if(key!=='z'&&(key!=='y'||e.shiftKey))return;
@@ -298,4 +298,10 @@ export function installEditing(){
     e.preventDefault();e.stopPropagation();
     move(b,e.inputType==='historyRedo');
  },true);
+}
+
+export function menuHistory(target){
+ const b=binding(target);
+ if(!b||!usable(b))return null;
+ return {back:b.h?.back?.length,forward:b.h?.forward?.length,step:forward=>move(b,forward)};
 }
