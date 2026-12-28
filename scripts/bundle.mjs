@@ -13,6 +13,11 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步 2.9.5-Demo 窗口和安装信息": "Update Windows version information for 2.9.5-Demo",
+  "补齐开发者页版本标记的双语提交说明": "Add bilingual history entries for the release badge",
+  "核验版本标记、双栏对齐与全部版本入口": "Verify the stage badge, card alignment and access to the full history",
+  "精简项目进度标题并同步切换 main 与 test 提交记录": "Simplify the progress heading and sync main and test history views",
+  "发布 2.9.5-Demo，说明版本标记与分支切换": "Release 2.9.5-Demo with a stage badge and branch picker",
   "同步 2.9.4-Demo 窗口和安装信息": "Update Windows and installer labels for 2.9.4-Demo",
   "保护未交卷的考试，核对当前试卷后再切换账号": "Protect pending exams and verify the current paper before switching profiles",
   "补充账号切换与考试保护的双语提交说明": "Add bilingual revision summaries for profile and exam behavior",
@@ -80,25 +85,34 @@ const translations=new Map(Object.entries({
   "发布 2.9.1-Demo，更新安装选项与使用说明": "Release 2.9.1-Demo with updated setup options and instructions"
 }));
 function publicChanges(){
-  if(!existsSync('.git'))return [];
+  const byBranch={main:[],test:[]};
+  if(!existsSync('.git'))return byBranch;
   const git=(...args)=>execFileSync('git',args,{encoding:'utf8',windowsHide:true});
-  if(!git('rev-list','HEAD').split('\n').includes('b31058576226b58113908d904a0888c656992ab9'))return [];
+  if(!git('rev-list','HEAD').split('\n').includes('b31058576226b58113908d904a0888c656992ab9'))return byBranch;
   const paths=new Set(git('ls-files','-z').split('\0').filter(Boolean));
-  const entries=[];
-  for(const line of git('log','--no-merges','--format=%H%x09%aI%x09%s').trimEnd().split('\n')){
-    const [hash,stamp,title]=line.split('\t');
-    if(!translations.has(title))continue;
-    if(!/^[0-9a-f]{40}$/.test(hash)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(stamp))throw Error('Invalid revision data.');
-    const files=git('diff-tree','--root','--no-renames','--no-commit-id','-r','--numstat','-z',hash)
-      .split('\0').filter(Boolean).map(item=>{
-         const [added,removed,file]=item.split('\t');
-         if(!paths.has(file)||!/^[A-Za-z0-9._/-]+$/.test(file)||file.includes('..'))throw Error('Unexpected project path.');
-         return {file,added:Number(added)||0,removed:Number(removed)||0};
-      });
-    const pair=translations.get(title),zh=/\p{Script=Han}/u.test(title);
-    entries.push({hash,stamp,files,en:zh?pair:title,zh:zh?title:pair});
+  const refs=new Set(git('for-each-ref','--format=%(refname)','refs/heads','refs/remotes/origin').trim().split('\n'));
+  const current=git('branch','--show-current').trim();
+  for(const name of ['main','test']){
+    const ref=current===name||!current&&process.env.GITHUB_REF==='refs/heads/'+name?'HEAD':
+      ['refs/heads/'+name,'refs/remotes/origin/'+name].find(x=>refs.has(x));
+    // A branch absent from this public checkout has no bundled entries.
+    if(!ref)continue;
+    const entries=byBranch[name];
+    for(const line of git('log','--no-merges','--format=%H%x09%aI%x09%s',ref).trimEnd().split('\n')){
+      const [hash,stamp,title]=line.split('\t');
+      if(!translations.has(title))continue;
+      if(!/^[0-9a-f]{40}$/.test(hash)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(stamp))throw Error('Invalid revision data.');
+      const files=git('diff-tree','--root','--no-renames','--no-commit-id','-r','--numstat','-z',hash)
+        .split('\0').filter(Boolean).map(item=>{
+           const [added,removed,file]=item.split('\t');
+           if(!paths.has(file)||!/^[A-Za-z0-9._/-]+$/.test(file)||file.includes('..'))throw Error('Unexpected project path.');
+           return {file,added:Number(added)||0,removed:Number(removed)||0};
+        });
+      const pair=translations.get(title),zh=/\p{Script=Han}/u.test(title);
+      entries.push({hash,stamp,files,en:zh?pair:title,zh:zh?title:pair});
+    }
   }
-  return entries;
+  return byBranch;
 }
 const result=await build({
   define:{__REVIEW_LOG__:JSON.stringify(publicChanges()),__PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))},
