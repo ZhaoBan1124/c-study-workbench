@@ -1,15 +1,15 @@
 # C Study Workbench
 
-**v2.9.4-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.9.5-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.4-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.5-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## In this Demo
 
 - The installer lets you choose **Create a desktop shortcut**. It starts checked for a new installation. Setup remembers the choice when you update or repair the app. Clearing it leaves any existing link in place. You can always launch the installed app from the Start menu.
-- The Contributors page again shows project progress and recent commits. Choose All releases for the full timeline or All commits to inspect individual changes. The installed history comes from the public build and works offline.
+- Contributors shows the current release stage, the latest three versions and the five most recent commits. Choose All releases for the full timeline or All commits to inspect individual changes. Use the main and test buttons in either the preview or All commits. Both views show the same selection. A branch with no bundled history has an empty list. These controls only change the offline view.
 
 - Press Ctrl+K, choose a category and expand the results with the button next to Close. Use ↑ and ↓ to navigate and Enter to open a result. Restore the window without losing your query.
 - Right-click an editor and choose **Save all** to save the current workspace. Right-click an empty area to refresh the current view. **Print** opens a print dialog for the selection or current material.
@@ -25,7 +25,7 @@ Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `z
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.9.4-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.9.5-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -97,7 +97,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.9.4-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.9.5-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
@@ -139,7 +139,7 @@ Use `npm start` to try the browser interface with a separate development profile
 导入文件可使用字符串字段 `explanation`。相同题目可补充原先没有的解析，不重置作答和收藏。导入的数据保存在当前账号的独立题库目录中，其他账号看不到。删除账号会清理它的题库文件，不触碰原始 JSON 或其他账号。迁移时复制整个 `profiles` 文件夹。
 
 - 首次安装时默认勾选“创建桌面快捷方式”。取消勾选仍可从开始菜单打开。修复或更新时会记住选择，已有快捷方式不会因取消勾选而被删除。
-- “开发者”页恢复“项目进度”和“提交记录”。可展开版本路线，在“全部提交”中查看每次更新的文件变化。已安装的版本可离线查看对应的公开记录。
+- “开发者”页显示版本阶段、最近三个版本和五次提交。点“全部版本”查看完整路线，点“全部提交”查看文件变化。预览和全部提交均可在 main、test 之间切换。两处同步选择。未收录该分支记录时显示空列表，切换仅改变离线展示。
 
 答题时，先暂离考试或交卷。暂离后可以退出或切换账号，计时仍会继续。请在截止前重新登录原账号继续答题。未交卷时不能删除账号。运行、交卷或评测期间，请先等待操作完成。保存失败时，先保留窗口并重试。 退出或切换后会关闭自动登录。确认前可以取消。
 

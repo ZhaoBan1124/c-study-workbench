@@ -1,7 +1,7 @@
 {
   "license": "Apache-2.0",
   "name": "c-study-workbench",
-  "version": "2.9.4-Demo",
+  "version": "2.9.5-Demo",
   "description": "A local C17 study desk for Windows",
   "private": true,
   "type": "module",
