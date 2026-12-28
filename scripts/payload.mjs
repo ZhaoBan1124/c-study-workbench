@@ -1,0 +1,59 @@
+import {readdirSync,readFileSync,writeFileSync,lstatSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join,resolve,sep} from 'node:path';
+
+const base=resolve('build');
+const root=join(base,'payload');
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const inputs=JSON.parse(readFileSync('scripts/runtime-pins.json','utf8'));
+const bin='node_modules/@yowasp/clang/';
+const expected=[
+  'CStudyWorkbench.exe','CStudyWorkbench.exe.config','node.exe',
+  'WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
+  ...['library','store','server','judge','compiler','runner'].map(name=>'engine/'+name+'.mjs'),
+  'web/app.js','web/style.css','web/index.html',
+  'notices/frontend.txt','notices/WebView2-License.txt','notices/WebView2-Notice.txt',
+  ...Object.keys(inputs).filter(k=>k.endsWith('.txt')).map(name=>'notices/'+name),
+  ...['package.json','gen/bundle.js','gen/llvm-resources.tar','gen/llvm.core.wasm','gen/llvm.core2.wasm','gen/llvm.core3.wasm','gen/llvm.core4.wasm'].map(f=>bin+f)
+].sort();
+function tree(dir){
+  return readdirSync(dir).flatMap(name=>{
+    const full=join(dir,name);
+    const stat=lstatSync(full);
+    if(stat.isSymbolicLink()||(!stat.isFile()&&!stat.isDirectory()))throw Error('Unexpected link or device');
+    return stat.isDirectory()?tree(full):[full.slice(root.length+1).split(sep).join('/')];
+  });
+}
+const actual=tree(root).sort();
+if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Unexpected installer inventory');
+const hashes=expected.map(name=>{
+  const bytes=readFileSync(join(root,name));
+  const digest=sha(bytes);
+  if(!bytes.length||!name.match(/^[\w@./-]+$/))throw Error('Invalid file');
+  if(name==='node.exe'&&inputs[name].sha256!==digest)throw Error('Node mismatch');
+  if(name.startsWith('notices/')&&inputs[name.slice(8)]?.sha256&&inputs[name.slice(8)].sha256!==digest)throw Error('License mismatch');
+  if(name.startsWith('engine/')||name.startsWith('web/')||name.startsWith(bin+'gen/')){
+    if(digest!==sha(readFileSync(name)))throw Error('Asset mismatch');
+  }
+  if(name.startsWith('engine/')||name.startsWith('web/')||name.endsWith('.config')){
+    if(/file:\/\/\/|[A-Za-z]:[\\/]+Users[\\/]|data:image\/\w+;base64,|\.sqlite3-(?:shm|wal)|BEGIN [A-Z ]*PRIVATE KEY/i.test(bytes.toString()))
+      throw Error('Unexpected personal or generated content');
+  }
+  return digest+'  '+name;
+});
+writeFileSync(join(base,'payload.txt'),hashes.join('\n')+'\n');
+const win=s=>s.replaceAll('/','\\');
+const dirs=new Set();
+const files=[],remove=[];
+for(const name of expected){
+  const parts=name.split('/');parts.pop();
+  const folder=parts.length?'\\'+parts.join('\\'):'';
+  files.push('SetOutPath "$PLUGINSDIR\\payload'+folder+'"','File "${APP}\\'+win(name)+'"');
+  remove.push('Delete "$INSTDIR\\app\\'+win(name)+'"');
+  for(let i=1;i<=parts.length;i++)dirs.add(parts.slice(0,i).join('\\'));
+}
+for(const d of [...dirs].sort((a,b)=>b.length-a.length))remove.push('RMDir "$INSTDIR\\app\\'+d+'"');
+remove.push('RMDir "$INSTDIR\\app"');
+writeFileSync(join(base,'files.nsh'),files.join('\r\n')+'\r\n');
+writeFileSync(join(base,'remove.nsh'),remove.join('\r\n')+'\r\n');
+console.log('Confirmed '+expected.length+' files in the application image.');
