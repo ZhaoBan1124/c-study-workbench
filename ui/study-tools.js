@@ -257,7 +257,7 @@ export function askApply(parent,en){
 // created only from an explicit menu choice. The field value is never inferred.
 export function webQuery(value){
  const text=String(value||'').trim().replace(/\s+/gu,' ');
- if(!text||text.length>512||(text.isWellFormed&&!text.isWellFormed())||/[\u0000-\u001f\u007f]/u.test(text))return '';
+ if(!hasSearchText(text)||text.length>512||(text.isWellFormed&&!text.isWellFormed())||/[\u0000-\u001f\u007f]/u.test(text))return '';
  return text;
 }
 function openSearch(text){
@@ -265,7 +265,9 @@ function openSearch(text){
  if(host?.postMessage)host.postMessage('webSearch|'+text);
  else window.open('https://www.bing.com/search?q='+encodeURIComponent(text),'_blank','noopener,noreferrer');
 }
+const hasSearchText=value=>/[^\s\p{Cf}\p{Cc}]/u.test(value);
 function webLookup(selection,tr,notify){
+ if(!hasSearchText(selection))return;
  const query=webQuery(selection);
  if(query&&!/[\n\r]/.test(selection)){openSearch(query);return}
  const box=document.createElement('dialog');
@@ -395,8 +397,13 @@ export function installMenu({icon,english,history,search,saveAll,refresh,notify,
     const privateField=field&&(field.type==='password'||field.dataset.secret==='1'||/password/.test(field.autocomplete));
     const dialog=e.target.closest('dialog[open]');
     const selected=target?null:getSelection();
+    // A previous editor selection can linger when the user right-clicks a
+    // different panel. Only use a selection in the control that opened the menu.
+    const inContent=selected?.rangeCount&&!selected.isCollapsed&&
+       !selected.anchorNode?.parentElement?.closest('.cm-editor,.idField,.secretField,.removal')&&
+       selected.getRangeAt(0).intersectsNode(e.target);
     const selection=privateField?'':view?view.state.sliceDoc(view.state.selection.main.from,view.state.selection.main.to):
-      field?field.value.slice(field.selectionStart,field.selectionEnd):selected?.toString()||'';
+      field?field.value.slice(field.selectionStart,field.selectionEnd):inContent?selected.toString():'';
     const editable=!!target&&!target.readOnly&&!target.disabled&&!view?.state.readOnly&&!target.closest('[inert]');
     const from=field?.selectionStart,to=field?.selectionEnd;
     const rows=[];
@@ -444,7 +451,7 @@ export function installMenu({icon,english,history,search,saveAll,refresh,notify,
     }
     if(!protectedArea&&!exam()&&(workField||!target||selection.trim())){
        const term=selection.trim();
-       add(tr('网页搜索','Search the web'),'',()=>webLookup(term,tr,notify),false,'web',tr('在默认浏览器中使用必应搜索','Search Bing in your default browser'));
+       if(hasSearchText(term))add(tr('网页搜索','Search the web'),'',()=>webLookup(term,tr,notify),false,'web',tr('在默认浏览器中使用必应搜索','Search Bing in your default browser'));
        add(tr('打印','Print'),'',()=>printMaterial({selection,target,view,origin:e.target,dialog,tr,notify}),false,'print',
          term?tr('仅打印所选内容','Print just the selected text'):tr('打印当前内容','Print this content'));
     }
@@ -458,7 +465,7 @@ export function installMenu({icon,english,history,search,saveAll,refresh,notify,
        const actionIcon=icons[row.key]||({save:'Save',page:'RefreshCw',web:'Globe',print:'Printer'})[row.group];
        if(icon&&actionIcon)b.innerHTML=icon(actionIcon,16);
        const name=document.createElement('span');name.textContent=row.title;b.append(name);b.disabled=!!row.disabled;b.dataset.command=row.group||row.key;
-       if(row.group&&row.group!=='print'&&panel.children.length)b.classList.add('menuSeparator');
+       if(row.group&&panel.children.length&&!(row.group==='print'&&panel.lastElementChild.dataset.command==='web'))b.classList.add('menuSeparator');
        if(row.tip)b.title=row.tip;
        const hint=document.createElement('kbd');hint.textContent=row.key;b.append(hint);
        b.onclick=async ev=>{

@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.0-Demo';
+const version='v2.9.1-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -453,6 +453,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.9.1',L('Setup and context menus','安装选项与右键菜单'),L('Choose whether to add a desktop shortcut. Search the web appears only when you select text.','安装时可选择创建桌面快捷方式。仅在选中文字后显示网页搜索。')],
     ['2.9.0',L('Search, menus and profiles','搜索、右键菜单与账号管理'),L('Filter your results, expand search or save the current code and notes together.','按分类缩小搜索范围、放大结果列表，或一次保存多处修改。')],
     ['2.8.3',L('Search and navigation','拼音搜索与定位'),L('Search Chinese phrases by pinyin or initials. Jump straight to notes, word wrap and grading controls.','按词识别拼音和首字母，直接定位到草稿本、自动换行和判分方式。')],
     ['2.8.2',L('Setup notices','安装声明'),L('Both languages show the full credit and license scope in the main installer window.','安装首页完整显示署名及许可范围，支持中英文。')],
@@ -461,56 +462,25 @@ function developer(){
     ['2.7.4',L('Editor shortcuts','编辑快捷键'),L('Find and replace text, move lines and jump to a position.','在当前编辑区查找替换、移动代码行和跳转行列。')],
     ['2.7.3',L('Offline workspace','离线工作区'),L('Import a local library, create profiles and test C17 programs offline.','导入本机资料、创建独立账号并离线测试 C17 程序。')]
   ];
-  const changes=[
-  [
-    "Search",
-    "更快找到内容",
-    "可在功能、课程、理论和编程之间筛选。放大搜索窗口时，关键词和浏览位置都会保留。",
-    "Find what you need",
-    "Filter by actions, lessons, theory or coding. Expand the search window without losing your query or place."
-  ],
-  [
-    "FileJson",
-    "从试卷整理题库",
-    "在导入窗口复制提示词，附上试卷或截图发给 AI，核对答案后即可导入。",
-    "Prepare a question bank",
-    "Copy the prompt from the import dialog and send it to your AI tool with the files. Check the answers before importing."
-  ],
-  [
-    "Save",
-    "一次保存所有编辑",
-    "右键选择“保存全部”可保存当前练习里的代码、输入和笔记。按 Ctrl+S 只保存当前编辑区。",
-    "Save your work together",
-    "Right-click and choose Save all to save the current code, input and notes. Ctrl+S still saves the active editor."
-  ],
-  [
-    "Printer",
-    "搜索网页与打印",
-    "选中文字后，右键可在默认浏览器中用必应搜索，或只打印选中的内容。右键点页面空白处可以刷新。",
-    "Search the web or print",
-    "Select text to search Bing in your default browser or print the selection. Right-click a blank area to refresh the page."
-  ],
-  [
-    "UserRound",
-    "管理本机账号",
-    "在个人中心可以删除当前账号。确认前请把需要保留的资料另存到账号之外。",
-    "Manage your account",
-    "Delete the current account from your profile. First save anything you want to keep outside the account."
-  ]
-];
-  const highlights=()=>changes.map(([icon,zh,cn,title,body])=>`<section class="whatsRow"><span>${ic(icon,18)}</span><div><h3>${esc(L(title,zh))}</h3><p>${esc(L(body,cn))}</p></div></section>`).join('');
+  const log=__REVIEW_LOG__;
+  const fileCount=n=>L(n+(n===1?' file':' files'),n+' 个文件');
+  const commits=n=>log.slice(0,n).map(c=>`<button type="button" class="itemLine commitEntry" data-act="commitInfo" data-sha="${c.hash}" aria-haspopup="dialog">
+    <span class="itemTitle"><strong>${esc(L(c.en,c.zh))}</strong>
+    <small><time datetime="${esc(c.stamp)}">${esc(c.stamp.slice(0,16).replace('T','  '))}</time> · ${fileCount(c.files.length)}</small></span>
+    <code>${c.hash.slice(0,7)}</code></button>`).join('');
+  const emptyLog=`<p class="padded">${L('No commit history is included in this copy.','此版本暂无提交记录。')}</p>`;
   const road=n=>releases.slice(0,n).map(([v,t,s])=>`<section class="update"><small>v${v}-Demo</small><h3>${t}</h3><p>${s}</p></section>`).join('');
   main.innerHTML=`<div class="wrap-page">
     <div class="row spread wrap">${brand()}<span class="tag">${version}</span></div>
     <h1 class="margin">${L('Contributors','项目成员')}</h1>
     <article class="card padded row wrap"><span class="tile">${ic('Users',24)}</span><div><h2>ZhaoBan</h2><p class="muted">${L('Project lead','项目发起人')} · C Study Workbench</p></div></article>
     <div class="memberCols">
-      <section class="card"><div class="headline row spread"><h2>${L('Releases','版本记录')}</h2>${button('expandRoad',L('Expand','展开'),'ChevronRight','ghost small','aria-expanded="false"')}</div>
+      <section class="card"><div class="headline row spread"><h2>${L('Project progress','项目进度')}</h2>${button('expandRoad',L('Expand','展开'),'ChevronRight','ghost small','aria-expanded="false" aria-controls="road"')}</div>
         <div id="road" class="padded">${road(2)}</div>
         ${button('roadLog',L('All releases','全部版本'),'ArrowRight','ghost footAction')}</section>
-      <section class="card"><div class="headline row spread"><h2>${L('What’s new','本版更新')}</h2></div>
-        <div class="whatsList">${highlights()}</div>
-        ${button('help',L('Open user guide','打开使用教程'),'ArrowRight','ghost footAction')}</section>
+      <section class="card"><div class="headline row spread"><h2>${L('Commits','提交记录')} · ${log.length}</h2><code>test</code></div>
+        <div>${commits(5)||emptyLog}</div>
+        ${log.length?button('commitLog',L('All commits','全部提交'),'ArrowRight','ghost footAction'):''}</section>
     </div>
     <footer>© 2026 ZhaoBan · C Study Workbench · ${button('licenseInfo','Apache-2.0','Info','ghost small')} · ${L('Original software only. Third-party components retain their own terms.','仅项目自有软件适用。第三方组件保留各自许可。')}</footer>
   </div>`;
@@ -519,7 +489,15 @@ function developer(){
     b.setAttribute('aria-expanded',String(open));b.textContent=open?L('Collapse','收起'):L('Expand','展开');$('#road').innerHTML=road(open?releases.length:2);
   };
   actions.roadLog=()=>showDialog(L('Release history','版本路线'),road(releases.length));
-  actions.commitLog=()=>showDialog(L('What’s new','本版更新'),`<div class="whatsList">${highlights()}</div>`);
+  actions.commitLog=()=>showDialog(L('Commit history','全部提交'),commits(log.length)||emptyLog,'commitDialog');
+  actions.commitInfo=b=>{
+    const entry=log.find(c=>c.hash===b.dataset.sha);if(!entry)return;
+    showDialog(L('Commit details','提交详情'),`<h3>${esc(L(entry.en,entry.zh))}</h3>
+      <p class="muted">${esc(entry.stamp.slice(0,16).replace('T','  '))} · ${fileCount(entry.files.length)}</p>
+      <code class="commitHash">${entry.hash}</code>
+      <ul class="fileChanges">${entry.files.map(f=>`<li><code>${esc(f.file)}</code><b class="ok">+${f.added}</b><b class="bad">−${f.removed}</b></li>`).join('')}</ul>
+      ${button('commitLog',L('All commits','全部提交'),'ArrowLeft','ghost')}`,'commitDialog');
+  };
   actions.licenseInfo=()=>showDialog(L('Software licenses','软件许可'),'<pre>'+esc(__PROJECT_NOTICE__)+'</pre>');
 }
 function userGuide(){
@@ -527,7 +505,7 @@ function userGuide(){
     [L('Start with a blank editor','从空白代码开始'),L('Open Code and select Scratchpad. Write a complete program or insert the starter template. Press Ctrl+Enter to compile and run.','从编程练习进入自由编程。自行编写或点击初始模板。按 Ctrl+Enter 编译并运行。')],
     [L('Edit text','编辑文本'),L('Ctrl+Z undoes the last edit in the active field. Ctrl+Y or Ctrl+Shift+Z redoes it. History stays in memory for this session. Enter accepts a completion. In enhanced mode, Tab inserts call syntax.','Ctrl+Z 撤销当前输入框的最近操作，Ctrl+Y 或 Ctrl+Shift+Z 重做。编辑历史只在本次会话保留。Enter 接受补全，增强模式可按 Tab 插入调用格式。')],
     [L('Search and filter','搜索和筛选'),L('Press Ctrl+K and search by keyword, Chinese pinyin or initials. Filter by category and use Expand search for more room.','按 Ctrl+K 输入关键词、拼音或首字母。可按功能、课程、理论和编程筛选，用右上角按钮放大搜索。')],
-    [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web sends your search text to Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。网页搜索会在默认浏览器中用必应搜索指定文字，请勿选择私人内容。')],
+    [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web appears only for selected text. It opens Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。选中文字后才会显示“网页搜索”，点击后用默认浏览器打开必应。请勿选择私人内容。')],
     [L('Delete an account','删除账号'),L('Open Profile, choose Delete account and enter your password. Confirm only after saving anything you need elsewhere. The account, its imported material and its study data cannot be restored after deletion. Other accounts and original files are unaffected.','打开个人中心，点“删除账号”并输入当前密码。请先把需要的内容另存。确认后当前账号、导入的资料和学习数据将一并删除，无法撤销。其他账号和原始文件不受影响。')],
     [L('Copy AI prompt','复制 AI 提示词'),L('In Import library, copy the prompt and paste it into your AI chat with files you have permission to share. Check generated answers before importing.','点“导入题库”再点“复制 AI 提示词”，在 AI 对话中粘贴，并附上有权分享的文件。请先核对生成的答案，再导入。')],
     [L('Add material','导入资料'),L('Choose Import library and pick a UTF-8 JSON file in c-study/v1 format. Reimporting an identical item preserves progress. A conflicting ID cancels the entire import.','点击导入题库，选择 c-study/v1 格式的 UTF-8 JSON 文件。重复导入相同内容会保留进度，编号冲突时会取消整次导入。')],
@@ -562,7 +540,7 @@ function find(initial=''){
     ...(A.home.items.some(isTheory)?[['gradeControl','CheckCheck',L('Grading mode','判分方式'),'判分方式 批改 统一判分 即时判分 grade answers grading mode','#grading']]:[]),
     ['licenseInfo','Info',L('Software license','软件许可'),'软件许可 开源协议 版权 许可证 许可范围 license copyright apache 2.0'],
     ['roadLog','Layers3',L('Release history','版本路线'),'版本路线 全部版本 版本历史 更新日志 releases changelog'],
-    ['commitLog','Clock3',L('What’s new','本版更新'),'更新内容 新功能 版本变化 latest changes updates'],
+    ['commitLog','Clock3',L('Commit history','全部提交'),'更新内容 本版更新 代码变更 提交记录 提交历史 commits changes updates'],
     ['help','CircleHelp',L('User guide','使用教程'),'使用教程 教程 帮助 快捷键 help guide shortcuts'],
     ['scratch','Terminal',L('Scratchpad','自由编程'),'自由编程 编辑器 scratchpad editor'],
     ['import','Upload',L('Import library & AI prompt','导入题库与 AI 提示词'),'导入题库 导入 题库 AI提示词 提示词 文件转换 ai prompt import library','#copyImportPrompt']];

@@ -606,12 +606,12 @@ dialog.webLookup{width:min(445px,94vw);border-radius:16px;padding:0;border:1px s
  #studyPrint.printCode pre{font:10.5pt/1.6 Consolas,"Microsoft YaHei UI",monospace;tab-size:4}
 }
 
-.whatsList{padding:3px 20px}
-.whatsRow{display:flex;gap:13px;align-items:flex-start;padding:17px 0;overflow-wrap:anywhere}
-.whatsRow+.whatsRow{border-top:1px solid var(--line)}
-.whatsRow>span{display:grid;place-items:center;background:var(--pale,var(--tint));color:var(--on,var(--accent));width:34px;height:34px;border-radius:9px;flex-shrink:0}
-.whatsRow h3{font-size:15px;font-weight:650;letter-spacing:normal;margin:0 0 5px;line-height:1.5}
-.whatsRow p{margin:0;line-height:1.7;font-size:14px;color:var(--sub,var(--muted))}
-#modal .whatsList{padding:0}
-#modal .whatsRow:first-child{padding-top:0}
-@media (max-width:490px){.whatsList{padding:2px 13px}.whatsRow{padding-block:13px;gap:9px}.whatsRow>span{width:29px;height:29px}}
+.commitEntry .itemTitle{min-width:0;overflow-wrap:anywhere}
+.commitEntry .itemTitle small{color:var(--muted);font-variant-numeric:tabular-nums}
+.commitEntry:focus-visible{outline-offset:-3px}
+.commitEntry:hover strong{color:var(--accent)}
+.commitDialog .commitEntry{display:grid;grid-template-columns:minmax(0,1fr) max-content;padding:14px 8px}
+.commitDialog .commitEntry code,.commitHash{font:13px var(--mono);color:var(--accent);background:var(--tint);border-radius:6px;padding:4px;overflow-wrap:anywhere}
+.fileChanges{list-style:none;padding:0}
+.fileChanges li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fileChanges li code{overflow-wrap:anywhere}
