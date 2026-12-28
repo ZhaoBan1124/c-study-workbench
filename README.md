@@ -1,12 +1,14 @@
 # C Study Workbench
 
-**v2.8.0-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v2.8.1-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.8.0-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.8.1-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
 
 ## In this Demo
+
+The 2.8.1 update improves pacing when the display misses several frames in a row. The app never changes the Windows refresh rate.
 
 - Use Ctrl+K to open pages, settings and local material. Search understands pinyin. In the editor, near matches help you navigate, while replacements always require exact text.
 - Choose instant feedback for single selections, or grade the answered items in your current set together. Only theory enters Review. Select a ring in Stats to see the day’s lessons and graded attempts.
@@ -15,7 +17,7 @@ Write C17, run tests and keep a personal study notebook on one PC. The public bu
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.8.0-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v2.8.1-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -71,7 +73,7 @@ Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to 
 
 ```powershell
 $repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.8.0-Demo-Setup-x64.exe'
+$file = 'C-Study-Workbench-v2.8.1-Demo-Setup-x64.exe'
 $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
 function Confirm-ReleaseFile([string]$Path) {
   cosign verify-blob --bundle "$Path.sigstore.json" `
