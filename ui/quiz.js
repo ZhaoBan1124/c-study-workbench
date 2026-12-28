@@ -23,7 +23,7 @@ export const answerText=(q,a,correct=false)=>{
 export function explanation(q,a){
   return `<div class="explain"><h3>${L('Your answer','你的答案')}</h3><pre>${esc(answerText(q,a))}</pre>
     <h3>${L('Answer key','参考答案')}</h3><pre>${esc(answerText(q,q.answers,true))}</pre>
-    ${q.explanation?`<p class="prose">${esc(q.explanation)}</p>`:''}</div>`;
+    <h3>${L('Explanation','解析')}</h3><p class="prose questionExplanation">${esc(q.explanation||L('None','无'))}</p></div>`;
 }
 export function choices(q,a,key,change,submit){
   const root=$('#answerFields');
@@ -256,7 +256,7 @@ export async function reviewExam(result){
     return `<h3>${L('Your code','你的代码')} · ${esc(result.results[i])} ${r?r.passed+' / '+r.total:''}</h3><pre>${esc(result.answers[i]||'—')}</pre>
       ${r?.log?'<pre>'+esc(message(r.log))+'</pre>':''}
       ${r?.verdict==='WA'?`<p>${L('First mismatch · input / expected / actual','首处错误 · 输入 / 预期 / 实际')}</p><pre>${esc([r.input,r.expected,r.firstOutput].join('\n―\n'))}</pre>`:''}
-      <p class="prose">${esc(q.explanation)}</p>${q.solution?'<h3>'+L('Reference','参考实现')+'</h3><pre>'+esc(q.solution)+'</pre>':''}`;
+      <h3>${L('Explanation','解析')}</h3><p class="prose questionExplanation">${esc(q.explanation||L('None','无'))}</p>${q.solution?'<h3>'+L('Reference','参考实现')+'</h3><pre>'+esc(q.solution)+'</pre>':''}`;
   };
   main.innerHTML=`<div class="wrap-page narrow">${heading((result.expired?L('Time is up','时间到'):L('Exam results','考试结果'))+' · '+result.score+'%',right+' / '+all.length+' '+L('correct','正确'),button('newExam',L('New exam','重新组卷'),'RotateCcw'))}
     ${all.map(({q},i)=>`<details class="card review" ${i===0?'open':''}><summary class="${passed(result.results[i])?'ok':'bad'}">${i+1}. ${esc(q.title)}　${passed(result.results[i])?L('Correct','正确'):L('Incorrect','错误')}</summary>

@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.1-Demo';
+const version='v2.9.2-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -368,7 +368,7 @@ async function study(id,prior){
            ${q.hints.map((hint,i)=>`<details class="review"><summary>${L('Hint ','提示 ')}${i+1}</summary><p class="prose">${esc(hint)}</p></details>`).join('')}`;
           A.updateHint();
         }
-        if(tab==='solution')area.innerHTML=`<p class="prose">${esc(q.explanation||(!q.solution?L('This library did not include a solution.','导入文件未提供解析。'):''))}</p>
+        if(tab==='solution')area.innerHTML=`<p class="prose questionExplanation">${esc(q.explanation||L('None','无'))}</p>
           ${q.solution?`<pre>${esc(q.solution)}</pre>${button('solution',L('Use solution','载入参考代码'),'ArrowDownToLine')}`:''}`;
         if(tab==='history')A.refreshHistory();
         area.closest('aside').scrollTop=0;
@@ -453,6 +453,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.9.2',L('Personal libraries and explanations','独立题库与可选解析'),L('Imported questions stay in your own folder. The AI prompt can ask for missing explanations.','导入题库按账号独立存放。复制提示词时可选是否补充缺少的解析。')],
     ['2.9.1',L('Setup and context menus','安装选项与右键菜单'),L('Choose whether to add a desktop shortcut. Search the web appears only when you select text.','安装时可选择创建桌面快捷方式。仅在选中文字后显示网页搜索。')],
     ['2.9.0',L('Search, menus and profiles','搜索、右键菜单与账号管理'),L('Filter your results, expand search or save the current code and notes together.','按分类缩小搜索范围、放大结果列表，或一次保存多处修改。')],
     ['2.8.3',L('Search and navigation','拼音搜索与定位'),L('Search Chinese phrases by pinyin or initials. Jump straight to notes, word wrap and grading controls.','按词识别拼音和首字母，直接定位到草稿本、自动换行和判分方式。')],
@@ -507,8 +508,8 @@ function userGuide(){
     [L('Search and filter','搜索和筛选'),L('Press Ctrl+K and search by keyword, Chinese pinyin or initials. Filter by category and use Expand search for more room.','按 Ctrl+K 输入关键词、拼音或首字母。可按功能、课程、理论和编程筛选，用右上角按钮放大搜索。')],
     [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web appears only for selected text. It opens Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。选中文字后才会显示“网页搜索”，点击后用默认浏览器打开必应。请勿选择私人内容。')],
     [L('Delete an account','删除账号'),L('Open Profile, choose Delete account and enter your password. Confirm only after saving anything you need elsewhere. The account, its imported material and its study data cannot be restored after deletion. Other accounts and original files are unaffected.','打开个人中心，点“删除账号”并输入当前密码。请先把需要的内容另存。确认后当前账号、导入的资料和学习数据将一并删除，无法撤销。其他账号和原始文件不受影响。')],
-    [L('Copy AI prompt','复制 AI 提示词'),L('In Import library, copy the prompt and paste it into your AI chat with files you have permission to share. Check generated answers before importing.','点“导入题库”再点“复制 AI 提示词”，在 AI 对话中粘贴，并附上有权分享的文件。请先核对生成的答案，再导入。')],
-    [L('Add material','导入资料'),L('Choose Import library and pick a UTF-8 JSON file in c-study/v1 format. Reimporting an identical item preserves progress. A conflicting ID cancels the entire import.','点击导入题库，选择 c-study/v1 格式的 UTF-8 JSON 文件。重复导入相同内容会保留进度，编号冲突时会取消整次导入。')],
+    [L('Copy AI prompt','复制 AI 提示词'),L('Select Ask AI to add missing explanations before copying the prompt if you want them. Original explanations are always kept. Check all generated content before importing.','在导入窗口，可先勾选“缺少解析时让 AI 补充”再复制提示词。已有解析会保留，缺少解析时显示“无”。请核对答案和解析后再导入。')],
+    [L('Add material','导入资料'),L('Choose Import library and pick a UTF-8 JSON file in c-study/v1 format. Imports are private to the signed-in profile. Reimporting the same item preserves your work and can supply a missing explanation.','点击导入题库，选择 c-study/v1 格式的 UTF-8 JSON 文件。题库仅当前账号可见。重新导入相同题目可补齐解析，已保存的进度不变。')],
     [L('Read your results','看懂判题结果'),L('Samples test the examples in your file. Run all tests includes the additional local cases. For a wrong answer, compare the exact spacing and line breaks. For a timeout, check the loop condition.','测试样例只检查文件里的样例。本地判题还会运行额外用例。答案错误时注意空格与换行，运行超时时检查循环条件。')],
     [L('Practice and exams','练习与模考'),L('Choose instant checks or grade your complete answers together. For a mock exam, choose theory, coding or both. Code stays separate from practice until you submit. The timer continues while you are away. Select Resume to return. Only theory enters Review.','日常练习可即时判分或统一判分。模考可选理论和编程，考试代码与练习草稿独立，交卷后统一评分。暂离时继续计时，返回后点继续考试。错题本只收录理论题。')],
     [L('Find and save','搜索与保存'),L('Use Ctrl+K for pages, preferences and study material. Try pinyin for Chinese titles. In Learn, open Coding plans to edit the same notes shown next to your code. The wrap button is in each editor.','Ctrl+K 可定位页面、设置和学习内容，也支持拼音。在基础学习中打开编程构思，可同步编辑编程草稿本。自动换行按钮就在编辑器上方。')],
@@ -543,7 +544,7 @@ function find(initial=''){
     ['commitLog','Clock3',L('Commit history','全部提交'),'更新内容 本版更新 代码变更 提交记录 提交历史 commits changes updates'],
     ['help','CircleHelp',L('User guide','使用教程'),'使用教程 教程 帮助 快捷键 help guide shortcuts'],
     ['scratch','Terminal',L('Scratchpad','自由编程'),'自由编程 编辑器 scratchpad editor'],
-    ['import','Upload',L('Import library & AI prompt','导入题库与 AI 提示词'),'导入题库 导入 题库 AI提示词 提示词 文件转换 ai prompt import library','#copyImportPrompt']];
+    ['import','Upload',L('Import library & AI prompt','导入题库与 AI 提示词'),'导入题库 导入 题库 AI提示词 提示词 文件转换 补充解析 题目解析 ai prompt import library explanation','#copyImportPrompt']];
   searchPanel({modal,open:showDialog,en:A.lang==='en',icon:ic,esc,inputId:'global',resultId:'matches',initial,limit:100,collect:words=>{
     const options=list.map(([,icon,label,terms],i)=>({
        rank:Math.max(matchScore(label,words),matchScore(terms,words)),kind:'tools',
@@ -678,7 +679,9 @@ Object.assign(actions,{
             modal.close();modal.replaceChildren();showAuth(!home.exists);
             const notice=document.createElement('p');
             notice.id='removedNotice';notice.className='removedNotice';notice.setAttribute('role','status');
-            notice.textContent=L('Your local account and its data have been deleted.','本机账号及其数据已删除。');
+            notice.textContent=home.cleanupPending
+               ?L('Account deleted. Close any programs using the library and restart the app to finish removing its files.','账号已删除。请关闭占用题库文件的程序并重启应用以完成清理。')
+               :L('Your local account and its data have been deleted.','本机账号及其数据已删除。');
             $('#auth h2').after(notice);
          })();
          A.removing=job;
@@ -695,16 +698,16 @@ Object.assign(actions,{
   },
   import:()=>{
     if(A.busy)return toast(L('Stop the current run first.','请先停止运行。'));
-    showDialog(L('Import library','导入题库'),`<p class="importAbout">${L('Choose a UTF-8 JSON file in c-study/v1 format. Import up to 2,500 items and 8 MiB at a time. Identical items keep their progress.','选择 c-study/v1 格式的 UTF-8 JSON 文件。单次上限 2500 条、8 MiB。重复导入相同内容会保留进度。')}</p>
+    showDialog(L('Import library','导入题库'),`<p class="importAbout">${L('Choose a UTF-8 c-study/v1 JSON file with up to 2,500 items and 8 MiB. Only this profile sees the library. Deleting the profile removes it.','选择 c-study/v1 格式的 UTF-8 JSON 文件，最多 2500 条、8 MiB。题库仅当前账号可见，删除账号时一并删除。')}</p>
     <div id="importGuide"></div>
-    <details class="importSpec"><summary>${L('View file format','查看文件格式')}</summary><p>${L('Each item needs a unique id, kind, group, title and prompt. If the same ID has different content, the whole batch is cancelled.','每项需提供唯一的 id，以及 kind、group、title 和 prompt。若已有编号对应的内容不同，本次导入会整体取消。')}</p>
-    <pre>{"format":"c-study/v1","items":[{"id":"unit-01","kind":"boolean","group":"C","title":"C17","prompt":"1 + 1 == 2","answers":[true]}]}</pre></details>
+    <details class="importSpec"><summary>${L('View file format','查看文件格式')}</summary><p>${L('Each item needs a unique id, kind, group, title and prompt. The optional explanation field holds the solution notes. Reimporting an identical item can fill in a missing explanation. Other ID conflicts cancel the batch.','每项需提供唯一的 id，以及 kind、group、title 和 prompt。解析放在可选的 explanation 中。相同题目可重新导入以补齐解析，其他编号冲突会取消本次导入。')}</p>
+    <pre>{"format":"c-study/v1","items":[{"id":"unit-01","kind":"boolean","group":"C","title":"C17","prompt":"9 % 2 == 1","answers":[true],"explanation":"9 = 4 × 2 + 1"}]}</pre></details>
     <div class="row end margin">${button('close',L('Cancel','取消'))}${button('chooseImport',L('Choose JSON file','选择 JSON 文件'),'Upload','primary')}</div>`,'importDialog');
-    importGuide($('#importGuide'),{en:A.lang==='en',icon:ic,rules:L(`Use {"format":"c-study/v1","items":[...]} with question objects in place of the ellipsis, 1 to 2,500 items and up to 8 MiB per file. Every item requires id, kind, group, title (a short title with the original number) and prompt (full question). Each id must be unique across all files. Use up to 64 ASCII letters, digits, dots, hyphens or underscores, starting with a letter or digit. Prefer stable IDs based on source, section and number. Put the explanation in explanation. Limit group, title, prompt and explanation to 96, 240, 64000 and 64000 UTF-8 bytes respectively. Use only fields supported by each kind.
+    importGuide($('#importGuide'),{en:A.lang==='en',icon:ic,rules:L(`Use {"format":"c-study/v1","items":[...]} with question objects in place of the ellipsis, 1 to 2,500 items and up to 8 MiB per file. Every item requires id, kind, group, title (a short title with the original number) and prompt (full question). Each id must be unique across all files. Use up to 64 ASCII letters, digits, dots, hyphens or underscores, starting with a letter or digit. Prefer stable IDs based on source, section and number. Use the optional explanation field for solution notes. Limit group, title, prompt and explanation to 96, 240, 64000 and 64000 UTF-8 bytes respectively. Use only fields supported by each kind.
 - With kind "choice" (single choice) or "multiple" (multiple choice), list 2 to 26 distinct nonempty strings in choices in their original order, each up to 4096 bytes, without repeating option letters. Use distinct zero-based indices in answers. For example, B maps to [1] and A and C to [0,2].
 - For "boolean" use answers [true] or [false]. For "fill" use an array of nonempty accepted strings for each blank in order in answers, such as [["2","2.0"],["x"]]. Allow up to 24 blanks and 12 verified variants per blank, each up to 1024 bytes. Matching is case-sensitive.
 - For "program" and "function" include at least one verifiable case. Put original examples in samples and extra checks in tests, up to 48 cases each. Each case has the form {"input":"input text","output":"exact output"}. Use an empty input string for no input. For functions include a driver with C17 headers, declarations and main. The learner’s definition will be appended to the driver. Put the reference implementation in solution, using only the requested function definitions for function tasks. Limit driver and solution to 16384 bytes each.
-- For "lesson" you may include example (a C program), input (example input) and steps (an array of walkthrough strings). Never convert a question into a lesson.`,`最外层为 {"format":"c-study/v1","items":[...]}，用题目对象替换省略号。每个文件 1 至 2500 条、最多 8 MiB。每项必填 id、kind、group（分组）、title（含原题号的短标题）、prompt（完整题干）。id 在所有文件中唯一，最多 64 个英文字母、数字、点、短横线或下划线，首字符为字母或数字。用来源缩写、章节和题号生成稳定的 id。解析放入 explanation。group、title、prompt 和 explanation 的 UTF-8 字节上限依次为 96、240、64000 和 64000。仅使用对应题型支持的字段。
+- For "lesson" you may include example (a C program), input (example input) and steps (an array of walkthrough strings). Never convert a question into a lesson.`,`最外层为 {"format":"c-study/v1","items":[...]}，用题目对象替换省略号。每个文件 1 至 2500 条、最多 8 MiB。每项必填 id、kind、group（分组）、title（含原题号的短标题）、prompt（完整题干）。id 在所有文件中唯一，最多 64 个英文字母、数字、点、短横线或下划线，首字符为字母或数字。用来源缩写、章节和题号生成稳定的 id。解析放入可选的 explanation 字段。group、title、prompt 和 explanation 的 UTF-8 字节上限依次为 96、240、64000 和 64000。仅使用对应题型支持的字段。
 - kind 为 "choice"（单选）或 "multiple"（多选）时，choices 按原序列出 2 至 26 个不重复的非空选项字符串，文字里不重复编号，每项最多 4096 字节。answers 是从 0 开始的不重复下标数组，例如 B 用 [1]，A 和 C 用 [0,2]。
 - 判断题 "boolean" 的 answers 用 [true] 或 [false]。填空题 "fill" 的 answers 按空的顺序列出每空的非空字符串数组，如 [["2","2.0"],["x"]]。最多 24 空，每空最多 12 种可核实的写法，每种最多 1024 字节，区分大小写。
 - 完整程序题 "program" 与函数题 "function" 至少有一组可核对的用例。原有样例放到 samples，补充自测放到 tests，各最多 48 组。每组为 {"input":"输入文本","output":"准确输出"}，无输入时 input 用空字符串。函数题必须提供 driver，含 C17 头文件、函数声明及 main，待实现函数的定义会拼在 driver 后面。参考解放在 solution，函数题仅放待实现的函数定义。driver、solution 各最多 16384 字节。
@@ -730,15 +733,18 @@ $('#libraryFile').onchange=async e=>{
   const [file]=e.target.files;
   e.target.value='';
   if(!file||!A.home.signed)return;
+  const session=A.home.session;
   if(modal.open)modal.close();
   try{
     if(file.size>8388608)throw Error(L('Choose a file of 8 MiB or less.','请选择不超过 8 MiB 的文件。'));
-    const session=A.home.session;
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+    if(!A.home.signed||A.home.session!==session)return;
     const result=await api('import',data,session);
+    if(A.home.session!==session)return;
     await go('home');
-    toast(L('Imported ','新增 ')+result.inserted+L(' · Already present ','　已存在 ')+result.skipped);
+    toast(L('Imported ','新增 ')+result.inserted+L(' · Already present ','　已存在 ')+result.skipped+(result.updated?L(' · Explanations added ','　补充解析 ')+result.updated:''));
   }catch(err){
+    if(!A.home.signed||A.home.session!==session)return;
     showDialog(L('Could not import','导入失败'),`<p>${esc(err instanceof SyntaxError||err instanceof TypeError?L('Check the JSON syntax and UTF-8 encoding.','请检查 JSON 语法及 UTF-8 编码。'):err.message)}</p>${button('chooseImport',L('Choose another file','重新选择文件'),'Upload')}${button('import',L('View import guide','查看导入说明'),'FileJson','ghost')}`);
   }
 };

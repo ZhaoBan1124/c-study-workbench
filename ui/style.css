@@ -453,6 +453,10 @@ dialog.guide [data-act=guideSize]{margin-left:auto}
 #copyImportPrompt{min-width:138px}
 #copyImportPrompt:hover,.importChooser label:hover{border-color:currentColor}
 .importHelper p{margin:10px 0 0;color:inherit}
+.importHelper label.importExplainChoice{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;min-height:32px;margin:9px 0 0;font:inherit;font-size:14px;font-weight:620;line-height:1.45;color:inherit;cursor:pointer;user-select:none}
+.importExplainChoice input[type=checkbox]{width:16px;height:16px;flex:none;margin:0;cursor:pointer;accent-color:var(--on,var(--accent))}
+.importHelper #explainChoiceHelp{font-size:13px;color:var(--sub,var(--muted));line-height:1.5;margin:0 0 0 24px}
+.importHelper .importCaution{padding-top:8px;border-top:1px solid var(--line)}
 .importHelper p.importCaution{font-size:13px;color:var(--sub,var(--muted));margin-top:6px}
 .importHelper summary,.importSpec summary{font-size:13px;line-height:1.5;color:var(--on,var(--accent));font-weight:600;margin-top:10px;cursor:pointer;width:fit-content}
 #modal .importHelper textarea{border:1px solid var(--line);color:inherit;font:inherit;font-size:13px;line-height:1.6;background:var(--paper,var(--card));margin:10px 0 0;padding:12px;width:100%;height:clamp(130px,29vh,330px);min-height:110px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}

@@ -66,7 +66,14 @@ export const isTheory=q=>['choice','multiple','boolean','fill'].includes(q.kind)
 export const isCode=q=>['function','program','scratch'].includes(q.kind);
 export function stamp(time){return new Intl.DateTimeFormat(L('en-GB','zh-CN'),{dateStyle:'medium',timeStyle:'short'}).format(time)}
 export function decodeMessage(msg=''){
+  const item=typeof msg==='string'&&msg.match(/^Item (\d+)\. (.+)$/);
+  if(item&&A.lang==='zh')return '第 '+item[1]+' 条 · '+decodeMessage(item[2]);
   return A.lang==='en'?msg:({
+    'Unable to open the library for this profile. Check the library folder and try again.':'无法打开当前账号的题库，请检查账号的题库文件夹后重试。',
+    'This library belongs to a different profile.':'题库与当前账号不匹配，请检查题库文件。',
+    'The original library is still safe. Check the copied questions and try again.':'原题库已保留。请检查复制的题目后重试。',
+    'Unexpected files in this library folder. Move them elsewhere before deleting the account.':'题库文件夹中有其他文件。请先将这些文件移到安全位置，再删除账号。',
+    'This item has conflicting explanations. Keep just one.':'同一道题提供了不同的解析，请只保留一份。',
     'A required field is empty.':'请填写所有必填项。',
     'Expected a JSON object.':'请检查 JSON 格式。每条记录都应包含字段和值。',
     'Unexpected number of entries.':'条目数量不符合要求，请检查导入文件。',
