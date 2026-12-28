@@ -302,3 +302,53 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:20px 0 4px;color
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
+/* In-field search and navigation */
+.localFind{
+ --lf-paper:var(--paper,var(--card));--lf-bg:var(--soft,var(--panel));
+ --lf-ink:var(--text,var(--ink));--lf-accent:var(--on,var(--accent));
+ --lf-tint:var(--pale,var(--tint));--lf-border:var(--line);
+ position:fixed;z-index:4500;padding:7px 9px;background:var(--lf-paper);color:var(--lf-ink);
+ border:1px solid var(--lf-border);border-radius:12px;box-shadow:0 5px 25px #101c3930;
+ font:13px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif;container-type:inline-size
+}
+.localFind [hidden]{display:none!important}
+.localFind .lfBar{display:flex;align-items:center;gap:3px}
+.localFind .lfSecond{margin-top:6px;padding-left:31px}
+.localFind input[type=text]{height:31px;flex:1;min-width:0;width:0;margin:0;padding:4px 7px;
+ background:var(--lf-bg);border:1px solid var(--lf-border);border-radius:6px;color:var(--lf-ink);
+ font:inherit;box-shadow:none}
+.localFind input[type=text]:focus{border-color:var(--lf-accent);outline:1px solid var(--lf-accent)!important;outline-offset:0}
+.localFind button{display:inline-flex;flex:none;align-items:center;justify-content:center;
+ min-width:27px;height:29px;margin:0;padding:0 5px;font:600 13px/1.3 'Segoe UI','Microsoft YaHei UI',sans-serif;
+ border:1px solid transparent;border-radius:6px;background:transparent;color:var(--lf-ink);white-space:nowrap}
+.localFind button svg{vertical-align:middle;flex-shrink:0;pointer-events:none}
+.localFind button:disabled{opacity:.36;cursor:default}
+.localFind button:not(:disabled):hover,.localFind button[aria-pressed=true]{background:var(--lf-tint);color:var(--lf-accent)}
+.localFind button[aria-expanded=true] svg{transform:rotate(90deg)}
+.localFind .lfSecond button{color:var(--lf-accent);padding-inline:8px;border-color:var(--lf-border)}
+.localFind .lfCount{white-space:nowrap;min-width:1px;padding-inline:3px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.localFind .lfInfo{padding:6px 5px 1px;color:var(--lf-accent);overflow-wrap:anywhere;font-size:12px}
+.localFind .lfError{color:var(--red,var(--bad))}
+.lfTarget .cm-selectionBackground{background-color:color-mix(in srgb,var(--on,var(--accent)) 26%,transparent)!important}
+textarea.lfTarget::selection{background-color:color-mix(in srgb,var(--on,var(--accent)) 26%,transparent)}
+.localFind .lfPreview{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);margin:6px 2px 0;padding:6px 1px 1px;overflow:hidden}
+.localFind .lfPreview span{font-size:12px;color:var(--muted);white-space:nowrap}
+.localFind .lfPreview code{background:none;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:pre;min-width:0;line-height:1.45}
+.localFind .lfPreview mark{color:var(--lf-accent);background:var(--lf-tint);border-bottom:2px solid currentColor;border-radius:2px;padding:1px 2px}
+.keyGuide{container-type:inline-size}
+.keyGuide .keyLine{display:grid;align-items:center;gap:8px 16px;grid-template-columns:181px 1fr;
+ flex-wrap:wrap;border-bottom:1px solid var(--line);padding:9px 0;font-weight:400;font-size:13px}
+.keyGuide .keyLine span{min-width:136px;flex:1;color:var(--sub,var(--muted));line-height:1.65}
+.keyGuide .keyLine kbd{display:inline-block;font:600 12px/1.6 var(--mono,Consolas,monospace);border-radius:6px;
+ border:1px solid var(--line);box-shadow:0 1px var(--line);padding:2px 7px;white-space:nowrap;
+ color:var(--text,var(--ink));background:var(--soft,var(--panel));min-width:fit-content}
+.keyGuide .keyLine kbd:first-child{margin-right:auto}
+.keyGuide .keyLine:last-child{border-bottom:0}
+@container (max-width:342px){
+ .localFind .lfSecond{padding-left:0}
+ .localFind .lfBar{gap:2px}
+ .localFind button{min-width:23px;padding-inline:3px}
+ .localFind .lfCount{padding:0 2px;font-size:11px}
+}
+@container (max-width:420px){.keyGuide .keyLine{display:flex;align-items:flex-start;flex-direction:column;gap:5px}.keyGuide .keyLine span{min-width:0}}
+#shortcutGuide .keyGuide{padding-inline-start:24px;margin:12px 0 0}#shortcutGuide h4{margin:18px 0 6px}

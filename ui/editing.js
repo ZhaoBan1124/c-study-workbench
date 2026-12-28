@@ -1,6 +1,7 @@
 // Editing histories live only in this page. The durable draft is still the plain input.
 // Keep separate stacks for independent fields. A browser's native stack can span
 // unrelated controls, and innerHTML updates discard the original textareas.
+import {attachShortcuts,releaseShortcuts} from './shortcuts.js';
 import {EditorState} from '@codemirror/state';
 import {EditorView} from '@codemirror/view';
 import {historyField,undo,redo,undoDepth,redoDepth} from '@codemirror/commands';
@@ -67,6 +68,8 @@ function register(b,id){
    }
  }
  bindings.set(b.el,b);
+ attachShortcuts(b,()=>usable(b),(text,start,end)=>replaceText(b.el,text,false,{start,end}),
+   message=>toast(message,true));
  if(b.key&&active?.key===b.key)active=b;
  if(bar){
     bar.onmousedown=e=>{if(e.button===0)e.preventDefault()};
@@ -96,7 +99,7 @@ export function createCodeEditor(parent,key,doc,extensions){
  forget(key);
  let binding;
  const config={extensions:[...extensions,EditorView.updateListener.of(update=>{
-   if(binding&&update.docChanged)controls(binding);
+   if(binding&&update.docChanged){controls(binding);binding.markSearchDirty?.()}
  })]};
  let state;
  if(saved&&saved.doc===doc){
@@ -110,6 +113,7 @@ export function createCodeEditor(parent,key,doc,extensions){
 export function disposeCodeEditor(view){
  if(!view)return;
  const b=bindings.get(view.contentDOM);
+ releaseShortcuts(b);
  if(b&&owner===A.user?.name){
     const data=view.state.toJSON(fields);
     let size=JSON.stringify(data).length;
@@ -192,14 +196,15 @@ function move(b,forward){
  cache(b);
  notify(b,forward?'historyRedo':'historyUndo');
 }
-export function replaceText(el,value,focus=true){
+export function replaceText(el,value,focus=true,selection=null){
  const b=bindings.get(el);
  if(!usable(b)||b.code||b.composing)return;
  const before=point(el);
  el.value=value??'';
  if(focus)el.focus({preventScroll:true});
  if(before.value===el.value)return;
- el.scrollTop=0;el.scrollLeft=0;
+ if(selection)el.setSelectionRange(selection.start,selection.end);
+ else {el.scrollTop=0;el.scrollLeft=0}
  b.before=null;
  record(b,before,null);
  notify(b,'insertReplacementText');

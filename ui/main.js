@@ -1,10 +1,11 @@
 import {A,L,$,$$,api,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
+import {shortcutGuide} from './shortcuts.js';
 import {installEditing,editTools,bindText,forgetEdits} from './editing.js';
 import {isDark,repaint} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {workspace,mountCode,diagnose,sampleMarkup,labels} from './coding.js';
 
-const version='v2.7.3-Demo';
+const version='v2.7.4-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -365,7 +366,9 @@ function userGuide(){
     [L('Review and reset','复习与重置'),L('A mock exam uses checked groups and types. You can resume before time expires. Reset an item on its own page to keep past attempts and clear its progress.','模考按勾选的范围和题型组卷，时间结束前可返回继续。单题重置只重置当前进度，保留历史。')],
     [L('Local storage','本机存储'),L('Profiles keep work separate in a local database. Files are not encrypted. Use automatic sign-in only on your own Windows account.','账号在本地数据库中分开保存。数据文件未加密，请仅在自己的 Windows 账号下启用自动登录。')]
   ];
-  showDialog(L('User guide','使用教程'),points.map(([t,s],i)=>`<details class="review" ${i===0?'open':''}><summary>${esc(t)}</summary><p class="prose">${esc(s)}</p></details>`).join('')+`<div class="row end margin">${importBtn()}</div>`);
+  showDialog(L('User guide','使用教程'),points.map(([t,s],i)=>`<details class="review" ${i===0?'open':''}><summary>${esc(t)}</summary><p class="prose">${esc(s)}</p></details>`).join('')+`<details class="review" id="shortcutGuide"><summary>${L('Editing shortcuts','编辑快捷键')}</summary>
+    <p class="prose">${L('These shortcuts work only while editing code, input or notes. They leave other apps unchanged.','快捷键仅在代码区、输入区或笔记中生效，不影响其他程序。')}</p>${shortcutGuide()}</details><div class="row end margin">${importBtn()}</div>`);
+  $('#shortcutGuide').ontoggle=e=>{if(e.currentTarget.open)e.currentTarget.scrollIntoView({block:'start'})};
 }
 function find(){
   showDialog(L('Find an item','搜索题目'),`<label class="find">${ic('Search')}<input id="global" type="search" placeholder="${L('Title, group, type or ID','题名、分组、类型或编号')}"></label><div id="matches"></div>`);

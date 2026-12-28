@@ -83,7 +83,7 @@ native?.addEventListener('message',async e=>{
 });
 system.addEventListener('change',()=>{repaint();A.updateTheme?.()});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&fullscreen&&!$('dialog[open]'))actions.fullscreen();
+  if(e.key==='Escape'&&fullscreen&&!$('dialog[open],.localFind'))actions.fullscreen();
   if(!e.ctrlKey||e.altKey||e.isComposing||!['+','=','-','_'].includes(e.key))return;
   e.preventDefault();zoomBy(e.key==='-'||e.key==='_'?-5:5);
 },true);
