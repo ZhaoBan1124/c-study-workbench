@@ -3,7 +3,7 @@ import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLin
 import {EditorState, Prec, Compartment} from '@codemirror/state';
 import {defaultKeymap,history,historyKeymap,indentWithTab} from '@codemirror/commands';
 import {indentOnInput,bracketMatching,syntaxHighlighting,defaultHighlightStyle,foldGutter,foldKeymap,syntaxTree} from '@codemirror/language';
-import {autocompletion,closeBrackets,acceptCompletion,completionStatus,closeBracketsKeymap,completionKeymap} from '@codemirror/autocomplete';
+import {autocompletion,closeBrackets,closeCompletion,acceptCompletion,completionStatus,closeBracketsKeymap,completionKeymap} from '@codemirror/autocomplete';
 import {cpp} from '@codemirror/lang-cpp';
 import {oneDark} from '@codemirror/theme-one-dark';
 import {A,L,$,$$,ic,esc,button,tool,actions,api,catchUI,toast,copyText,confirmEdit} from './ui.js';
@@ -122,7 +122,13 @@ function suggestions(ctx){
     .map(label=>({label,type:Object.hasOwn(calls,label)?'function':keywords.includes(label)?'keyword':'variable'}));
   return {from:word?.from??ctx.pos,options,validFor:/^\w*$/};
 }
-const assistPack=mode=>mode?[autocompletion({override:[suggestions],activateOnTypingDelay:50,interactionDelay:0,defaultKeymap:false}),closeBrackets(),keymap.of(closeBracketsKeymap)]:[];
+// A pending completion request can outlive a toggle. Retain the field
+// while disabled so late editor callbacks always see a valid state.
+const assistPack=mode=>[
+  autocompletion({override:mode?[suggestions]:[],activateOnTyping:!!mode,
+    activateOnTypingDelay:50,interactionDelay:0,defaultKeymap:false}),
+  ...(mode?[closeBrackets(),keymap.of(closeBracketsKeymap)]:[])
+];
 const assistLabel=()=>[L('Assist off','辅助关'),L('Complete','自动补全'),L('Complete + hints','补全与增强')][A.home.prefs.assist];
 const palette=()=>isDark()?[oneDark]:[];
 export const controls=()=>`<div class="row wrap">
@@ -275,9 +281,15 @@ export function mountCode(q,draft,save){
     },
     assist:async b=>{
       const assist=(A.home.prefs.assist+1)%3;
-      await applyPrefs({assist});
+      const write=applyPrefs({assist});
+      if(completionStatus(view.state))closeCompletion(view);
+      // Restore focus in the click handler itself. An asynchronous save must
+      // never move it out of the input or notes field the user has moved to.
       b.querySelector('span').innerHTML=ic('Braces',16)+esc(assistLabel());
-      b.dataset.mode=String(assist);view.dispatch({effects:mode.reconfigure(assistPack(assist))});guide(view.state);view.focus();
+      b.dataset.mode=String(assist);
+      view.dispatch({effects:mode.reconfigure(assistPack(assist))});
+      guide(view.state);view.focus();
+      await write;
     },
     starter:()=>substitute(q.kind==='lesson'?q.example:(q.starter||(q.kind==='function'?'':baseTemplate))),
     sampleIn:b=>replaceText(input,q.samples[Number(b.dataset.index)].input),

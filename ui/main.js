@@ -471,6 +471,7 @@ function developer(){
   const describe=entry=>{
     if(A.lang==='zh')return chinese[entry.hash.slice(0,7)]||entry.title;
     if(!/\p{Script=Han}/u.test(entry.title))return entry.title;
+    if(/编辑焦点/.test(entry.title))return /测试/.test(entry.title)?'Verify focus and draft isolation when preferences save slowly':'Keep focus on the current editor while saving completion preferences';
     if(/2\.8\.3/.test(entry.title))return 'Release the 2.8.3 Demo with contextual pinyin search';
     if(/多音字|拼音搜索/.test(entry.title))return /测试/.test(entry.title)?'Test pinyin, spelling mistakes and command navigation':'Improve phrase matching and jump to study tools from search';
     if(/Windows 版本信息/.test(entry.title))return 'Update Windows version information for the Demo';
@@ -633,9 +634,13 @@ function restorePosition(previous){
   replay();requestAnimationFrame(()=>requestAnimationFrame(replay));
 }
 async function go(page,id=null,resume=false){
-  if(A.leaving)return;
+  if(A.leaving||main.inert)return;
   if(A.busy){toast(L('Stop the running program before switching pages.','请先停止运行再切换页面。'));return}
+  // While navigation is saving the outgoing draft, old controls may still
+  // be on screen. They must not accept edits for the next item.
   A.leaving=true;
+  main.inert=true;main.setAttribute('aria-busy','true');
+  top.inert=true;
   try {
     await A.flush?.();await A.savingPrefs;
     remember();
@@ -659,7 +664,10 @@ async function go(page,id=null,resume=false){
     else if(page==='stats')await stats();
     else dashboard();
     main.scrollTop=0;restorePosition(previous);
-  }finally{A.leaving=false}
+  }finally{
+    main.inert=false;main.removeAttribute('aria-busy');
+    top.inert=false;A.leaving=false;
+  }
 }
 A.go=go;A.refresh=()=>go(A.page,A.id,true);A.sequence=[];
 const pageFor=q=>q.kind==='lesson'?'learn':isCode(q)?'code':'theory';
@@ -710,7 +718,7 @@ $('#libraryFile').onchange=async e=>{
   }
 };
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey&&e.key.toLowerCase()==='k'&&A.home?.signed&&!modal.open){e.preventDefault();find()}
+  if(e.ctrlKey&&e.key.toLowerCase()==='k'&&A.home?.signed&&!A.leaving&&!main.inert&&!modal.open){e.preventDefault();find()}
 });
 async function boot(){
   A.home=await api('home');A.lang=A.home.prefs?.language||A.home.language||'en';
