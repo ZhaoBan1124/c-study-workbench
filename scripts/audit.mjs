@@ -10,7 +10,7 @@ const files=[
   ...['compiler','judge','library','runner','server','store'].map(x=>'engine/'+x+'.mjs'),
   ...['audit.mjs','build.ps1','bundle.mjs','payload.mjs','runtime-pins.json'].map(x=>'scripts/'+x),
   ...['WindowCheck.cs','desktop.ps1','engine.test.mjs','fixtures.mjs','packaged.mjs','ui.mjs'].map(x=>'tests/'+x),
-  ...['coding.js','display.js','editing.js','frame.js','index.html','main.js','quiz.js','style.css','ui.js'].map(x=>'ui/'+x)
+  ...['coding.js','display.js','editing.js','frame.js','index.html','main.js','quiz.js','shortcuts.js','style.css','ui.js'].map(x=>'ui/'+x)
 ].sort();
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true,maxBuffer:16*1024*1024});
 const list=(...args)=>git(...args).trimEnd().split('\n').filter(Boolean);
