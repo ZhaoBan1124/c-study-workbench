@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.8.1-Demo';
+const version='v2.8.2-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -448,6 +448,7 @@ async function stats(){
 }
 function developer(){
   const releases=[
+    ['2.8.2',L('Setup notices','安装声明'),L('Both languages show the full credit and license scope in the main installer window.','安装首页完整显示署名及许可范围，支持中英文。')],
     ['2.8.1',L('Smooth scrolling','滚动与帧率'),L('Keep scroll and animation updates steady across brief rendering stalls. The selected limit stays in effect.','短暂卡顿后平稳恢复滚动与动效，继续遵守所选帧率上限。')],
     ['2.8.0',L('Practice and exams','练习与模考'),L('Combine theory and coding tasks. Review activity by day and search by spelling or pinyin.','理论与编程可混合组卷。查看每日明细，使用关键词或拼音搜索。')],
     ['2.7.4',L('Editor shortcuts','编辑快捷键'),L('Find and replace text, move lines and jump to a position.','在当前编辑区查找替换、移动代码行和跳转行列。')],
@@ -464,6 +465,10 @@ function developer(){
   const describe=entry=>{
     if(A.lang==='zh')return chinese[entry.hash.slice(0,7)]||entry.title;
     if(!/\p{Script=Han}/u.test(entry.title))return entry.title;
+    if(/2\.8\.2/.test(entry.title))return 'Release the 2.8.2 Demo with legible installer notices';
+    if(/安装首页/.test(entry.title))return 'Show complete credits and license terms in the installer';
+    if(/版本路线/.test(entry.title)&&!/帧率/.test(entry.title))return /测试/.test(entry.title)?'Test the release history and license presentation':'Update the release history and license notes';
+    if(/窗口和安装程序/.test(entry.title))return 'Refresh Windows application and installer version information';
     if(/2\.8\.1/.test(entry.title))return 'Release the 2.8.1 Demo with steadier scrolling';
     if(/不均匀|帧率|滚动/.test(entry.title))return /测试/.test(entry.title)?'Test uneven display callbacks and recovery':'Stabilize animation and scrolling after short stalls';
     if(/2\.8\.0/.test(entry.title))return 'Prepare v2.8.0-Demo with mixed exams and study tools';
