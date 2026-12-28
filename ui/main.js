@@ -6,7 +6,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.5-Demo';
+const version='v2.9.6-Demo';
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -28,9 +28,10 @@ const sets={},positions=new Map();
 const listStatus=q=>isCode(q)&&q.status==='wrong'?'working':q.status;
 const stateName=s=>s==='working'?L('In progress','练习中'):s==='passed'?L('Complete','已完成'):s==='wrong'?L('Review','待订正'):L('Not started','未完成');
 function showAuth(create=!A.home.exists){
+  A.lang=A.home.language||'en';
   A.user=null;A.reviewBranch=null;A.id=null;A.page='home';positions.clear();clearIndex();
   document.body.classList.add('auth-page');
-  repaint();
+  repaint(true);
   top.innerHTML=`${brand()}<div class="grow"></div>${button('lang',L('简体中文','English'),'Languages','ghost')}`;
   main.innerHTML=`<div class="auth-wrap">
     <section class="welcome">
@@ -65,7 +66,7 @@ function showAuth(create=!A.home.exists){
     b.setAttribute('aria-label',b.title);
     field.focus();
   };
-  actions.lang=()=>{A.lang=A.lang==='en'?'zh':'en';showAuth(create)};
+  actions.lang=()=>{A.home.language=A.lang==='en'?'zh':'en';showAuth(create)};
   actions.switchMode=()=>showAuth(!create);
   $('#auth').onsubmit=async e=>{
     e.preventDefault();const el=$('#enter');el.disabled=true;
@@ -455,6 +456,7 @@ async function stats(){
 function developer(){
   const stage=releaseStage(version);
   const releases=[
+    ['2.9.6',L('Data choices during setup','更新时选择保留数据'),L('Updates keep all accounts and data by default. Deleting all accounts, settings and study records requires typed confirmation.','默认保留全部账号和数据。要清除本版本的所有账号及其设置和学习记录，需在更新时输入确认文字。')],
     ['2.9.5',L('Release stage','版本标记'),L('Switch between main and test here or in All commits. Both views show the selected branch.','在页面或“全部提交”中切换 main 和 test，两处显示同一分支的记录。')],
     ['2.9.4',L('Exams and profiles','考试与账号切换'),L('Leave the exam before switching profiles. Your progress is saved and the timer continues. Submit the exam before deleting the profile.','暂离后可切换账号，进度会保存，计时继续。请先交卷再删除账号。')],
     ['2.9.3',L('Manage libraries','题库管理'),L('Preview and delete individual imports. Shared items keep their progress.','逐份查看和删除导入的题库，保留共用题目及进度。')],
