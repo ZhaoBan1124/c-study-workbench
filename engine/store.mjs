@@ -277,6 +277,13 @@ export class Desk {
     this.owner=id;this.session=randomUUID();
     return this.home();
   }
+  checkExam(removing,keep){
+    const paper=this.currentExam();
+    check(!this.grading&&(!paper||!paper.sealed&&paper.until>Date.now()),'Your exam is being submitted or graded. Please wait.');
+    if(!paper)return;
+    check(!removing,'Submit your unfinished exam before deleting this account.');
+    check(keep===paper.key,'Your exam status changed. Check the exam before continuing.');
+  }
   deleteCurrent(data){
     const owner=this.owner;
     check(owner,'Sign in first.');
@@ -290,6 +297,7 @@ export class Desk {
       if(++this.attempts>=5)this.nextTry=Date.now()+5000;
       check(false,'Check your current password.');
     }
+    this.checkExam(true);
     this.checkRemoval(owner);
     this.transaction(()=>{
       this.write('INSERT INTO removed_library VALUES(?)',owner);
@@ -307,7 +315,8 @@ export class Desk {
     try{this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')}catch{}
     return {...this.home(),deleted:true,cleanupPending:!this.finishRemoval(owner)};
   }
-  signOut(){
+  signOut(keepExam){
+    this.checkExam(false,keepExam);
     this.setting('automatic','');this.libraryDb?.close();this.libraryDb=null;this.owner=null;this.session=randomUUID();
     return this.home();
   }
