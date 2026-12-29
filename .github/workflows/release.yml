@@ -1,23 +1,31 @@
-name: Windows release candidate
+name: Windows build and release
 on:
   push:
-    branches: [test]
+    branches: [test, main]
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish the verified v3.0.0-rc.2 prerelease from test'
+        description: 'Publish the approved v3.0.0 packages from main as Latest'
         type: boolean
         default: false
-        required: false
+        required: true
+      candidate:
+        description: 'Successful test build run ID reviewed on Windows'
+        type: string
+        required: true
+      manifest:
+        description: 'SHA-256 of SHA256SUMS.txt from the reviewed build'
+        type: string
+        required: true
 
 permissions: {}
 concurrency:
-  group: windows-candidate-test
+  group: windows-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.repository == 'ZhaoBan1124/c-study-workbench' && github.ref == 'refs/heads/test' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
+    if: github.repository == 'ZhaoBan1124/c-study-workbench' && (github.ref == 'refs/heads/test' || github.ref == 'refs/heads/main') && !github.event.repository.private && github.actor == 'ZhaoBan1124'
     runs-on: windows-2025
     timeout-minutes: 35
     permissions:
@@ -42,7 +50,7 @@ jobs:
           node scripts/audit.mjs
           if ($LASTEXITCODE) { throw 'Source validation failed.' }
           $v = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
-          if ($v -cnotmatch '^\d+\.\d+\.\d+-rc\.[1-9]\d*$') { throw 'Expected a release candidate.' }
+          if ($v -cne '3.0.0') { throw 'Expected the reviewed stable version.' }
           "version=$v" >> $env:GITHUB_OUTPUT
       - name: Restore locked dependencies without lifecycle scripts
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -58,13 +66,13 @@ jobs:
       - name: Check the installer, application files, repair and bundled compiler
         shell: pwsh
         run: ./tests/desktop.ps1
-      - name: Transfer just the verified outputs to the signing job
-        if: github.event_name == 'workflow_dispatch' && inputs.publish && steps.version.outputs.version == '3.0.0-rc.2'
+      - name: Retain the exact packages for desktop acceptance
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test' && steps.version.outputs.version == '3.0.0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: windows-candidate
+          name: Windows-v3.0.0-x64
           compression-level: 0
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
           path: |
             release/C-Study-Workbench-v${{ steps.version.outputs.version }}-Setup-x64.exe
@@ -74,7 +82,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0-rc.2' && github.ref == 'refs/heads/test' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0' && github.ref == 'refs/heads/main' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -84,33 +92,52 @@ jobs:
       attestations: write
     env:
       VERSION: ${{ needs.build.outputs.version }}
+      REVIEW_RUN: ${{ inputs.candidate }}
+      REVIEW_DIGEST: ${{ inputs.manifest }}
     steps:
-      - name: Check the branch and leave all existing releases untouched
+      - name: Require the reviewed test tree and a new release tag
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$VERSION" = "3.0.0-rc.2"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/test" --jq .object.sha)" = "$GITHUB_SHA"
-          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" --jq '.[].ref')
+          test "$VERSION" = "3.0.0"
+          [[ "$REVIEW_RUN" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$REVIEW_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          run=$(gh api "$repo/actions/runs/$REVIEW_RUN")
+          jq -e '.event == "push" and .status == "completed" and .conclusion == "success"
+            and .head_branch == "test" and .actor.login == "ZhaoBan1124"
+            and .path == ".github/workflows/release.yml"
+            and .head_repository.full_name == "ZhaoBan1124/c-study-workbench"' <<< "$run" >/dev/null
+          source=$(jq -er '.head_sha' <<< "$run")
+          test "$(gh api "$repo/git/ref/heads/test" --jq .object.sha)" = "$source"
+          main=$(gh api "$repo/git/commits/$GITHUB_SHA")
+          test "$(jq -r '.parents[1].sha' <<< "$main")" = "$source"
+          test "$(jq -r '.tree.sha' <<< "$main")" = "$(gh api "$repo/git/commits/$source" --jq .tree.sha)"
+          tags=$(gh api "$repo/git/matching-refs/tags/v$VERSION" --jq '.[].ref')
           if grep -Fxq "refs/tags/v$VERSION" <<< "$tags"; then
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
+            echo "Tag already exists. No release or tag was changed." >&2
+            exit 1
           fi
-      - name: Download the checked release files
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+      - name: Download only the accepted Windows build
         if: steps.gate.outputs.publish == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: windows-candidate
+          name: Windows-v3.0.0-x64
           path: release
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate }}
       - name: Validate both manifests and recover the main executable for signing
         if: steps.gate.outputs.publish == 'true'
         run: |
           set -euo pipefail
           cd release
           test "$(find . -type f | wc -l)" -eq 4
+          test -z "$(find . -type l -print -quit)"
+          echo "$REVIEW_DIGEST  SHA256SUMS.txt" | sha256sum --check --strict
           test "$(wc -l < SHA256SUMS.txt)" -eq 3
           test "$(wc -l < APP-SHA256SUMS.txt)" -eq 47
           base="C-Study-Workbench-v$VERSION"
@@ -148,39 +175,40 @@ jobs:
             release/CStudyWorkbench.exe
             release/SHA256SUMS.txt
             release/APP-SHA256SUMS.txt
-      - name: Publish the signed prerelease
+      - name: Publish the verified stable release
         if: steps.gate.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/test" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           cd release
           base="C-Study-Workbench-v$VERSION"
           cp "$BUNDLE" provenance.json
           gh attestation verify "$base-Setup-x64.exe" --repo "$GITHUB_REPOSITORY" \
-            --bundle provenance.json --source-ref refs/heads/test --source-digest "$GITHUB_SHA"
+            --bundle provenance.json --source-ref refs/heads/main --source-digest "$GITHUB_SHA"
           files=("$base-Setup-x64.exe" "$base-Windows-x64.zip" SHA256SUMS.txt APP-SHA256SUMS.txt provenance.json)
           for f in "$base-Setup-x64.exe" "$base-Windows-x64.zip" CStudyWorkbench.exe SHA256SUMS.txt APP-SHA256SUMS.txt; do
             files+=("$f.sigstore.json")
           done
           gh release create "v$VERSION" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --latest=false --title "C Study Workbench v$VERSION" \
-            --notes "Windows x64 · Release candidate
+            --latest --title "C Study Workbench v$VERSION" \
+            --notes "Windows x64 · v$VERSION
 
-          **简体中文**
+          ## 简体中文
+          - 推荐下载 **[离线安装包](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Setup-x64.exe)**。也可下载 **[便携 ZIP](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Windows-x64.zip)**，完整解压后运行 CStudyWorkbench.exe。
+          - 离线学习 72 课，练习 319 道理论题和 114 道编程及函数题。支持自由编程、模拟考试、题库管理和中英文界面。
+          - 正常关闭旧版，选择原安装位置并勾选“保留全部账号和数据”。换目录时可复制资料。便携版首次升级会保留原目录，复制已有资料后请重新登录。
+          - 关闭程序前可确认退出，提示开关按账号保存。在系统保存框中取消备份后，可直接重试。
 
-          - 内置 72 课、319 道理论题和 114 道编程及函数题。自由编程支持独立保存代码、输入和笔记。
-          - 安装时自动创建 C Study Workbench 子目录。换目录时可选择迁移原账号和资料，旧数据保留。
-          - 推荐下载 Setup-x64.exe。已有 WebView2 和 .NET Framework 4.8 时，也可完整解压 Windows-x64.zip 使用。
+          ## English
+          - Download the **[offline installer](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Setup-x64.exe)** or extract the **[portable ZIP](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Windows-x64.zip)** in full. The ZIP requires .NET Framework 4.8 and WebView2.
+          - Study 72 lessons, 319 theory questions and 114 programming exercises offline. Use the scratchpad, timed mock exams and your own libraries in Chinese or English.
+          - Close the old app before upgrading. Keep all accounts and data selected or copy your profiles when moving. The portable version copies earlier profiles on first use. Sign in again after migration.
+          - Set exit confirmation per profile and retry a backup after cancelling in the file picker.
 
-          **English**
-
-          - Study offline with 72 lessons, 319 theory questions and 114 programming exercises. The scratchpad keeps your code, test input and notes.
-          - Setup creates a C Study Workbench subfolder. Copy accounts to a new location or start fresh. The originals stay in place.
-          - Choose Setup-x64.exe for an offline installation. The portable Windows-x64.zip requires WebView2 and .NET Framework 4.8.
-
-          [使用说明 / Guide](https://github.com/ZhaoBan1124/c-study-workbench/blob/v$VERSION/README.md) · [内容与署名 / Materials](https://github.com/ZhaoBan1124/c-study-workbench/blob/v$VERSION/CONTENT_NOTICE.md)"
+          [使用与校验 / Guide](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/README.md) · [资料署名 / Materials](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/CONTENT_NOTICE.md)"
           gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isPrerelease,isDraft,assets \
-            --jq 'select(.isPrerelease and (.isDraft | not) and (.assets | length == 10)) | .isPrerelease' | grep -Fx true
+            --jq 'select((.isPrerelease | not) and (.isDraft | not) and (.assets | length == 10)) | .isPrerelease' | grep -Fx false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq .object.sha)" = "$GITHUB_SHA"

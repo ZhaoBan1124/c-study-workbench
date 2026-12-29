@@ -1,4 +1,5 @@
-import {maxRequest,services} from './companion.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {maxRequest,services,releaseVersion} from './companion.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path,{resolve,join} from 'node:path';
@@ -263,8 +264,8 @@ return new Promise((ok,fail)=>{
   });
 });
 }
-// Reuse an existing preview profile in place, with no implicit copying
-// between Windows users or release channels. New previews have their own root.
+// Marked installations retain their own directories. Legacy shared installs
+// continue to use the same path as their installer and removal helper.
 export function profileDirectory(local,channel){
   if(channel==='stable')return join(local,'CStudyWorkbench','profiles');
   if(channel==='development')return join(local,'CStudyWorkbench','development');
@@ -272,6 +273,74 @@ export function profileDirectory(local,channel){
   const current=join(local,'CStudyWorkbenchPreview','profiles');
   const old=join(local,'CStudyWorkbenchDemo','profiles');
   return !existsSync(current)&&(existsSync(join(old,'workbench.sqlite3'))||existsSync(join(old,'账号.sqlite3')))?old:current;
+}
+// Only an unmarked stable portable copy imports the previous portable store.
+// Stage managed databases, recover any journal in the copy, and never replace
+// an existing profile. Automatic sign-in files are specific to the old path.
+export function portableProfile(local){
+  const destination=profileDirectory(local,'stable');
+  const previous=profileDirectory(local,'preview');
+  const parent=path.dirname(destination);
+  const exists=p=>fs.lstatSync(p,{throwIfNoEntry:false});
+  const safeDir=p=>{
+    const st=exists(p);
+    if(st&&(!st.isDirectory()||st.isSymbolicLink()))throw Error('Invalid profile directory');
+    return !!st;
+  };
+  safeDir(parent);
+  if(safeDir(destination))return destination;
+  if(!safeDir(path.dirname(previous))||!safeDir(previous))return destination;
+  const catalogs=['账号.sqlite3','workbench.sqlite3'].filter(n=>exists(join(previous,n)));
+  if(!catalogs.length)return destination;
+  if(exists(join(previous,'local.json'))){
+    let pid;
+    try{pid=JSON.parse(fs.readFileSync(join(previous,'local.json'),'utf8')).pid}catch{}
+    if(Number.isSafeInteger(pid)&&pid>0){
+      try{process.kill(pid,0);throw Error('Close the previous application before upgrading')}
+      catch(e){if(e.code!=='ESRCH')throw e}
+    }
+  }
+  fs.mkdirSync(parent,{recursive:true});
+  const staging=fs.mkdtempSync(join(parent,'.upgrade-'));
+  function copyDatabase(relative){
+    const source=join(previous,relative),output=join(staging,relative);
+    fs.mkdirSync(path.dirname(output),{recursive:true});
+    for(const suffix of ['','-wal','-journal']){
+      const src=source+suffix,info=exists(src);
+      if(!info&&suffix)continue;
+      if(!info?.isFile()||info.isSymbolicLink()||info.nlink!==1||(!suffix&&!info.size))
+        throw Error('Invalid profile database');
+      fs.copyFileSync(src,output+suffix,fs.constants.COPYFILE_EXCL);
+      const after=fs.statSync(src);
+      if(after.mtimeMs!==info.mtimeMs||after.size!==info.size||fs.statSync(output+suffix).size!==info.size)
+        throw Error('Profile changed while upgrading');
+    }
+    const db=new DatabaseSync(output);
+    try{
+      if(db.prepare('PRAGMA quick_check').get().quick_check!=='ok')throw Error('Invalid profile copy');
+    }finally{db.close()}
+  }
+  try{
+    for(const catalog of catalogs){
+      copyDatabase(catalog);
+      const legacy=catalog==='workbench.sqlite3',group=legacy?'libraries':'用户';
+      const root=join(previous,group);
+      if(!safeDir(root))continue;
+      const names=legacy?/^library\.sqlite3$/i:/^(?:进度|导入题库|学习记录-\d{14}-[a-f\d]{4})\.sqlite3$/i;
+      for(const id of fs.readdirSync(root)){
+        if(!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id))continue;
+        const dir=join(root,id);
+        if(!safeDir(dir))throw Error('Missing profile directory');
+        for(const name of fs.readdirSync(dir))if(names.test(name))copyDatabase(join(group,id,name));
+      }
+    }
+    if(exists(destination))throw Error('Profile already exists');
+    fs.renameSync(staging,destination);
+  }catch(err){
+    fs.rmSync(staging,{recursive:true,force:true,maxRetries:3});
+    throw err;
+  }
+  return destination;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const desktop=process.argv.includes('--desktop');
@@ -283,8 +352,11 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const earlier=owned&&existsSync(previousMarker)&&fs.readFileSync(previousMarker,'utf8').trim()==='CStudy.Demo.Desktop.x64'&&
     existsSync(join(appRoot,'C语言复习.exe'))&&existsSync(join(appRoot,'程序'));
   const local=owned&&existsSync(localMarker)&&fs.readFileSync(localMarker,'utf8')==='CStudyProfiles-v1';
-  const data=explicit||(earlier||local?join(appRoot,'学习数据'):profileDirectory(process.env.LOCALAPPDATA||join(homedir(),'.local','share'),desktop?'preview':'development'));
   try {
+    const root=process.env.LOCALAPPDATA||join(homedir(),'.local','share');
+    const data=explicit||(earlier||local?join(appRoot,'学习数据'):
+      !desktop?profileDirectory(root,'development'):
+      owned||releaseVersion.includes('-')?profileDirectory(root,'preview'):portableProfile(root));
     const lang=process.argv.includes('--initial-language=zh-CN')?'zh-CN':'en';
     const app=await start(data,lang);
     if(desktop){

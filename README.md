@@ -1,10 +1,10 @@
 # C Study Workbench
 
-[简体中文](#简体中文) · [English](#english) · [Windows x64](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.0-rc.2) · [Build checks](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml)
+[简体中文](#简体中文) · [English](#english) · [Windows x64](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.0) · [Build checks](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml)
 
 ## 简体中文
 
-**C 语言复习** 是一款离线 C17 学习工具。可以按章节学习，在本机编译代码、做练习、整理错题或参加计时模考。这是候选版本，升级前建议为每个账号分别导出备份。
+**C 语言复习** 是一款离线 C17 学习工具。可以按章节学习，在本机编译代码、做练习、整理错题或参加计时模考。升级前建议为每个账号分别导出备份。
 
 | 内容 | 使用方法 |
 | --- | --- |
@@ -17,7 +17,9 @@
 
 内置题目共 **433 道**，课程、自测和个人导入的题目单独计算。随附 967 组编程样例及本地测试，本地结果仅作学习参考。
 
-**版本说明**　`test` 分支的源码为 v3.0.0-rc.4，下载链接仍指向已公开的 v3.0.0-rc.2。RC 4 修复了订正后的章节显示、错题本空页提示和课程目录长标题。
+**v3.0.0 正式版**　[下载离线安装包](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.0/C-Study-Workbench-v3.0.0-Setup-x64.exe) · [下载便携 ZIP](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.0/C-Study-Workbench-v3.0.0-Windows-x64.zip) · [下载校验值](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.0/SHA256SUMS.txt)
+
+**退出与保存**　点窗口 × 或按 Alt+F4 时可取消退出。“不再询问”按账号保存，用 Ctrl+K 搜索“退出前确认”可以重新开启。关闭程序不会退出登录，模拟考试仍会计时。导出备份时，在系统保存框点取消或按 Esc，可在当前导出窗口直接重试。关闭导出窗口会清空密码输入。
 
 **订正与进度**　回到原章节时，已判分的题会同步最近一次答案。待批改的选择和填空仍保留。章节按题显示，统计页累计每次计分作答。例如两道题中一道首次答对，另一道答错后订正，章节显示最近答对 2/2，统计页显示累计答对 2/3（67%）。在“错题本 → 曾经出错”可回顾已订正的题。
 
@@ -25,7 +27,7 @@
 
 ### 在 Windows 上安装
 
-1. 从[发布页](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.0-rc.2)下载 `C-Study-Workbench-v3.0.0-rc.2-Setup-x64.exe`。已有 .NET Framework 4.8 和 Microsoft Edge WebView2 时，也可以将 `C-Study-Workbench-v3.0.0-rc.2-Windows-x64.zip` 完整解压后打开 `CStudyWorkbench.exe`。
+1. 从[发布页](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.0)下载 `C-Study-Workbench-v3.0.0-Setup-x64.exe`。已有 .NET Framework 4.8 和 Microsoft Edge WebView2 时，也可以将 `C-Study-Workbench-v3.0.0-Windows-x64.zip` 完整解压后打开 `CStudyWorkbench.exe`。
 2. 在安装首页选择是否创建桌面快捷方式。在“选择安装目录”中输入父目录或点击“浏览”。例如选择 `D:\学习软件`，安装器会新建 `D:\学习软件\C Study Workbench`，并显示实际安装位置。也可直接选择已有安装目录。已含产品名的目录不会重复嵌套。路径支持中文、空格和本地盘符，最终长度不超过 170 个字符。程序文件位于新文件夹中的 `app` 目录，打开根目录中的 `C Study Workbench` 快捷方式即可启动。
 3. 覆盖更新请先正常关闭应用，核对目标目录。首次安装或没有旧数据时，“账号和数据”页的保留选项置灰。检测到原安装和账号数据时，默认勾选“保留全部账号和数据”。返回上一步或取消清除确认均恢复默认选择。静默更新保留账号。
 4. 首次启动可在登录页选择简体中文。创建本机账号后可跳过引导。以后从“设置”打开使用引导或关于软件。
@@ -36,7 +38,8 @@
 
 - **更换安装位置**　如果检测到旧安装和账号数据，可在“迁移旧安装数据”页核对来源目录和实际安装位置。默认勾选迁移。选中时将账号、设置、导入题库、草稿、笔记、成绩、考试与账号内备份复制到新目录。原始资料保留，两个目录之后独立保存，首次打开请重新登录。不勾选则新目录从空账号开始。目标已有资料时不会自动合并。
 - 如有多个旧安装，请选对来源。其他盘上的未注册文件夹版，可以先在目录页选中原目录，让程序识别数据，再改选新位置。迁移前请正常关闭旧程序。若上次异常退出，先将旧程序打开再正常退出。安装程序不会传输数据到网络。
-- 全新安装的资料保存在实际安装位置的 `学习数据` 子目录中。原有版本就地升级时保持既有资料位置。早期便携包和安装版可能共用当前 Windows 用户的预览目录。请勿将“学习数据”本身选为安装目录。
+- 全新安装的资料保存在实际安装位置的 `学习数据` 子目录中。原有版本就地升级时保持既有资料位置。早期安装版可能继续使用原有的共用目录。请勿将“学习数据”本身选为安装目录。
+- **便携版升级**　请先正常退出旧程序。正式便携版首次启动时，如本机尚无正式便携版资料目录，程序会将当前 Windows 用户的旧预览资料复制到 `%LOCALAPPDATA%\CStudyWorkbench\profiles`。首次复制后请用原账号和密码登录。原资料保留，以后分别保存。便携版与安装目录内的资料不自动合并。请用每个账号单独导出的备份转移资料。
 - 若要使用已有文件夹中的学习数据，请选中包含 `CStudy.install` 和原启动程序的应用根目录。原程序文件保留，请从新建的 C Study Workbench 入口启动。
 - 旧的 Workbench 账号可使用原账号名和密码登录，首次登录时在本机转换数据。相同名称的不同账号不会自动合并。
 - 在“设置 → 备份与恢复”中，给当前账号导出加密的 `.cstudy` 文件。备份密码为 8–128 个字符，无法重置。文件最大 64 MiB。备份不包括登录密码、自动登录凭据和其他账号。
@@ -51,7 +54,9 @@
 
 **C Study Workbench** is an offline C17 learning environment for Windows x64. Its 72 lessons include runnable examples and self-checks. The built-in library has 319 theory questions, 78 complete programs and 36 function exercises, with a total of 967 sample and local test cases. Lessons and personal imports are counted separately. Local grading is for practice only.
 
-**Version information**　The `test` branch contains source for v3.0.0-rc.4. Download links still point to the published v3.0.0-rc.2. RC 4 updates chapter results after corrections, fixes the empty Mistakes view and wraps long chapter titles.
+**v3.0.0**　[Offline installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.0/C-Study-Workbench-v3.0.0-Setup-x64.exe) · [Portable ZIP](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.0/C-Study-Workbench-v3.0.0-Windows-x64.zip) · [Checksums](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.0/SHA256SUMS.txt)
+
+**Closing and saving**　Use × or Alt+F4 to close the app. Press Esc to cancel. To restore the prompt for a profile, search for **Confirm before exiting** with Ctrl+K. Closing the window keeps automatic sign-in enabled if you selected it. Exam timers keep running. Cancelling a backup in the file picker lets you retry in the same export window. Closing that window clears both password fields.
 
 **Corrections and progress**　Return to the chapter to see the latest graded answer for each question. Unsubmitted work stays in place. Stats counts attempts. If one question was correct on the first try and another took two tries, the chapter shows 2/2 correct while Stats shows 2/3 correct (67%). Choose **All past mistakes** in Mistakes to review corrected questions.
 
@@ -59,7 +64,7 @@
 
 ### Install and start
 
-- Choose the [x64 installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.0-rc.2) for offline installation. The alternative portable ZIP needs .NET Framework 4.8 and WebView2. Extract it completely before starting `CStudyWorkbench.exe`.
+- Choose the [x64 installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.0) for offline installation. The alternative portable ZIP needs .NET Framework 4.8 and WebView2. Extract it completely before starting `CStudyWorkbench.exe`.
 - Choose whether to create a desktop shortcut. Select **Next**, then type a parent directory or use **Browse**. For example, selecting `D:\Apps` creates `D:\Apps\C Study Workbench`. Review the preview before installing. An existing installation or a directory already named C Study Workbench is used directly. The full local path must fit in 170 characters and may contain spaces and Chinese text. The product folder includes a shortcut to `app\CStudyWorkbench.exe`.
 - Close the application before an upgrade. Review the destination. On a first installation or without previous data, the retention checkbox is disabled. With an existing installation and account database, **Keep all accounts and data** is selected by default. Going back, cancelling the confirmation or using silent setup keeps the data.
 - Clearing this option requires typing **I CONFIRM DELETION OF ALL ACCOUNTS AND DATA**. A confirmed reset permanently removes all accounts, preferences, imports, explanations, activity, favorites, mistakes, drafts, notes, exam records, unfinished answers and internal backups in the indicated profile location after a successful update. Exported copies and original source files are unaffected.
@@ -72,6 +77,8 @@ When moving to another installation folder, review the source and destination. *
 If more than one source appears, choose the installation you want. To identify an unregistered folder, select the old app folder first and then switch to the new parent folder. Close the old app normally before copying. A new installation keeps its data in a dedicated subfolder. An in-place upgrade keeps the previous data location, which older preview and portable copies may share. A recognized older folder installation can continue to use its own local accounts.
 
 Sign in with your existing credentials to convert an earlier Workbench profile on this PC. Profiles with the same name are not merged automatically.
+
+**Upgrading the portable ZIP**　Close previous copies before starting. On first launch, if there is no stable portable profile folder, the app copies the current Windows user's previous portable profiles into `%LOCALAPPDATA%\CStudyWorkbench\profiles`. Sign in with your existing credentials. The original profiles remain in place. Subsequent changes are independent. Use a separate backup for each account when moving between portable and installation-local profiles.
 
 Export each account separately to a password-protected `.cstudy` file. Store the 8–128 character backup password apart from the file. It cannot be recovered. Backups are limited to 64 MiB and exclude sign-in credentials and other accounts. Submit any unfinished exam and export your current work first. Review the file before restoring. This replaces the selected account's preferences, imports and activity while keeping its sign-in password.
 
@@ -116,13 +123,15 @@ The bundled materials are separate from account libraries. The app never publish
 Compare the installer and ZIP with `SHA256SUMS.txt`. Check the extracted application against `APP-SHA256SUMS.txt`. The release provides Sigstore bundles and a build attestation. These are separate from a Windows Authenticode publisher signature.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\C-Study-Workbench-v3.0.0-rc.2-Setup-x64.exe
-gh attestation verify .\C-Study-Workbench-v3.0.0-rc.2-Setup-x64.exe --repo ZhaoBan1124/c-study-workbench --source-ref refs/heads/test
+Get-FileHash -Algorithm SHA256 -LiteralPath .\C-Study-Workbench-v3.0.0-Setup-x64.exe
+gh attestation verify .\C-Study-Workbench-v3.0.0-Setup-x64.exe --repo ZhaoBan1124/c-study-workbench --source-ref refs/heads/main
 ```
+
+校验安装包与便携 ZIP 时，使用同一发布页的 `SHA256SUMS.txt`。解压后的 47 个文件对应 `APP-SHA256SUMS.txt`。签名与来源证明可用于核验下载件。Windows 文件属性中的发布者签名属于另一套机制。
 
 ### Build and test
 
-Use Node.js 24, a complete checkout of `test`, and Edge or Chrome. Windows packaging uses PowerShell 7 and the pinned runtime inputs listed in `scripts/runtime-pins.json`.
+Use Node.js 24, a complete checkout of `main`, and Edge or Chrome. Windows packaging uses PowerShell 7 and the pinned runtime inputs listed in `scripts/runtime-pins.json`.
 
 ```powershell
 npm ci --ignore-scripts --no-audit --no-fund
@@ -133,6 +142,8 @@ node tests/course.mjs
 npm run package:win
 pwsh -NoProfile -File tests/desktop.ps1
 ```
+
+The `test` workflow packages a reviewed build for desktop testing. After approval, the release workflow on `main` verifies the merge tree, the original build run and the accepted checksum manifest before signing those exact packages. The app shows a local snapshot of source history. In v3.0.0, `test` covers the final candidate and `main` includes the changes prepared for the stable release.
 
 ### License / 许可
 

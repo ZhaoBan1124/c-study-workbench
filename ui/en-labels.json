@@ -1455,5 +1455,8 @@
   "查看错题本": "Open Mistakes",
   "理论练习和模考中答错的理论题会出现在这里。": "Theory questions you answer incorrectly in practice or exams will appear here.",
   "退出前确认": "Confirm before exiting",
-  "点击窗口关闭按钮或按 Alt+F4 时询问。仅对当前账号生效。": "Ask before closing the window with × or Alt+F4. Applies only to this profile."
+  "点击窗口关闭按钮或按 Alt+F4 时询问。仅对当前账号生效。": "Ask before closing the window with × or Alt+F4. Applies only to this profile.",
+  "打开设置": "Open settings",
+  "关闭确认与备份重试": "Exit confirmation and backup retries",
+  "关闭前可确认是否退出。取消保存备份后，可在当前窗口直接重试。": "Confirm before closing the app. If you cancel saving a backup, retry from the same window."
 }

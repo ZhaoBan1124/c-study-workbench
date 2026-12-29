@@ -242,7 +242,7 @@ internal static class ProfileData {
     static string ScopeText(){
         if(LocalFolder())return T("仅影响所选目录中的全部账号、登录信息、个人题库、学习记录、代码与账号内备份。内置题库和另存的文件不受影响。",
           "All accounts, sign-ins, imports, activity, code and in-app backups in the selected installation will be removed. Built-in materials and exported files stay.");
-        return T("影响当前 Windows 用户下本测试通道共用的全部账号。登录信息、收藏、错题、练习与考试记录、代码与输入都会删除。导入源文件和另存的副本不受影响。",
-                 "All preview copies for this Windows user share these accounts. Sign-in data, favorites, mistakes, exercises, exams, code and input will be deleted. Source files and separate copies stay.");
+        return T("影响当前 Windows 用户下共用此旧数据目录的全部账号。登录信息、收藏、错题、练习与考试记录、代码与输入都会删除。导入源文件和另存的副本不受影响。",
+                 "This affects all accounts in this shared legacy folder for the current Windows user. Sign-in data, favorites, mistakes, exercises, exams, code and input will be deleted. Source files and separate copies stay.");
     }
 }

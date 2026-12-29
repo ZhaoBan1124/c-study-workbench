@@ -8,7 +8,7 @@ $Root = (Get-Item -LiteralPath $PSScriptRoot).Parent.FullName
 Set-Location -LiteralPath $Root
 if (-not $IsWindows -or -not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 is required.' }
 $version = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
-if ($version -cnotmatch '^\d+\.\d+\.\d+-rc\.[1-9]\d*$') { throw 'Only release candidates are built on test.' }
+if ($version -cne '3.0.0') { throw 'Expected the reviewed stable version.' }
 if (!(Select-String -LiteralPath 'engine/companion.mjs' -SimpleMatch "releaseVersion='$version'")){throw 'Check the release version.'}
 $Build = Join-Path $Root 'build'
 $App = Join-Path $Build 'payload'

@@ -38,7 +38,10 @@ async function run(lang){
   await nav('developers');await wait('.devPanels');
   assert.deepEqual(await b.allTextContents(),['test','main']);
   assert.equal(await b.last().getAttribute('aria-pressed'),'true');
-  assert.equal((await item('.releaseStage').innerText()).trim(),'RC 4');
+  assert.equal((await item('.releaseStage').innerText()).trim(),'Main');
+  assert.match(await item('#roadPreview').innerText(),/v3\.0\.0\s/);
+  assert.match(await item('#roadPreview').innerText(),/v3\.0\.0-rc\.4/);
+  assert.match(await item('#roadPreview').innerText(),lang==='zh'?/关闭确认与备份重试/:/Exit confirmation and backup retries/);
   assert.match(await item('.projectNumbers').innerText(),/72[\s\S]*319[\s\S]*114/);
   for(const width of [1536,1024,890,390,320]){
      await page.setViewportSize({width,height:width>1024?890:734});
