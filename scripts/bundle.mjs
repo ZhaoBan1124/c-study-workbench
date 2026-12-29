@@ -15,6 +15,10 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "补充关闭窗口确认功能的中英文提交记录": "Add bilingual history entries for the exit confirmation",
+  "统一处理关闭按钮和 Alt+F4，确认后再等待保存": "Handle the close button and Alt+F4 together and wait for saving after confirmation",
+  "验证退出确认、取消、账号偏好和关闭前保存": "Test exit confirmation, cancellation, profile preferences and saving before close",
+  "加入关闭程序前确认和按账号记住的设置开关": "Confirm before exiting the app and remember the choice per profile",
   "补充备份修复的双语提交说明": "Add localized summaries for the backup fix",
   "覆盖取消备份、重试、保存失败和过期回执": "Test backup cancellation, retry, storage errors and stale results",
   "修复取消备份误报失败，保留当前窗口的密码以便重试": "Treat a cancelled backup as a cancellation and keep the password for retry",
