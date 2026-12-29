@@ -15,6 +15,9 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "补充备份修复的双语提交说明": "Add localized summaries for the backup fix",
+  "覆盖取消备份、重试、保存失败和过期回执": "Test backup cancellation, retry, storage errors and stale results",
+  "修复取消备份误报失败，保留当前窗口的密码以便重试": "Treat a cancelled backup as a cancellation and keep the password for retry",
   "补全中英文界面测试的提交说明": "Document the bilingual interface test changes",
   "等待收藏页切换完成再核对空白提示": "Wait for Saved to finish loading before checking its empty state",
   "按最近一次有效作答恢复原章节，保留未提交的答案": "Restore the latest grade per question without replacing unfinished work",
