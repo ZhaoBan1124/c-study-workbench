@@ -119,7 +119,12 @@ async function dispatch(op,b,ticket){
     case 'learn/mark':return course.markCourse(study,b);
     case 'learn/plan':return course.coursePlan(study,b);
     case 'state':return study.state();
-    case 'summary':{const active=study.active();return {active,exams:study.examList(),progress:study.progress(),pendingResult:study.pendingResult()}}
+    case 'summary':{
+      const active=study.active();
+      const summary={active,exams:study.examList(),progress:study.progress(),pendingResult:study.pendingResult()};
+      if(b.resumePractice===true)summary.session=study.practiceSession();
+      return summary;
+    }
     case 'progress':return study.progress();
     case 'progress/reset':
       if(activeRun||accounts.study?.grading)throw Error('请先结束当前评测。');

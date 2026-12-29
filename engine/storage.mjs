@@ -504,7 +504,7 @@ export class Study {
     const lessons=this.all('SELECT lesson,kind,ts FROM study_days WHERE day=? ORDER BY ts DESC',day);
     return {day,rows,lessons};
   }
-  checkSet({rows}){
+  checkSet({rows,scope='practice'}){
     valid(Array.isArray(rows)&&rows.length&&rows.length<=this.bank.length,'请先完成本题作答。');
     const seen=new Set(),results={};
     this.transaction(()=>{
@@ -517,7 +517,9 @@ export class Study {
         this.record(id,'practice',normalized,pass,verdict);
         results[id]=verdict;
       }
-      const row=this.one("SELECT v FROM kv WHERE k='session'");
+      // A batch graded in Mistakes or Saved must not replace unsubmitted work
+      // in the regular chapter. Graded answers are refreshed when it resumes.
+      const row=scope==='practice'&&this.one("SELECT v FROM kv WHERE k='session'");
       if(row){
         const saved=parse(row.v);
         if(saved?.scope==='practice'&&saved.shown&&saved.values&&Array.isArray(saved.ids)){
@@ -568,12 +570,38 @@ export class Study {
       courseDays:this.all('SELECT day,COUNT(DISTINCT lesson) n FROM study_days GROUP BY day ORDER BY day DESC LIMIT 8'),
       drafts:this.all('SELECT qid,stamp FROM drafts ORDER BY stamp DESC')};
   }
+  practiceSession(saved){
+    if(saved===undefined){
+      const row=this.one("SELECT v FROM kv WHERE k='session'");
+      if(!row)return null;
+      saved=parse(row.v);
+    }
+    if(saved?.scope!=='practice'||!Array.isArray(saved.ids)||!isRow(saved.shown)||!isRow(saved.values))return saved;
+    // A chapter owns the question order, cursor and any unfinished answers.
+    // Only already graded slots follow the latest real attempt. This also
+    // repairs snapshots saved by earlier versions without modifying history.
+    const latest=this.db.prepare(`SELECT answer,verdict FROM current_attempts
+      WHERE qid=? AND ok IS NOT NULL AND mode IN ('practice','exam')
+      ORDER BY id DESC LIMIT 1`);
+    for(const id of saved.ids){
+      if(typeof id!=='string'||!['AC','WA'].includes(saved.shown[id]))continue;
+      const q=this.index.get(id);
+      if(!q||q.lab||q.discussion)continue;
+      const row=latest.get(id);
+      if(!row||!['AC','WA'].includes(row.verdict))continue;
+      saved.shown[id]=row.verdict;
+      saved.values[id]=parse(row.answer);
+    }
+    return saved;
+  }
   state(){
     const active=this.kind!=='code'?this.active():null;
+    const prefs=Object.fromEntries(this.all("SELECT * FROM kv WHERE k<>'releaseState'").map(({k,v})=>[k,parse(v)]));
+    if(prefs.session)this.practiceSession(prefs.session);
     return {kind:this.kind,bank:this.bank.map(q=>{
       const {localDriver,extraDriver,tests,portable,...view}=q;
       return tests?{...view,testCount:tests.length,localDriver:localDriver!==view.driver+'\n'?localDriver:undefined,extraDriver}:view;
-    }),prefs:Object.fromEntries(this.all("SELECT * FROM kv WHERE k<>'releaseState'").map(({k,v})=>[k,parse(v)])),
+    }),prefs,
       progress:this.progress(),active,exams:this.examList(),now:Date.now()};
   }
   history({id='',mode='',offset=0,limit=30,excludeSkipped=false}){
