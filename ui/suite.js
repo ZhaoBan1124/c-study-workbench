@@ -131,6 +131,10 @@ async function home(recent){
 let shelfKind='',pastWrong=false;
 function shelf(){
  const wrong=A.view==='wrong';
+ const reviewed=wrong&&A.bank.some(q=>{const v=A.stats[q.id];return v&&v.tries>v.wins});
+ const emptyTitle=!wrong?'这里还没有收藏':pastWrong?'还没有答错过的理论题':'暂时没有需要订正的题目';
+ const emptyNote=!wrong?'做题时可以用标题旁的星标收藏题目。':reviewed?
+   '已全部订正。选择“曾经出错”可以回顾这些题目。':'理论练习和模考中答错的理论题会出现在这里。';
  let all=A.all.filter(q=>wrong?(!q.lab&&A.stats[q.id]&&(pastWrong?A.stats[q.id].tries>A.stats[q.id].wins:!A.stats[q.id].ok)):A.stars.has(q.id));
  all.sort((a,b)=>(A.stats[b.id]?.recent||0)-(A.stats[a.id]?.recent||0));
  const qs=all.filter(q=>!shelfKind||(shelfKind==='code')===!!q.lab);
@@ -139,11 +143,11 @@ function shelf(){
  root.innerHTML=`<div class="scrollPage"><div class="wide shelf">${header(wrong?'错题本':'我的收藏',wrong?'只收录理论练习和模考中答错的理论题。答对后会从待订正列表移出。':'理论题和编程题的星标收藏都在这里。',wrong?choose('pastWrong',[[0,'待订正'],[1,'曾经出错']],+pastWrong,'错题范围'):'')}
  <div class="row spread shelfBar"><div class="seg" ${wrong?'hidden':''}>${filters.map(([k,n])=>act('shelfKind',n,'segBtn '+(shelfKind===k?'on':''),'data-filter="'+k+'"')).join('')}</div>
  ${th.length&&shelfKind!=='code'?act('practiceShelf',ic('Repeat2',16)+'理论专项练习','btn primary','data-scope="'+(wrong?'wrong':'stars')+'"'):''}</div>
- <section class="paper collection">${qs.length?qs.map(q=>qrow(q,`<span class="pill ${q.lab?'green':''}">${esc(localLabel(q.type))}</span>${favBtn(q.id)}`)).join(''):empty(wrong?'暂时没有需要订正的题目':'这里还没有收藏','做题时可以用标题旁的星标收藏题目。',wrong?'CircleCheck':'Star',act('nav','回到首页','btn primary','data-nav="home"'))}</section></div></div>`;
+ <section class="paper collection">${qs.length?qs.map(q=>qrow(q,`<span class="pill ${q.lab?'green':''}">${esc(localLabel(q.type))}</span>${favBtn(q.id)}`)).join(''):empty(emptyTitle,emptyNote,wrong?'CircleCheck':'Star',wrong?act('nav','继续理论练习','btn primary','data-nav="theory"'):act('nav','回到首页','btn primary','data-nav="home"'))}</section></div></div>`;
 }
 function charts(){
  const qs=getBank(false),programs=getBank(true),t=progress(qs),c=progress(programs);
- const item=(label,g,first)=>`<div class="paper statBlock"><div class="row spread"><h3>${label}</h3><span class="fine">${wording.attempts(g.attempt)}</span></div>
+ const item=(label,g)=>`<div class="paper statBlock"><div class="row spread wrap"><h3>${label}</h3><span class="fine">${wording.attempts(g.attempt,g.pass,g===c)}</span></div>
  <div class="row numbers"><div><strong>${g.done}<small> / ${g.count}</small></strong><span>已练习</span></div><div><strong>${g.win}</strong><span>${wording.recent(g===c)}</span></div><div><strong>${g.rate}</strong><span>${wording.overall(g===c)}</span></div></div></div>`;
  const groupBlock=(arr,code)=>`<section class="paper groupBlock"><h3>${code?'编程题通过进度':'题集掌握进度'}</h3>${code?'<p class="fine setExplain">同题在不同题集中共用进度，总计只算一次。</p>':''}${[...new Set(arr.map(q=>code?q.lab:q.group))].map(g=>{
     const local=code?setRows(arr,g).map(r=>r.question):arr.filter(q=>q.group===g),a=progress(local);
@@ -151,7 +155,7 @@ function charts(){
  }).join('')}</section>`;
  root.innerHTML=`<div class="scrollPage"><div class="wide">${header('学习统计','只统计实际作答的计分题。模考未答题、样例和自定义运行可在学习记录中查看。')}
  ${week()}
- <div class="launchGrid">${item('理论题',t,'答对')}${item('编程题',c,'通过')}</div>
+ <div class="launchGrid">${item('理论题',t)}${item('编程题',c)}</div>
  <div class="launchGrid alignStart">${groupBlock(qs,false)}<aside>${groupBlock(programs,true)}</aside></div></div></div>`;
 }
 actions.scratchpad=()=>route('open','@scratch');
@@ -180,7 +184,7 @@ async function route(dest,id='',origin=0,changeBank=null){
   let snap,recent,record,prepared;
   if(!await leaveAfter(async()=>{
       if(changeBank){await changeBank();await sync();close()}
-      snap=await api('summary');
+      snap=await api('summary',{resumePractice:dest==='theory'});
       if(dest==='home')recent=await api('history',{limit:4,excludeSkipped:true});
       if(dest==='learn')prepared=await prepareLearning(id);
       if(dest==='attempt'){
@@ -202,7 +206,10 @@ async function route(dest,id='',origin=0,changeBank=null){
    return await practice(A.bank.find(q=>q.group===id)?.id)
   }
   if(dest==='code')return await editor();
-  if(dest==='theory')return await practice();
+  if(dest==='theory'){
+    A.prefs.session=snap.session;
+    return await practice();
+  }
   if(dest==='attempt')return await practice('', 'attempt',false,record);
   if(dest==='exam')return await practice('','exam');
   if(dest==='retry'||dest==='theoryStars')return await practice('',dest==='retry'?'wrong':'stars',dest==='retry'&&pastWrong);

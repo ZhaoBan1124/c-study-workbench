@@ -21,7 +21,7 @@
 .learnGroup{margin-bottom:2px}
 .learnGroupName,.learnItem{width:100%;text-align:left;border-radius:7px;justify-content:flex-start;gap:9px;color:var(--sub)}
 .learnGroupName{padding:11px 8px}
-.learnGroupName b{font-size:14px;color:var(--ink);line-height:1.5}
+.learnGroupName b{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:14px;color:var(--ink);line-height:1.45;text-wrap:pretty}
 .learnGroupName small{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums}
 .learnGroupName .ic,.learnGroupName small{color:var(--muted);flex:none}
 .railNum{font:550 12px/1.4 var(--mono);color:var(--muted);flex:none}

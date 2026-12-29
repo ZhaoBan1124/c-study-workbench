@@ -1446,5 +1446,12 @@
   "这道题没有提交代码，不计入编程练习。": "No code was submitted. This item does not count as a coding attempt.",
   "原题号　{1}　·　原题分值 {2}": "Original item {1} · Original value {2}",
   "模考计分与未答记录": "Exam scores and unanswered items",
-  "每题等权，交卷后可查看换算过程。未答题单独记录，不计入练习或错题。": "Every question has equal weight. Review the calculation after submitting. Unanswered items do not count as attempts or mistakes."
+  "每题等权，交卷后可查看换算过程。未答题单独记录，不计入练习或错题。": "Every question has equal weight. Review the calculation after submitting. Unanswered items do not count as attempts or mistakes.",
+  "错题订正与章节进度": "Corrections and chapter progress",
+  "已全部订正。选择“曾经出错”可以回顾这些题目。": "You’ve corrected every mistake. Choose All past mistakes to review these questions.",
+  "还没有答错过的理论题": "No past mistakes yet",
+  "继续理论练习": "Continue with theory",
+  "订正后回到原章节即可查看新答案。统计页同时保留每次作答的记录。": "Return to the chapter to see your new answer. Stats still counts each graded attempt.",
+  "查看错题本": "Open Mistakes",
+  "理论练习和模考中答错的理论题会出现在这里。": "Theory questions you answer incorrectly in practice or exams will appear here."
 }

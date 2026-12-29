@@ -136,7 +136,7 @@ function rail(scroll=false){
    if(!items.length)return '';
    const open=term||(course&&W.only)||W.groups[W.side].has(i+1);
    const passed=all.filter(x=>course?done(x.key):A.stats[x.id]?.ok).length;
-   const name=`<span class="railNum">${course?pad(i+1):setName(i+1,enUI)}</span><b class="ellip">${g[0]}</b><small>${term||course&&W.only?items.length:passed+'/'+all.length}</small>${ic(open?'ChevronDown':'ChevronRight',14)}`;
+   const name=`<span class="railNum">${course?pad(i+1):setName(i+1,enUI)}</span><b>${esc(g[0])}</b><small>${term||course&&W.only?items.length:passed+'/'+all.length}</small>${ic(open?'ChevronDown':'ChevronRight',14)}`;
    const mapItem=x=>{
      const source=fromSet(x,i+1),shared=source!==x;
      const active=W.plan?.qid===x.id&&W.plan.origin===i+1;
@@ -147,7 +147,7 @@ function rail(scroll=false){
      pick(x.key,progressItem(x)+`<span>${esc(x.title)}</span>`+(W.stats.get(x.key)?.bookmark&&done(x.key)?ic('Bookmark',13,'accent'):''),
        'learnItem '+(!W.plan&&W.u===x?'active':''),`title="${esc(x.title)}" ${!W.plan&&W.u===x?'aria-current="page"':''}`):
      mapItem(x)).join('');
-   return `<div class="learnGroup">${act('courseGroup',name,'learnGroupName '+(course?'':'labSide'),`data-group="${i+1}" aria-expanded="${!!open}"`)}${rows}</div>`;
+   return `<div class="learnGroup">${act('courseGroup',name,'learnGroupName '+(course?'':'labSide'),`data-group="${i+1}" title="${esc(g[0])}" aria-expanded="${!!open}"`)}${rows}</div>`;
  };
  list.innerHTML=(course?chapters:labs).map(renderGroup).join('')||empty(course&&W.only?'没有匹配的书签':'没有匹配内容',course&&W.only?'可在课程标题旁添加书签。':'换个关键词再试。',W.only?'Bookmark':'Search');
  list.scrollTop=prev;

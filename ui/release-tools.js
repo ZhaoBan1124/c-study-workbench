@@ -137,10 +137,10 @@ export function connectCompanion(ctx){
  }
  function news(){
     body(t('本版更新','What’s new'),section(product()+' · v'+version,'Tag',
-      t('本次更新让模考分数和练习统计更易核对。','You can now check how your exam score and practice totals are calculated.'))+
-      section(t('每题等权','Equal weight'),'ListChecks',t('每份试卷满分 100 分。答题时可看到本题权重，交卷后可查看换算过程。','Every exam is worth 100 points. See each question’s weight as you work and the calculation when you submit.'))+
-      section(t('未答单独记录','Unanswered items'),'History',t('未答不得分，不再计入已练、答错或错题本。在学习记录中选择“模考未答”即可查看。','Unanswered items earn zero points and no longer count as attempts or mistakes. Choose Unanswered on exams in History to find them.'))+
-      section(t('保留历史成绩','Past scores are preserved'),'BookOpen',t('旧试卷的成绩保持不变。未答题不会覆盖上一次作答的结果。','Your past scores stay the same. Skipping a question leaves your last attempt intact.'))+
+      t('订正错题后，原章节的答案和答题卡会一起更新。','After a correction, the original chapter and its answer sheet reflect the new answer.'))+
+      section(t('按题看进度','Progress by question'),'ListChecks',t('章节页按每题最近一次判分显示结果，尚未提交的答案保留原样。','The chapter shows the most recent grade for each question. Work you have not submitted stays as you left it.'))+
+      section(t('按次看统计','Stats by attempt'),'History',t('答错再订正会留下两次作答记录。统计页会同时显示累计作答和答对次数。','An incorrect answer followed by a correction counts as two attempts. Stats shows both the total and the number correct.'))+
+      section(t('完整章节名','Full chapter titles'),'BookOpen',t('课程目录中的长标题会自动换行。错题本清空后也能找到以前订正过的题。','Long titles wrap in the course list. Once you finish reviewing, you can still find corrected questions in All past mistakes.'))+
       footer(action('history',t('全部版本','Release history'),'Clock3','csQuiet')+action('close',t('知道了','Got it'),'Check','csPrimary','data-start')),'news');
  }
  function tour(step=0){

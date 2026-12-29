@@ -91,6 +91,7 @@ function answerSheet(){
  ${bar(paper?paper.right:answeredN,paper?.originalCount??total)}
  ${paper?examSheet(paper):`<div class="row spread sheetCount"><span>已答 <b>${answeredN}</b> / ${total}</span><span>${exam||batch()?wording.remaining(total-answeredN):`正确率 <b>${good+bad?pct(good,good+bad)+'%':'—'}</b>`}</span></div>`}
  ${exam?`<div class="sheetRule">${wording.examRule(total)}</div>`:''}
+ ${!exam&&!paper&&good+bad?`<div class="sheetRule practiceBasis">${wording.practiceBasis(good,good+bad)}</div>`:''}
  <div class="divider"></div>
  <div class="row spread"><h3>答题卡</h3>${pages>1?`<div class="row pageArrows">${tool('sheetPrev','ChevronLeft','上一页题号','',gridPage?'':'disabled')}<span>${gridPage+1}/${pages}</span>${tool('sheetNext','ChevronRight','下一页题号','',gridPage+1<pages?'':'disabled')}</div>`:`<span class="fine">${wording.questions(total)}</span>`}</div>
  <div class="gridNum">${ids.slice(from,from+30).map((id,i)=>{
@@ -263,7 +264,7 @@ actions.gradeNow=async el=>{
  answerBusy=true;el.disabled=true;root.inert=true;modal.inert=true;
  try{
    await Promise.all([...A.saving]);
-   const r=await api('answer/set',{rows});
+   const r=await api('answer/set',{rows,scope:session.scope});
    updateProgress(r.progress);Object.assign(session.shown,r.results);
    close();stash();paint(true);
    const keys=Object.values(r.results);
