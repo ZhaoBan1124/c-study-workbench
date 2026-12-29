@@ -18,6 +18,13 @@ function legacyAnswer(q,raw){
  const values=raw.map(x=>q.type==='判断题'?(x?'T':'F'):String.fromCharCode(65+Number(x)));
  return q.type==='多选题'?values:values[0]||'';
 }
+// Earlier Workbench theory papers used FAIL for both wrong and missing responses.
+// An explicit false or zero is a real answer, including the first choice.
+function legacyExamVerdict(q,result,value){
+ if(result!=='FAIL'&&result!=='WA')return verdict(result);
+ const missing=Array.isArray(value)?!value.length||value.some(x=>!x.trim()):!value.trim();
+ return missing?'SKIP':'WA';
+}
 const settings=p=>{
  const [width,height]=String(p.window).split('x').map(Number);
  const display={mode:width&&height?'custom':p.window||'auto',width:width||1280,height:height||800,
@@ -67,7 +74,7 @@ export function convertWorkbench(snapshot,study){
      ex.answers[q.id]=legacyAnswer(q,e.answers[i]);
      if(e.flags?.[i])ex.flags.push(q.id);
      if(finished){
-       const status=verdict(e.results[i]);ex.keys[q.id]=status;
+       const status=legacyExamVerdict(q,e.results[i],ex.answers[q.id]);ex.keys[q.id]=status;
        if(status==='AC')ex.right++;
        if(status==='SKIP')ex.skips++;
        if(q.lab)ex.codeResults[q.id]={passed:e.records?.[i]?.passed||0,total:e.records?.[i]?.total||0,log:e.records?.[i]?.log||''};
@@ -83,9 +90,10 @@ export function convertWorkbench(snapshot,study){
       const id=paper(row,when,true);for(const a of batch)a[10]=id;batch=[];continue;
    }
    const q=byId.get(key);if(!q)continue;
-   const result=verdict(code),mode=kind==='exam-item'?'exam':kind==='quiz'?'practice':kind==='lesson'?'lesson':kind;
-   const correct=['exam','practice','judge','lesson'].includes(mode)?+(result==='AC'):null;
+   const mode=kind==='exam-item'?'exam':kind==='quiz'?'practice':kind==='lesson'?'lesson':kind;
    const value=q.lab?String(row.source||''):legacyAnswer(q,row.answer);
+   const result=mode==='exam'?legacyExamVerdict(q,code,value):verdict(code);
+   const correct=result!=='SKIP'&&['exam','practice','judge','lesson'].includes(mode)?+(result==='AC'):null;
    const extra=q.lab&&row.source!=null?deflateRawSync(Buffer.from(json({verdict:result,mode,passed:row.passed||0,total:row.total||0,
        log:row.log||'',ms:row.ms||0,cases:[{name:'1',input:row.input||'',output:row.expected||'',stdout:row.firstOutput||'',stderr:'',verdict:result,ms:row.ms||0,source:'custom'}]}))).toString('base64'):null;
    const hist=[out.history.length+1,q.id,mode,when,json(value),correct,result,Number(row.ms)||0,row.passed??null,row.total??null,null,extra];

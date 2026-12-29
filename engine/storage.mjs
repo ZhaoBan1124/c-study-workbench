@@ -1,6 +1,6 @@
 import {parseLibrary,courseItem,storedCourseItem,scratchpad,InputError} from './library.mjs';
 import {table,capture,replaceTables,plain,requireData,isRow,validateTables,profileSession} from './companion.mjs';
-import {examPool,programPool,balancedPick} from './exam-pool.mjs';
+import {examPool,programPool,balancedPick,examScore} from './exam-pool.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -179,7 +179,9 @@ export class Study {
       'CREATE INDEX IF NOT EXISTS attempt_q ON attempts(qid,id DESC)',
       // A per-question boundary hides prior results from progress, never from the attempt log.
       'CREATE TABLE IF NOT EXISTS progress_resets(qid TEXT PRIMARY KEY,through_id INTEGER NOT NULL)',
-      'CREATE TEMP VIEW IF NOT EXISTS current_attempts AS SELECT a.* FROM attempts a LEFT JOIN progress_resets r ON r.qid=a.qid WHERE a.id>COALESCE(r.through_id,0)',
+      // RC 2 stored unanswered items with ok=0. Preserve the complete audit trail and
+      // ignore these rows before computing counts or finding the latest scored try.
+      "CREATE TEMP VIEW IF NOT EXISTS current_attempts AS SELECT a.* FROM attempts a LEFT JOIN progress_resets r ON r.qid=a.qid WHERE a.id>COALESCE(r.through_id,0) AND a.verdict<>'SKIP'",
       "CREATE TABLE IF NOT EXISTS learning(lesson TEXT PRIMARY KEY,draft TEXT NOT NULL DEFAULT '{}',choice INTEGER,quiz INTEGER NOT NULL DEFAULT 0,passed INTEGER NOT NULL DEFAULT 0,bookmark INTEGER NOT NULL DEFAULT 0,updated INTEGER NOT NULL)",
       'CREATE TABLE IF NOT EXISTS learning_plan(qid TEXT PRIMARY KEY,plan TEXT NOT NULL)',
       'CREATE TABLE IF NOT EXISTS learning_order(qid TEXT PRIMARY KEY,steps TEXT NOT NULL)',
@@ -574,18 +576,28 @@ export class Study {
     }),prefs:Object.fromEntries(this.all("SELECT * FROM kv WHERE k<>'releaseState'").map(({k,v})=>[k,parse(v)])),
       progress:this.progress(),active,exams:this.examList(),now:Date.now()};
   }
-  history({id='',mode='',offset=0,limit=30}){
+  history({id='',mode='',offset=0,limit=30,excludeSkipped=false}){
     limit=Math.min(100,Math.max(1,Number(limit)||30));offset=Math.max(0,Number(offset)||0);
     let where=' WHERE 1=1',args=[];
     if(id){where+=' AND qid=?';args.push(id)}
-    if(mode){where+=' AND mode=?';args.push(mode)}
+    if(mode==='unanswered')where+=" AND mode='exam' AND verdict='SKIP'";
+    else{
+      if(mode){where+=' AND mode=?';args.push(mode)}
+      if(mode==='exam'||excludeSkipped)where+=" AND verdict<>'SKIP'";
+    }
     const count=this.one('SELECT COUNT(*) AS n FROM attempts'+where,...args).n;
     const items=this.all('SELECT id,qid,mode,ts,ok,verdict,ms,passed,total,exam FROM attempts'+where+' ORDER BY id DESC LIMIT ? OFFSET ?',...args,limit,offset);
+    for(const item of items)if(item.verdict==='SKIP')item.ok=null;
     return {items,count};
   }
   detail(id){
     const row=this.one('SELECT * FROM attempts WHERE id=?',Number(id));
     valid(row,'找不到这条记录。');row.answer=parse(row.answer);
+    if(row.verdict==='SKIP')row.ok=null;
+    if(row.mode==='exam'&&row.exam){
+      const record=this.one('SELECT info FROM exams WHERE id=? AND finished=1',row.exam);
+      if(record){const ex=parse(record.info);row.examCount=ex.originalCount??ex.ids.length}
+    }
     if(row.details)row.details=parse(inflateRawSync(row.details).toString('utf8'));
     if(this.one('SELECT 1 FROM progress_resets WHERE qid=? AND through_id>=?',row.qid,row.id))row.beforeReset=true;
     return row;
@@ -684,10 +696,10 @@ export class Study {
         const ok=!skip&&(q.lab?result.verdict==='AC':correct(q,v)===true);
         if(ok)ex.right++;if(skip)ex.skips++;
         ex.keys[id]=skip?'SKIP':ok?'AC':result?.verdict||'WA';
-        const attempt=this.record(id,'exam',v??'',ok,ex.keys[id],result?.ms||0,q.lab?result?.passed||0:null,q.lab?result?.total??(q.samples.length+q.tests.length):null,ex.id,result);
+        const attempt=this.record(id,'exam',v??'',skip?null:ok,ex.keys[id],result?.ms||0,q.lab?result?.passed||0:null,q.lab?result?.total??(q.samples.length+q.tests.length):null,ex.id,result);
         if(q.lab)ex.codeResults[id]={attempt,passed:result?.passed||0,total:q.samples.length+q.tests.length,log:result?.log?.slice(0,3000)||''};
       }
-      ex.score=+(100*ex.right/ex.ids.length).toFixed(1);
+      ex.score=examScore(ex.right,ex.ids.length);
       this.run('UPDATE exams SET info=?,finished=1 WHERE id=?',txt(ex),ex.id);
       if(timeout)this.set('pendingResult',ex.id);
       return ex;

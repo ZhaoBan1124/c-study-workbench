@@ -42,3 +42,13 @@ export function balancedPick(ids,count,type,shuffle){
  // Keep each type together in the final paper, so the keyboard controls stay predictable.
  return picked.sort((a,b)=>String(type(a)).localeCompare(String(type(b))));
 }
+
+// Never add rounded item scores. Keep the original denominator after a library is removed.
+export function examScore(right,total){
+ return Math.round(right*1000/total)/10;
+}
+export function examTotals(paper){
+ const total=paper.originalCount??paper.count??paper.ids.length;
+ const {right,skips=0}=paper,answered=total-skips;
+ return {total,answered,right,wrong:answered-right,skips};
+}
