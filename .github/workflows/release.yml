@@ -1,12 +1,18 @@
-name: Windows RC checks
+name: Windows release candidate
 on:
   push:
     branches: [test]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified v3.0.0-rc.2 prerelease from test'
+        type: boolean
+        default: false
+        required: false
 
 permissions: {}
 concurrency:
-  group: windows-rc-test
+  group: windows-candidate-test
   cancel-in-progress: false
 
 jobs:
@@ -16,6 +22,8 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Check out reviewed source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -42,16 +50,137 @@ jobs:
         run: npm test
       - name: Test the offline interface
         run: npm run test:ui
+      - name: Check each reference answer and lesson with the bundled compiler
+        run: node tests/course.mjs
       - name: Build the offline installer and portable archive
         shell: pwsh
         run: ./scripts/build.ps1
       - name: Check the installer, application files, repair and bundled compiler
         shell: pwsh
         run: ./tests/desktop.ps1
-      - name: Confirm the RC build is local to this job
-        shell: pwsh
+      - name: Transfer just the verified outputs to the signing job
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && steps.version.outputs.version == '3.0.0-rc.2'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-candidate
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            release/C-Study-Workbench-v${{ steps.version.outputs.version }}-Setup-x64.exe
+            release/C-Study-Workbench-v${{ steps.version.outputs.version }}-Windows-x64.zip
+            release/SHA256SUMS.txt
+            release/APP-SHA256SUMS.txt
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0-rc.2' && github.ref == 'refs/heads/test' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Check the branch and leave all existing releases untouched
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $names = @(Get-ChildItem -LiteralPath release -File)
-          if ($names.Count -ne 4) { throw 'Unexpected candidate inventory.' }
-          if ((Get-Content -LiteralPath release/APP-SHA256SUMS.txt).Count -ne 34) { throw 'Unexpected application contents.' }
-          Write-Output 'Candidate verified. No tags, release or public download were created.'
+          set -euo pipefail
+          test "$VERSION" = "3.0.0-rc.2"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/test" --jq .object.sha)" = "$GITHUB_SHA"
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" --jq '.[].ref')
+          if grep -Fxq "refs/tags/v$VERSION" <<< "$tags"; then
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download the checked release files
+        if: steps.gate.outputs.publish == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-candidate
+          path: release
+      - name: Validate both manifests and recover the main executable for signing
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          cd release
+          test "$(find . -type f | wc -l)" -eq 4
+          test "$(wc -l < SHA256SUMS.txt)" -eq 3
+          test "$(wc -l < APP-SHA256SUMS.txt)" -eq 47
+          base="C-Study-Workbench-v$VERSION"
+          for f in "$base-Setup-x64.exe" "$base-Windows-x64.zip" APP-SHA256SUMS.txt; do
+            test -f "$f"
+            test "$(sha256sum "$f")" = "$(grep -F "  $f" SHA256SUMS.txt)"
+          done
+          unzip -p "$base-Windows-x64.zip" CStudyWorkbench.exe > CStudyWorkbench.exe
+          test "$(sha256sum CStudyWorkbench.exe)" = "$(grep -F '  CStudyWorkbench.exe' APP-SHA256SUMS.txt | grep -Fv '.config')"
+      - name: Install pinned Cosign
+        if: steps.gate.outputs.publish == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: Sign and verify the files using the workflow identity
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          cd release
+          base="C-Study-Workbench-v$VERSION"
+          identity="https://github.com/$GITHUB_WORKFLOW_REF"
+          for f in "$base-Setup-x64.exe" "$base-Windows-x64.zip" CStudyWorkbench.exe SHA256SUMS.txt APP-SHA256SUMS.txt; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+            cosign verify-blob --bundle "$f.sigstore.json" --certificate-identity "$identity" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$f"
+          done
+      - name: Attest the distribution and embedded application
+        if: steps.gate.outputs.publish == 'true'
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            release/C-Study-Workbench-v${{ needs.build.outputs.version }}-Setup-x64.exe
+            release/C-Study-Workbench-v${{ needs.build.outputs.version }}-Windows-x64.zip
+            release/CStudyWorkbench.exe
+            release/SHA256SUMS.txt
+            release/APP-SHA256SUMS.txt
+      - name: Publish the signed prerelease
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/test" --jq .object.sha)" = "$GITHUB_SHA"
+          cd release
+          base="C-Study-Workbench-v$VERSION"
+          cp "$BUNDLE" provenance.json
+          gh attestation verify "$base-Setup-x64.exe" --repo "$GITHUB_REPOSITORY" \
+            --bundle provenance.json --source-ref refs/heads/test --source-digest "$GITHUB_SHA"
+          files=("$base-Setup-x64.exe" "$base-Windows-x64.zip" SHA256SUMS.txt APP-SHA256SUMS.txt provenance.json)
+          for f in "$base-Setup-x64.exe" "$base-Windows-x64.zip" CStudyWorkbench.exe SHA256SUMS.txt APP-SHA256SUMS.txt; do
+            files+=("$f.sigstore.json")
+          done
+          gh release create "v$VERSION" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --latest=false --title "C Study Workbench v$VERSION" \
+            --notes "Windows x64 · Release candidate
+
+          **简体中文**
+
+          - 内置 72 课、319 道理论题和 114 道编程及函数题。自由编程支持独立保存代码、输入和笔记。
+          - 安装时自动创建 C Study Workbench 子目录。换目录时可选择迁移原账号和资料，旧数据保留。
+          - 推荐下载 Setup-x64.exe。已有 WebView2 和 .NET Framework 4.8 时，也可完整解压 Windows-x64.zip 使用。
+
+          **English**
+
+          - Study offline with 72 lessons, 319 theory questions and 114 programming exercises. The scratchpad keeps your code, test input and notes.
+          - Setup creates a C Study Workbench subfolder. Copy accounts to a new location or start fresh. The originals stay in place.
+          - Choose Setup-x64.exe for an offline installation. The portable Windows-x64.zip requires WebView2 and .NET Framework 4.8.
+
+          [使用说明 / Guide](https://github.com/ZhaoBan1124/c-study-workbench/blob/v$VERSION/README.md) · [内容与署名 / Materials](https://github.com/ZhaoBan1124/c-study-workbench/blob/v$VERSION/CONTENT_NOTICE.md)"
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isPrerelease,isDraft,assets \
+            --jq 'select(.isPrerelease and (.isDraft | not) and (.assets | length == 10)) | .isPrerelease' | grep -Fx true
