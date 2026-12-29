@@ -6,7 +6,7 @@ import {english as isEnglish} from './locale.mjs';
 import {revealAnswer} from './motion.js';
 import {wording} from './locale.mjs';
 import {label as localLabel} from './locale.mjs';
-import {closePaperCode,writePaperCode,codeQuestion,configurePaper,collectExam,setupFields,examNote,refreshExam,prepareExamPicker} from './paper.js';
+import {closePaperCode,writePaperCode,codeQuestion,examWeight,examSheet,resultDetails,configurePaper,collectExam,setupFields,examNote,refreshExam,prepareExamPicker} from './paper.js';
 import {A,resetTool,dismissRail,$,$$,act,ic,esc,tool,actions,inputs,root,modal,choose,pref,savePref,dialog,close,api,toast,drawNav,sync,pct,dateStr,bar,empty,listTitle,span,status,stateIcon,badge,rich,highlight,favBtn,updateProgress,timeStr,catchUI} from './ui.js';
 import {history,summary,labelOf,historyCursor} from './reports.js';
 
@@ -88,8 +88,9 @@ function answerSheet(){
  let from=gridPage*30;
  return `<aside id="sheet"><section class="paper sheetInside">
  <div class="sheetTop row spread"><h3>${paper?'本次得分':exam?'考试进度':'练习进度'}</h3><strong class="accent">${paper?paper.score+' 分':pct(answeredN,total)+'%'}</strong></div>
- ${bar(paper?good:answeredN,total)}
- <div class="row spread sheetCount"><span>已答 <b>${answeredN}</b> / ${total}</span><span>${exam||batch()?wording.remaining(total-answeredN):`正确率 <b>${paper?pct(good,total)+'%':good+bad?pct(good,good+bad)+'%':'—'}</b>`}</span></div>
+ ${bar(paper?paper.right:answeredN,paper?.originalCount??total)}
+ ${paper?examSheet(paper):`<div class="row spread sheetCount"><span>已答 <b>${answeredN}</b> / ${total}</span><span>${exam||batch()?wording.remaining(total-answeredN):`正确率 <b>${good+bad?pct(good,good+bad)+'%':'—'}</b>`}</span></div>`}
+ ${exam?`<div class="sheetRule">${wording.examRule(total)}</div>`:''}
  <div class="divider"></div>
  <div class="row spread"><h3>答题卡</h3>${pages>1?`<div class="row pageArrows">${tool('sheetPrev','ChevronLeft','上一页题号','',gridPage?'':'disabled')}<span>${gridPage+1}/${pages}</span>${tool('sheetNext','ChevronRight','下一页题号','',gridPage+1<pages?'':'disabled')}</div>`:`<span class="fine">${wording.questions(total)}</span>`}</div>
  <div class="gridNum">${ids.slice(from,from+30).map((id,i)=>{
@@ -143,7 +144,7 @@ function questionBody(q){
  ${!exam&&!done&&!batch()&&(q.discussion||q.type==='多选题'||q.type==='填空题')?act('answer',q.discussion?'查看讨论':'提交答案','btn primary submitAns',!canSubmit||frozen?'disabled':''):''}
  ${act('next',last?(exam?'交卷':paper?'返回结果':batch()&&pending().length?'统一判分':'练习小结'):'下一题'+ic('ChevronRight',16),'btn '+(done||exam||batch()&&last?'primary':''))}`;
  return `<article id="question" class="paper question">
- <div class="qHead row spread"><div class="row"><span class="qNo">${esc(q.no)}</span><span class="pill">${esc(localLabel(q.type))}</span><span class="fine">${wording.points(q.points)}</span>${q.discussion?'<span class="pill amber">讨论题</span>':''}</div>
+ <div class="qHead row spread"><div class="row wrap"><span class="qNo">${esc(q.no)}</span><span class="pill">${esc(localLabel(q.type))}</span>${exam||paper||session.examCount?examWeight(paper?.originalCount??session.examCount??session.ids.length):`<span class="fine">${wording.points(q.points)}</span>`}${q.discussion?'<span class="pill amber">讨论题</span>':''}</div>
  <div class="row">${exam?resetTool('exam',q.id):(A.stats[q.id]||A.progress.seen?.includes(q.id)||!paper&&!inHistory&&(done||getValue(q.id)!=null)?resetTool('theory',q.id):'')}${!exam?tool('theoryNote','NotebookPen','题目笔记'):''}${!exam?favBtn(q.id):''}${!exam?tool('source','Info','查看来源'):''}</div></div>
  <div class="qScroll">
  <div class="qStem">${rich(q.stem)}</div>
@@ -319,7 +320,7 @@ actions.theoryNote=async()=>{
  el.focus({preventScroll:true});
 };
 actions.source=()=>{
- const q=current();dialog('题目来源',`<div class="about"><h3>${esc(q.source)}</h3><p>原题号　${esc(q.no)}　·　${wording.points(q.points)}</p><p>作者　${esc(q.author)}</p><p>${sourceNote(q)}</p><p>复习解析在本地使用，练习记录只写入本机。</p></div><div class="dialogFoot">${act('close','确定','btn primary')}</div>`)
+ const q=current();dialog('题目来源',`<div class="about"><h3>${esc(q.source)}</h3><p>原题号　${esc(q.no)}　·　原题分值 ${wording.points(q.points)}</p><p>作者　${esc(q.author)}</p><p>${sourceNote(q)}</p><p>复习解析在本地使用，练习记录只写入本机。</p></div><div class="dialogFoot">${act('close','确定','btn primary')}</div>`)
 };
 actions.restart=()=>{close();reset(session.group,session.type,session.scope,session.random);session.fresh=true;stash();paint();toast('已重开本轮练习，历史记录保留')};
 function regroup(g=session.group,t=session.type,r=session.random){reset(g,t,session.scope,r);stash();paint()}
@@ -401,15 +402,16 @@ function tick(){
  if(ms<=0&&!timeoutWorking)submitExam(true).catch(catchUI);
 }
 function summaryPanel(r){
- return `<div class="reportTop"><div><div class="row"><h2>模拟考试结果</h2>${r.timeout?'<span class="pill amber">到时交卷</span>':''}</div><p class="fine">${wording.elapsed(dateStr(r.start),timeStr(r.ended-r.start),r.right,r.originalCount??r.ids.length,r.skips)}</p></div><div class="scoreNum">${r.score}<small> 分</small></div></div>
- ${r.originalCount?'<p class="fine">已删除的题目不再展示，原考试成绩保留。</p>':''}
+ return `<div class="reportTop"><div><div class="row"><h2>模拟考试结果</h2>${r.timeout?'<span class="pill amber">到时交卷</span>':''}</div><p class="fine">${wording.elapsed(dateStr(r.start),timeStr(r.ended-r.start))}</p></div><div class="scoreNum">${r.score}<small> 分</small></div></div>
+ ${resultDetails(r)}
+ ${r.originalCount>r.ids.length?'<p class="fine">已删除的题目不再展示，原考试成绩保留。</p>':''}
  <div class="reportGrid">${r.ids.map((id,i)=>{const q=A.byId.get(id);return act('examAt',`<span class="nbtn ${r.keys[id]==='AC'?'good':r.keys[id]==='SKIP'?'skipped':'bad'}">${i+1}</span><strong class="ellip">${esc(listTitle(q))}</strong>${badge(r.keys[id],false,!q.lab)}${ic('ChevronRight',15)}`,'reportRow','data-number="'+i+'" data-exam="'+r.id+'"')}).join('')}</div>`;
 }
 function examHome(result=null){
  closePaperCode();
  reportId=result?.id||0;
  clearTimeout(autoTimer);exam=null;paper=null;A.locked=false;setNav('exam');
- const historyList=A.exams.length?A.exams.map(v=>act('seeExam',`<div><b>${dateStr(v.start)}</b><small>答对 ${v.right}/${v.count} 题　·　${timeStr(v.ended-v.start)}</small></div><strong>${v.score} <small>分</small></strong>${ic('ChevronRight',16)}`,'examLink','data-id="'+v.id+'"')).join(''):empty('暂无模考记录','交卷后可按题查看作答和解析。','History');
+ const historyList=A.exams.length?A.exams.map(v=>act('seeExam',`<div><b>${dateStr(v.start)}</b><small>${wording.examHistory(v.right,v.count,v.skips??0)}</small><small>${timeStr(v.ended-v.start)}</small></div><strong>${v.score} <small>分</small></strong>${ic('ChevronRight',16)}`,'examLink','data-id="'+v.id+'"')).join(''):empty('暂无模考记录','交卷后可按题查看作答和解析。','History');
  const note=`<div class="examNote">${ic('Info',17)}<div>${examNote()}</div></div>`;
  root.innerHTML=`<div class="scrollPage"><div class="wide">
  <div class="pagehead"><div><h1>模拟考试</h1><p>可选理论、编程或混合试卷，交卷后统一评分。</p></div>${result?act('newExamPage',ic('Plus')+'新建模考','btn primary'):''}</div>
@@ -521,7 +523,7 @@ actions.reviewQ=async el=>{
 function openAttempt(row){
  close();clearTimeout(autoTimer);exam=null;paper=null;A.locked=false;reportId=0;
  const id=row.qid;
- session={scope:'attempt',ids:[id],pos:0,rid:row.id,ts:row.ts,archived:!!row.beforeReset,
+ session={scope:'attempt',ids:[id],pos:0,rid:row.id,ts:row.ts,examCount:row.examCount,archived:!!row.beforeReset,
     shown:row.beforeReset?{}:{[id]:row.verdict},values:row.beforeReset?{}:{[id]:row.answer},peek:{}};
  gridPage=0;setNav('records');paint();
 }

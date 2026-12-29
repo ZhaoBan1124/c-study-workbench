@@ -1,7 +1,7 @@
 // Exam-only controls. No practice draft or assistance is mounted in an exam.
 import {A,$,$$,act,actions,savePref,tool,ic,esc,badge,highlight,rich,resetTool,catchUI,toast} from './ui.js';
 import {english as en,label,wording,serviceText} from './locale.mjs';
-import {examPool,programPool} from '../engine/exam-pool.mjs';
+import {examPool,programPool,examTotals} from '../engine/exam-pool.mjs';
 import {setName,allSources} from './collections.mjs';
 import {createCodeEditor,disposeCodeEditor} from './editing.js';
 import {EditorView,keymap,placeholder} from '@codemirror/view';
@@ -104,8 +104,30 @@ export function prepareExamPicker(){
  refreshExam();
 }
 export const examNote=()=>t(
- '各题型轮流随机抽取，重复题只出一次。题量不足时按可用数量出卷，讨论题不参加。每题等权，共 100 分。暂离后计时继续，交卷或到时统一评分。编程按本地用例全部通过计分，错题本只收录理论题。',
- 'Questions are drawn at random across the selected types, with no duplicates or discussion items. The exam uses up to the requested count. All items have equal weight out of 100. The clock keeps running while you are away. The entire paper is graded on submission or timeout. Code must pass every local test. Only theory goes into Mistakes.');
+ '满分 100 分，每题等权。得分按答对题数 ÷ 总题数 × 100 计算，最后保留一位小数。未答不得分，单独记录，不计入练习或错题。编程题须通过全部本地测试。各题型轮流随机抽题，去重并排除讨论题，数量不足时按实际题数出卷。暂离后计时继续，到时自动交卷。',
+ 'Every question has equal weight. Divide the number correct by the total, multiply by 100 and round the final score to one decimal place. Unanswered items earn no points and are tracked separately from attempts and mistakes. Code must pass all local tests. Random selection rotates through types, omits duplicates and discussion items, and stops when the pool runs out. The timer keeps running while you are away. Your exam is submitted when time runs out.');
+
+export function examWeight(total){
+ return `<span class="itemWeight">${t('本题权重','Weight')} 1/${total}</span>`;
+}
+function scoreLine(paper){
+ const {right,total}=examTotals(paper);
+ // Older Workbench reports used whole points. Always show the saved score.
+ const sign=right*100===paper.score*total?'=':'≈';
+ return `<span class="scoreLine">${right} ÷ ${total} × 100 ${sign} ${wording.points(paper.score)}</span>`;
+}
+export function resultDetails(paper){
+ const {total,answered,right,wrong,skips}=examTotals(paper);
+ const cells=[[t('已答','Answered'),answered+' / '+total],[t('答对','Correct'),right],[t('答错','Incorrect'),wrong],[t('未答','Unanswered'),skips]];
+ return `<div class="scoreDetails">${cells.map(([title,n])=>`<span>${title}<b>${n}</b></span>`).join('')}</div>
+ <div class="scoreRule">${scoreLine(paper)}<span>${paper.legacy?t('原试卷按整数计分','Original score rounded to whole points'):t('每题等权，最后保留一位小数','Equal weight, rounded once to one decimal place')}</span></div>`;
+}
+export function examSheet(paper){
+ const {total,answered,right,wrong,skips}=examTotals(paper);
+ return `<div class="sheetCount row spread"><span>${t('已答','Answered')} <b>${answered}</b> / ${total}</span><span>${t('未答','Unanswered')} <b>${skips}</b></span></div>
+ <div class="sheetCount row spread"><span>${t('答对','Correct')} <b>${right}</b></span><span>${t('答错','Incorrect')} <b>${wrong}</b></span></div>
+ <div class="sheetRule">${scoreLine(paper)}</div>`;
+}
 export function codeQuestion(q,ex,review,pos){
  const footer=`<footer class="answerFoot"><div class="row">
  ${review?'':act('flag',ic('Flag',16)+(ex.flags.includes(q.id)?t('已标记','Flagged'):t('标记此题','Flag')),'btn '+(ex.flags.includes(q.id)?'tint':''))}
@@ -113,10 +135,10 @@ export function codeQuestion(q,ex,review,pos){
  ${act('next',pos+1===ex.ids.length?(review?t('返回结果','Results'):t('交卷','Submit exam')):t('下一题','Next')+ic('ChevronRight',16),'btn primary')}</div></footer>`;
  const info=ex.codeResults?.[q.id],ans=ex.answers[q.id]||'';
  const panel=review?`<div class="paperReview">${badge(ex.keys[q.id])}
- ${info?' <span class="fine">'+info.passed+' / '+info.total+'</span>':''}
+ ${info&&ex.keys[q.id]!=='SKIP'?' <span class="fine">'+info.passed+' / '+info.total+'</span>':''}
  ${info?.log?'<pre>'+esc(serviceText(info.log))+'</pre>':''}
  ${info?.attempt&&ans.trim()?act('detail',t('判题详情','Test details'),'link','data-id="'+info.attempt+'"'):''}
- <h3>${t('我的代码','Your code')}</h3>${ans?highlight(ans,true):'—'}
+ <h3>${t('我的代码','Your code')}</h3>${ans.trim()?highlight(ans,true):'—'}
  <h3>${t('参考解析','Explanation')}</h3><p class="textNote">${esc(q.explanation)}</p>
  ${highlight(q.reference,true)}</div>`:
  `<div class="paperEditor"><div class="row spread paperEditorTools"><b>C17</b>
@@ -124,7 +146,7 @@ export function codeQuestion(q,ex,review,pos){
  <div class="row">${wrapButton()}${tool('saveExamCode','Save',t('保存作答','Save answer'))}</div></div>
  <div id="examEditor"></div><span id="examBytes" class="fine" role="status"></span></div>`;
  return `<article id="question" class="paper question codePaper">
- <div class="qHead row spread"><div class="row wrap"><span class="pill">${esc(label(q.type))}</span><h3>${esc(q.no+' '+q.title)}</h3></div>
+ <div class="qHead row spread"><div class="row wrap"><span class="pill">${esc(label(q.type))}</span>${examWeight(ex.originalCount??ex.ids.length)}<h3>${esc(q.no+' '+q.title)}</h3></div>
  ${review?'':resetTool('exam',q.id)}</div>
  <div class="paperSplit"><section class="qScroll">
  ${rich(q.task)}

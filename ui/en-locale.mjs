@@ -17,15 +17,16 @@ export const wording={
  remaining:n=>n===0?'All answered':`${n} left`,
  points:n=>count(n,'pt'),
  files:n=>count(n,'file'),
- elapsed:(started,time,k,n,skipped)=>`${started} · ${time} elapsed · ${k} of ${n} correct · ${skipped} unanswered`,
+ elapsed:(started,time)=>`${started} · ${time} elapsed`,
+ examRule:n=>`Equal weight. Score = correct answers ÷ ${n} × 100, rounded once to one decimal place.`,
+ examHistory:(right,total,skips)=>`${right}/${total} correct · ${skips} unanswered`,
  examSize:(available,taken)=>`${available} available · ${questions(taken)} selected`,
  examLength:(n,minutes)=>`${questions(n)} · ${minutes} min`,
  resume:(n,k,end)=>`You’ve answered ${k} of ${questions(n)}. The deadline is ${end}.`,
  submit:(k,n,flags)=>{
     const left=n-k;
-    const remaining=left?`You’ve answered ${k} of ${questions(n)}. ${left===1?'The remaining question counts':'The remaining '+questions(left)+' count'} as incorrect.`:
-        n===1?'You’ve answered the only question.':`You’ve answered all ${questions(n)}.`;
-    return remaining+(flags?` You flagged ${questions(flags)} for review.`:'')+' Submit now to see your score?';
+    const remaining=left?` ${left} unanswered. Unanswered items earn zero points and do not count as attempts or mistakes.`:'';
+    return `You’ve answered ${k} of ${questions(n)}.`+remaining+(flags?` You flagged ${questions(flags)} for review.`:'')+' Submit now to see your score?';
  },
  imported:(n,k,u=0)=>`Added ${questions(n)}.`+(k?` Skipped ${count(k,'duplicate')}.`:'')+(u?` Added ${count(u,'explanation')}.`:''),
  history:n=>count(n,'record'),
@@ -102,7 +103,7 @@ export const userGuide=[
     ['Build your paper','Choose theory, coding or both. Select the sets, types and number of items for each section. Duplicate and discussion items are excluded. Code answers are kept separate from your regular drafts.'],
     ['Mark items to revisit','Flag a question to find it later on your answer sheet. Clear answer removes only your current response. You can answer it again before submitting.'],
     ['Take a break if you need one','Use the back arrow to leave. Choose Resume exam to return to the same answer. The clock keeps running while you read this guide, close the window or switch accounts.'],
-    ['Review your results','Submit when you’re ready. C Study grades the exam automatically if time runs out. Unanswered items earn no points. Code must pass all local tests. Open any item on the score report to review your answer.']
+    ['Review your results','Submit when you’re ready. C Study grades the exam automatically if time runs out. Each question has equal weight. Your score is the number correct divided by the total, multiplied by 100 and rounded once to one decimal place. Code must pass all local tests. Unanswered questions earn zero points. Find them in History, separate from attempts and mistakes.']
   ],tip:'Resetting practice progress later leaves your submitted exam and its score intact.'},
  {key:'records',icon:'History',label:'Review & history',title:'Choose what to review next',
   intro:'Use Mistakes to work on a weak spot, Saved to collect useful questions and History to compare attempts.',

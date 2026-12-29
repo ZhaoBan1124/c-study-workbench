@@ -24,7 +24,7 @@ function historyRows(rows){
      <div class="historyTitle"><span class="fine">${esc(span(q))}</span>${act('openQ',esc(listTitle(q)),'link ellip','data-id="'+q.id+'"')}</div>
      <div>${esc(modeName[r.mode])}</div>
      <div>${badge(r.verdict,false,!q.lab)}</div>
-     <div class="fine">${q.lab?(r.mode==='custom'?dur(r.ms):r.passed+' / '+r.total):r.mode==='exam'?'—':timeStr(r.ms)}</div>
+     <div class="fine">${r.verdict==='SKIP'?'—':q.lab?(r.mode==='custom'?dur(r.ms):r.passed+' / '+r.total):r.mode==='exam'?'—':timeStr(r.ms)}</div>
      <div class="fine">${dateStr(r.ts)}</div>
      ${act('detail','详情'+ic('ChevronRight',14),'link','data-id="'+r.id+'"')}
    </div>`;
@@ -37,13 +37,13 @@ export function historyCursor(){
 export async function history(reset=true,restore=null){
  if(reset){
    const previous=A.returnState?.history||restore;
-   recordMode=['practice','exam','judge','sample','custom'].includes(previous?.mode)?previous.mode:'';
+   recordMode=['practice','exam','unanswered','judge','sample','custom'].includes(previous?.mode)?previous.mode:'';
    page=Number.isSafeInteger(previous?.page)&&previous.page>=0?previous.page:0;
  }
  if(A.suite)A.languageState=()=>({view:'records',history:historyCursor()});
  const sid=++serial;
  root.innerHTML=`<div class="scrollPage"><section class="wide">
- ${head(A.suite?'学习记录':A.code?'提交记录':'答题记录',A.suite?'查看理论作答、模考答卷和编程提交，点击详情可回到对应题目。':A.code?'保留每次运行的代码、诊断和结果。只有本地判题更新通过进度。':'复盘每次作答，查看选项、解析和用时。',choose('recordMode',[['','所有记录'],...(A.suite?[['practice','理论练习'],['exam','模拟考试'],['judge','编程判题'],['sample','样例测试'],['custom','自定义']]:A.code?[['judge','本地判题'],['sample','样例测试'],['custom','自定义']]:[['practice','日常练习'],['exam','模拟考试']])],recordMode,'记录类型'))}
+ ${head(A.suite?'学习记录':A.code?'提交记录':'答题记录',A.suite?'查看理论作答、模考答卷和编程提交，点击详情可回到对应题目。':A.code?'保留每次运行的代码、诊断和结果。只有本地判题更新通过进度。':'复盘每次作答，查看选项、解析和用时。',choose('recordMode',[['','所有记录'],...(A.suite?[['practice','理论练习'],['exam','模考已答'],['unanswered','模考未答'],['judge','编程判题'],['sample','样例测试'],['custom','自定义']]:A.code?[['judge','本地判题'],['sample','样例测试'],['custom','自定义']]:[['practice','日常练习'],['exam','模考已答'],['unanswered','模考未答']])],recordMode,'记录类型'))}
  <div class="paper tbl" id="attemptList"></div></section></div>`;
  let items,count;
  try{({items,count}=await api('history',{mode:recordMode,limit:20,offset:page*20}))}
@@ -67,6 +67,10 @@ actions.detail=async el=>{
  try{row=await api('detail',{id:el.dataset.id})}finally{el.disabled=false}
  if(!el.isConnected||A.leaving||modal.open)return;
  const q=A.byId.get(row.qid);
+ if(q.lab&&row.verdict==='SKIP'){
+   dialog('模考未答',`<h3>${esc(q.title)}</h3><p class="textNote">这道题没有提交代码，不计入编程练习。</p><div class="dialogFoot">${act('close','关闭','btn')}</div>`);
+   return;
+ }
  if(q.lab)return A.showCodeDetail(row,q);
  dialog('答题详情',`<div class="row spread"><span class="fine">${esc(span(q))}　${dateStr(row.ts)}</span>${badge(row.verdict,false,true)}</div>
  <div class="reviewStem">${esc(q.stem)}</div>
@@ -84,7 +88,7 @@ export function summary(){
  const rate=tries?pct(wins,tries)+'%':'—';
  const title=isCode?'通过':'答对';
  const cards=[[isCode?'已提交':'已练习',done,' / '+all,'BookOpen'],['最近一次'+title,mastered,' 题','CircleCheck'],['累计'+(isCode?'判题':'作答'),tries,' 次','ClipboardList'],[isCode?'提交通过率':'累计正确率',rate,'','Target']];
- root.innerHTML=`<div class="scrollPage"><section class="wide">${head('学习统计',isCode?'仅统计本地判题，测试与自定义运行不影响练习进度。':'按原题集分别记录。模考中未答的理论题会进入错题本，讨论题不计分。',act('goStudy','继续练习'+ic('ArrowRight'),'btn primary'))}
+ root.innerHTML=`<div class="scrollPage"><section class="wide">${head('学习统计',isCode?'仅统计本地判题，测试与自定义运行不影响练习进度。':'按原题集分别记录。模考未答题和讨论题不计入正确率或错题本。',act('goStudy','继续练习'+ic('ArrowRight'),'btn primary'))}
  <div class="metricGrid">${cards.map(([label,n,of,icon])=>`<section class="paper metric"><div class="row spread">${label}${ic(icon,20)}</div><strong>${n}</strong><span>${of}</span></section>`).join('')}</div>
  <div class="statsLayout"><section class="paper"><h3 class="boxTitle">${isCode?'实验进度':'题目集进度'}</h3>
  ${A.groups.map(g=>{

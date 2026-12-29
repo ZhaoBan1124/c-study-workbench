@@ -117,7 +117,7 @@ function updateHomeClock(){
 }
 async function home(recent){
  const d=A.progress.days.find(v=>v.day===today()),wrong=Object.values(A.stats).filter(v=>!v.ok&&!A.byId.get(v.qid)?.lab).length;
- const info=recent||await api('history',{limit:4});
+ const info=recent||await api('history',{limit:4,excludeSkipped:true});
  root.innerHTML=`<div class="scrollPage"><div class="wide suiteHome">
  ${header('复习概览',wording.today(A.user.name,d?.n||0,d?.pass||0),'<div class="row workspaceLinks">'+act('scratchpad',ic('Terminal',16)+'自由编程','btn')+act('nav',ic('Timer')+(A.active?'<span id="resumeCountdown">继续考试</span>':A.prefs.pendingResult?'查看考试结果':'模拟考试'),'btn','data-nav="exam"')+'</div>')}
  ${A.companion?.welcome()||''}
@@ -149,7 +149,7 @@ function charts(){
     const local=code?setRows(arr,g).map(r=>r.question):arr.filter(q=>q.group===g),a=progress(local);
     return act('studyGroup',`<div class="row spread"><strong class="ellip">${esc(code?setTitle(g,enUI,parts[g]):localLabel(g))}</strong><span class="fine">${a.win} / ${a.count}</span></div>${bar(a.win,a.count)}`,'statsGroup','data-group="'+esc(g)+'"')
  }).join('')}</section>`;
- root.innerHTML=`<div class="scrollPage"><div class="wide">${header('学习统计','练习和模考按题型统计。样例与自定义运行只保留在学习记录中。')}
+ root.innerHTML=`<div class="scrollPage"><div class="wide">${header('学习统计','只统计实际作答的计分题。模考未答题、样例和自定义运行可在学习记录中查看。')}
  ${week()}
  <div class="launchGrid">${item('理论题',t,'答对')}${item('编程题',c,'通过')}</div>
  <div class="launchGrid alignStart">${groupBlock(qs,false)}<aside>${groupBlock(programs,true)}</aside></div></div></div>`;
@@ -181,7 +181,7 @@ async function route(dest,id='',origin=0,changeBank=null){
   if(!await leaveAfter(async()=>{
       if(changeBank){await changeBank();await sync();close()}
       snap=await api('summary');
-      if(dest==='home')recent=await api('history',{limit:4});
+      if(dest==='home')recent=await api('history',{limit:4,excludeSkipped:true});
       if(dest==='learn')prepared=await prepareLearning(id);
       if(dest==='attempt'){
          record=await api('detail',{id:Number(id)});

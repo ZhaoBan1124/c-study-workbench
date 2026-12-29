@@ -137,10 +137,10 @@ export function connectCompanion(ctx){
  }
  function news(){
     body(t('本版更新','What’s new'),section(product()+' · v'+version,'Tag',
-      t('新加入 433 道内置题目和 72 课配套教程。','Study with 433 built-in questions and 72 lessons.'))+
-      section(t('从课程到练习','Learn and practise'),'GraduationCap',t('319 道理论题，78 道编程题和 36 道函数题，支持离线评测。','319 theory questions, 78 programs and 36 functions with offline grading.'))+
-      section(t('自由编程','Scratchpad'),'CodeXml',t('打开空白编辑器，保存自己的代码、输入和笔记。','Write and run C code with your own input and notes.'))+
-      section(t('自选安装目录','Choose where to install'),'Folder',t('安装时可以输入路径或浏览文件夹，更新时默认保留账号和进度。','Enter a path or browse for a folder. Upgrades keep accounts and progress by default.'))+
+      t('本次更新让模考分数和练习统计更易核对。','You can now check how your exam score and practice totals are calculated.'))+
+      section(t('每题等权','Equal weight'),'ListChecks',t('每份试卷满分 100 分。答题时可看到本题权重，交卷后可查看换算过程。','Every exam is worth 100 points. See each question’s weight as you work and the calculation when you submit.'))+
+      section(t('未答单独记录','Unanswered items'),'History',t('未答不得分，不再计入已练、答错或错题本。在学习记录中选择“模考未答”即可查看。','Unanswered items earn zero points and no longer count as attempts or mistakes. Choose Unanswered on exams in History to find them.'))+
+      section(t('保留历史成绩','Past scores are preserved'),'BookOpen',t('旧试卷的成绩保持不变。未答题不会覆盖上一次作答的结果。','Your past scores stay the same. Skipping a question leaves your last attempt intact.'))+
       footer(action('history',t('全部版本','Release history'),'Clock3','csQuiet')+action('close',t('知道了','Got it'),'Check','csPrimary','data-start')),'news');
  }
  function tour(step=0){

@@ -19,7 +19,8 @@ const picker=()=>branchPicker(branch,ic,english);
 const rowList=limit=>commits(entries.slice(0,limit))||emptyBranch(branch,ic,english);
 const subject=c=>c.title;
 const milestones=[
- [release,'离线练习与自选安装目录','打开内置题库和配套课程，或用自由编程试写一段 C 代码。安装时可自行选择目录。','code','去练编程题'],
+ [release,'模考计分与未答记录','每题等权，交卷后可查看换算过程。未答题单独记录，不计入练习或错题。','exam','查看模考'],
+ ['3.0.0-rc.2','离线练习与自选安装目录','打开内置题库和配套课程，或用自由编程试写一段 C 代码。安装时可自行选择目录。','code','去练编程题'],
  ['3.0.0-rc.1','备份、恢复与使用引导','在设置中导出加密备份、恢复学习数据或手动检查更新。首次使用可跟随引导开始练习。','appAbout','关于软件'],
  ['2.9.6-Demo','更新时选择保留数据','默认保留全部账号和数据。要清除本版本的所有账号及其设置和学习记录，需在更新时输入确认文字。','profile','打开个人中心'],
  ['2.9.5-Demo','版本标记','在页面或“全部提交”中切换 main 和 test，两处显示同一分支的记录。','commits','查看提交记录'],

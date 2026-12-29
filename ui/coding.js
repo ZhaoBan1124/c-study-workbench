@@ -302,7 +302,7 @@ function sourceArea(){
  el.scrollTop=0;
 }
 async function loadRuns(){
- let id=q.id,pageAtStart=historyPage;const {items,count}=await api('history',{id,limit:12,offset:historyPage*12});
+ let id=q.id,pageAtStart=historyPage;const {items,count}=await api('history',{id,limit:12,offset:historyPage*12,excludeSkipped:true});
  if(!$('#pastRuns')||q.id!==id||pageAtStart!==historyPage)return;
  $('#pastRuns').innerHTML=historyFor(items)+(count>12?`<div class="row spread padded">${tool('runPrev','ChevronLeft','上一页','',historyPage?'':'disabled')}<small>${historyPage+1} / ${Math.ceil(count/12)}</small>${tool('runNext','ChevronRight','下一页','',(historyPage+1)*12>=count?'disabled':'')}</div>`:'');
 }
