@@ -1,19 +1,35 @@
 # C Study Workbench
 
-**v2.9.6-Demo** · Windows 10 / 11 x64 · English and 简体中文 · Review branch `test`
+**v3.0.0-rc.1** · Release candidate · Windows 10 / 11 x64 · English and 简体中文
 
 Write C17, run tests and keep a personal study notebook on one PC. The public build opens with an empty library. The scratchpad works immediately. No account with an online service is required.
 
-[Download the Demo](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v2.9.6-Demo) · [Builds](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [简体中文](#简体中文)
+[简体中文](#简体中文) · [Candidate checks](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml) · [Previous downloads](https://github.com/ZhaoBan1124/c-study-workbench/releases)
+
+This is the test branch for the first 3.0 release candidate. The build checks do not publish a GitHub Release or create a tag. Previously published downloads are earlier builds.
+
+### First steps in RC 1
+
+| Goal | Open |
+| --- | --- |
+| Get started | Select **Take the tour** on first use. Choose **Skip** to go straight to practice. Replay it in **Settings → Quick tour**. |
+| Move your work | In **Settings → Backup and restore**, choose **Export encrypted backup**. Save the `.cstudy` file separately and keep its 8–128 character password safe. |
+| Restore data | Sign in to the destination account in the same edition. Choose **Restore from a backup**, select your file, enter its password and review the item counts. Confirm replacement only after exporting any current data you need. |
+| Resume after an interruption | Choose **Resume** to reopen the last saved activity. An exam keeps its original deadline, including time spent away. |
+| Get help | **Settings → About** shows the version, release notes, license, project and feedback links. Choose **Check for updates** to query GitHub. Nothing is sent automatically. |
+
+Backups contain the current account’s preferences, imports, notes, drafts, input, activity and exams. They exclude sign-in passwords, automatic sign-in tokens and other accounts. A forgotten backup password cannot be reset. Restore replaces data in the signed-in account only. It does not merge records or change the account password. Submit any unfinished exam before restoring. Open only your own trusted backups. Encrypted files can be up to 64 MiB.
+
+After an upgrade, each existing account sees the release notes once. The feedback button opens GitHub in the default browser. Check what you write before posting publicly and leave out private files and account details.
 
 ### Data choices during an update
 
 During an update, setup detects existing profiles and selects “Keep all accounts and data” by default. The language of the sign-in screen is independent. Each account retains its own language, theme, zoom, frame rate, editor and grading preferences.
 
-Clearing the box opens a confirmation dialog. Type “I CONFIRM DELETION OF ALL ACCOUNTS AND DATA” exactly. After confirming, you can still recheck the box or cancel setup. Choosing “Reset data” permanently removes all accounts shared by Workbench Demo copies for this Windows user after a successful update. This includes sign-in information, settings, imported libraries and explanations, progress, mistakes, favorites, code, input, notes, exercises, exam history and unsubmitted answers. No backup is created. Source files and separate backups are unaffected. Silent updates keep all data.
+Clearing the box opens a confirmation dialog. Type “I CONFIRM DELETION OF ALL ACCOUNTS AND DATA” exactly. After confirming, you can still recheck the box or cancel setup. Choosing “Reset data” permanently removes the accounts shared by preview copies for this Windows user after a successful update. This includes sign-in information, settings, imported libraries and explanations, progress, mistakes, favorites, code, input, notes, exercises, exam history and unsubmitted answers. No backup is created. Source files and separate backups are unaffected. Silent updates keep all data.
 
 
-## In this Demo
+## Practice features
 
 - The installer lets you choose **Create a desktop shortcut**. It starts checked for a new installation. Setup remembers the choice when you update or repair the app. Clearing it leaves any existing link in place. You can always launch the installed app from the Start menu.
 - Contributors shows the current release stage, the latest three versions and the five most recent commits. Choose All releases for the full timeline or All commits to inspect individual changes. Use the main and test buttons in either the preview or All commits. Both views show the same selection. A branch with no bundled history has an empty list. These controls only change the offline view.
@@ -32,7 +48,7 @@ Search now recognizes Chinese phrases, pinyin initials, and common typos. Try `z
 
 ## Start on Windows
 
-1. Choose **C-Study-Workbench-v2.9.6-Demo-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
+1. Choose **C-Study-Workbench-v3.0.0-rc.1-Setup-x64.exe** for offline installation. It includes Node.js, the C compiler, the [WebView2 standalone installer](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) and [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48). Windows may request administrator approval or a restart for a missing runtime.
 2. Alternatively, if both Windows runtimes are already installed, extract the entire **Windows-x64.zip** to a clean folder and run `CStudyWorkbench.exe`. Keep the files together.
 3. Create a local profile. Choose **Open scratchpad** to write a program or **Import library** to add a JSON file. Select the gear to change the language, theme, window size and animation rate. Frame pacing is limited to this app and leaves Windows display settings alone.
 
@@ -42,7 +58,7 @@ With the cursor in code, notes or test input, press Ctrl+F to find, Ctrl+H to re
 
 In code, Ctrl+D duplicates a selection or line. Alt+Shift+Up or Down moves lines. Ctrl+/ toggles line comments and Ctrl+Shift+/ toggles block comments. Shift+Enter inserts a line below, Ctrl+Alt+Enter inserts one above, Ctrl+Alt+I reindents and Ctrl+Shift+K deletes lines. Ctrl+Shift+U changes letter case. Ctrl+R also opens Replace. In notes and test input, Shift+F3 cycles through letter cases. Ctrl+Y always means redo. These shortcuts stay inside the focused editor.
 
-The program uses a loopback service and local SQLite databases. Profiles, imported items, notes and progress live in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`, separately from the installation. The imported content for each account is in `libraries\<profile-id>\library.sqlite3` under that folder. The app uses a separate ID for each account. Existing imports are copied, verified and then removed from the earlier shared table. Deleting a profile also removes its own library. Files chosen for import are never deleted. Exit the app before backing up the entire profiles folder. Repairs keep profiles by default. Uninstalling the program leaves profiles in place. Profile passwords protect access in the app. The database files are not encrypted. Enable automatic sign-in only on a PC you control.
+The program uses a loopback service and local SQLite databases. New preview installations store profiles and study data in `%LOCALAPPDATA%\CStudyWorkbenchPreview\profiles`. An existing Demo profile in `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles` is reused in place if no preview profile exists. The stable directory is separate. The imported content for each account is in `libraries\<profile-id>\library.sqlite3` under that folder. The app uses a separate ID for each account. Existing imports are copied, verified and then removed from the earlier shared table. Deleting a profile also removes its own library. Files chosen for import are never deleted. Exit the app before backing up the entire profiles folder. Repairs keep profiles by default. Uninstalling the program leaves profiles in place. Profile passwords protect access in the app. The local database files are not encrypted. Exported .cstudy files use a separate password. Enable automatic sign-in only on a PC you control.
 
 ## Switch profiles
 
@@ -98,32 +114,16 @@ Each case has an `output` string. Optional fields are `name`, `input` and `alter
 
 The engine compiles C17 with Clang in memory and runs WebAssembly in a child process. It provides standard streams and a small set of runtime calls. Native binaries, host files, networking and subprocesses are unavailable to the C program. The current limits include 16 KiB of submitted source, 64 KiB of input, 64 MiB of WebAssembly linear memory, 128 KiB of combined standard output and error per case, 15 seconds for compilation and 1.2 seconds per case, subject to an overall run budget. This environment is intended for personal exercises. Do not treat it as a general-purpose security boundary.
 
-## Verify downloads
+## Verify a candidate
 
-Check the downloaded file against `SHA256SUMS.txt`. Use `APP-SHA256SUMS.txt` to check individual files inside the installed `app` folder or the extracted ZIP. The following PowerShell example uses [Cosign](https://docs.sigstore.dev/cosign/verifying/verify/) and the [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). Place the matching signature bundles, `provenance.json` and the two manifests beside the installer. Verification may require Internet access.
+If you received a candidate package, check its SHA-256 against the supplied manifest before running it. A local RC has no public release tag. Do not use signatures from an earlier release for this package.
 
-```powershell
-$repo = 'ZhaoBan1124/c-study-workbench'
-$file = 'C-Study-Workbench-v2.9.6-Demo-Setup-x64.exe'
-$identity = "https://github.com/$repo/.github/workflows/release.yml@refs/heads/test"
-function Confirm-ReleaseFile([string]$Path) {
-  cosign verify-blob --bundle "$Path.sigstore.json" `
-    --certificate-identity $identity `
-    --certificate-oidc-issuer https://token.actions.githubusercontent.com $Path
-  if ($LASTEXITCODE) { throw 'Signature verification failed.' }
-}
-Confirm-ReleaseFile 'SHA256SUMS.txt'
-Confirm-ReleaseFile $file
-$expected = @(Get-Content -LiteralPath SHA256SUMS.txt | Where-Object { $_.EndsWith("  $file") })
-if ($expected.Count -ne 1 -or (Get-FileHash -LiteralPath $file).Hash -ne $expected[0].Substring(0,64)) {
-  throw 'Checksum mismatch.'
-}
-gh attestation verify $file --repo $repo --source-ref refs/heads/test `
-  --signer-workflow "$repo/.github/workflows/release.yml" --bundle provenance.json
-if ($LASTEXITCODE) { throw 'Build provenance check failed.' }
-```
+~~~powershell
+Get-FileHash -LiteralPath '.\C-Study-Workbench-v3.0.0-rc.1-Setup-x64.exe' -Algorithm SHA256
+Get-Content -LiteralPath '.\SHA256SUMS.txt'
+~~~
 
-To verify the main executable, use `CStudyWorkbench.exe.sigstore.json` with the extracted `CStudyWorkbench.exe`. Verification checks the signing identity and artifact provenance. It does not establish a Windows verified publisher, provide an Authenticode signature or guarantee that software is malware-free.
+[Archived public releases](https://github.com/ZhaoBan1124/c-study-workbench/releases) retain their original verification files. Use the signing identity of the exact workflow and ref for the release you downloaded.
 
 ## Build and test
 
@@ -138,15 +138,33 @@ npm run test:ui
 ./tests/desktop.ps1 -Native
 ```
 
-Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The workflow builds on standard GitHub-hosted runners for this public project, signs releases with the workflow identity and publishes only new Demo tags as prereleases. An existing tag is never overwritten. The app includes third-party notices in `notices`.
+Use `npm start` to try the browser interface with a separate development profile. The test fixtures are synthetic and are excluded from the installer. The source review command checks the project’s approved file list, commit identities and review branch. The read-only workflow checks this candidate on a GitHub-hosted Windows runner. No publication job runs on this branch. The app includes third-party notices in `notices`.
 
 ## 简体中文
+
+**C Study Workbench v3.0.0-rc.1** 面向 Windows 10 / 11 x64。当前为候选版，公开仓库仅运行测试检查，不创建正式发布或标签。下载页上的历史版本可按各自清单核验。
+
+公开版默认空题库。已有候选安装包的用户可校验 SHA-256，运行 `C-Study-Workbench-v3.0.0-rc.1-Setup-x64.exe`。便携包需完整解压，在有 .NET Framework 4.8 和 WebView2 的电脑上打开 `CStudyWorkbench.exe`。可先进行自由编程，再导入个人资料。
+
+### RC 1 快速上手
+
+| 想做什么 | 在哪里操作 |
+| --- | --- |
+| 开始学习 | 首次使用可点“开始引导”或“跳过”。之后随时可从设置中的“使用引导”重新打开。 |
+| 导出学习资料 | 在“设置 → 备份与恢复”中选择“导出加密备份”，设置独立的 8 至 128 个字符密码，将 `.cstudy` 文件另存到安全位置。 |
+| 恢复到另一台电脑 | 在相同产品中登录目标账号，选择“从备份恢复”，输入备份密码。预览来源和数量，核对将被替换的账号，再勾选确认。 |
+| 异常退出后继续 | 选择“继续学习”回到上次保存的位置。未交卷的考试按原截止时间计时。 |
+| 查看软件信息 | 在“设置 → 关于软件”中查看版本、更新日志、许可和项目链接。点“检查更新”才会连接 GitHub 查询版本。 |
+
+备份包含当前账号的偏好、导入题库、笔记、草稿、输入、进度与考试，不含账号密码、自动登录凭据或其他账号。备份最大 64 MiB，遗忘备份密码后无法恢复。只打开可信的备份。恢复会替换当前账号的数据，不合并记录，不更改登录密码。恢复前请先交卷，并导出需要保留的数据。
+
+已有账号升级后首次进入显示一次更新说明。反馈按钮只会用默认浏览器打开 GitHub，提交前请核对内容，不要附上账号、备份或私人资料。
 
 ### 覆盖安装的数据选择
 
 覆盖安装检测到已有账号和数据时，会显示“账号和数据”。默认勾选“保留全部账号和数据”。语言、主题、缩放、刷新率、编辑器和判分设置按账号保存。登录页的语言独立，切换登录页语言不会改写已有账号的设置。
 
-取消勾选时，必须在弹窗中完整输入“我确认删除全部账号和数据”。点“确认清除”后，仍可重新勾选保留或取消安装。只有选择“更新并清除”并成功更新后，才会永久删除当前 Windows 用户下各个 Workbench Demo 副本共用的所有账号、登录信息、各账号的配置和设置、导入题库与解析、进度、错题、收藏、代码、输入、笔记、练习与考试记录和未交卷答案。不会自动创建备份。原始导入文件和另存的备份不受影响。静默更新保留数据。
+取消勾选时，必须在弹窗中完整输入“我确认删除全部账号和数据”。点“确认清除”后，仍可重新勾选保留或取消安装。只有选择“更新并清除”并成功更新后，才会永久删除当前 Windows 用户下测试通道共用的所有账号、登录信息、各账号的配置和设置、导入题库与解析、进度、错题、收藏、代码、输入、笔记、练习与考试记录和未交卷答案。不会自动创建备份。原始导入文件和另存的备份不受影响。静默更新保留数据。
 
 题目解析是可选项。勾选“缺少解析时让 AI 补充”再复制提示词，会要求 AI 只补写缺失的解析。不勾选时，缺少解析的题目直接导入并显示“无”。两种模式都保留已有解析。此选项只影响提示词，不会在导入时联网或自动生成内容。
 导入文件可使用字符串字段 `explanation`。相同题目可补充原先没有的解析，不重置作答和收藏。导入的数据保存在当前账号的独立题库目录中，其他账号看不到。删除账号会清理它的题库文件，不触碰原始 JSON 或其他账号。迁移时复制整个 `profiles` 文件夹。
@@ -181,7 +199,7 @@ Use `npm start` to try the browser interface with a separate development profile
 - 点击“导入题库”选择符合上方格式的 UTF-8 JSON 文件。每份资料最多 8 MiB，最多 2,500 条。选项编号从 0 开始，`samples` 存放样例，`tests` 存放本地用例。导入只在本机进行。
 - 模考可分别勾选理论和编程范围，提交试卷或到时统一判分。暂离不暂停计时，返回后选择继续考试。程序试错不会进入错题本。
 - 练习可即时或统一判分。点统计页的环图查看每日明细。基础学习的编程构思和对应草稿本同步，换行按钮位于编辑器中。按 Ctrl+K 可搜索题目、设置、页面和课程，也支持拼音。
-- 本机资料位于 `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`。请关闭程序后再备份完整目录。数据文件没有加密，不要在共用电脑上启用自动登录。
+- 新装候选版资料位于 `%LOCALAPPDATA%\CStudyWorkbenchPreview\profiles`。若没有该目录且本机已有 Demo 账号，则继续使用 `%LOCALAPPDATA%\CStudyWorkbenchDemo\profiles`。请关闭程序后再备份完整目录。本地数据库没有加密，导出的 .cstudy 文件另有密码保护，不要在共用电脑上启用自动登录。
 - 下载核验方法见上方说明。签名用于核实发布来源和文件完整性，不能代替安全检查，也不表示 Windows 已验证发布者。
 
 ## License
