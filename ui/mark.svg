@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="54" y2="64">
+      <stop stop-color="#308fff"/><stop offset=".53" stop-color="#2856eb"/><stop offset="1" stop-color="#3031b8"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="1" y="1" width="62" height="62" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="64" height="64" fill="url(#sky)"/>
+    <path fill="#75faff" opacity=".13" d="M0 0H64C41 1 24 9 0 38Z"/>
+    <path fill="#11197d" opacity=".17" d="M0 64C34 59 51 54 64 27V64Z"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M39.499 45.406a17.5 17.5 0 1 1 0-26.812" stroke="#fff" stroke-width="8.1"/>
+      <path d="M32.8 25.9 39.3 32l-6.5 6.1M45.5 38.1h7.6" stroke="#80ffe5" stroke-width="4.8"/>
+    </g>
+  </g>
+</svg>

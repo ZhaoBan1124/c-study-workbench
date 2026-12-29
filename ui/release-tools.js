@@ -12,18 +12,18 @@ function base64(bytes){
   return parts.join('');
 }
 export function connectCompanion(ctx){
- const {A,modal,root,actions,ic,esc,api,dialog,toast,version,personal,flush}=ctx;
+ const {A,modal,root,actions,ic,esc,api,dialog,toast,version,flush}=ctx;
  const en=ctx.english;
  const t=(zh,us)=>en()?us:zh;
  const native=window.chrome?.webview;
  const q=s=>modal.querySelector(s);
- const product=()=>personal?t('C 语言复习','C Study'):'C Study Workbench';
- const current=()=>personal?t('个人版','Personal edition'):t('公开版','Public edition');
+ const product=()=>t('C 语言复习','C Study Workbench');
+ const current=()=>t('离线学习','Offline study');
  const badge=/\-rc\.(\d+)$/.exec(version);
  const tag=badge?'RC '+badge[1]:/-demo$/i.test(version)?'Demo':'Main';
  const blocked=()=>!!(A.closing||A.leaving||A.locked||A.inPaper||A.removing||A.accountJob);
- const signed=()=>personal?!!A.user:!!A.home?.signed;
- const token=()=>personal?A.user:A.home?.session;
+ const signed=()=>!!A.user;
+ const token=()=>A.user;
  let launchInfo=null,firstNote=false,position='',recorded='',saveJob=null,bridge=false;
  const rpc=(key,data={})=>api('workspace/'+key,data);
  const action=(name,text,icon='',cls='',extra='')=>`<button type="button" class="csBtn ${cls}" data-cs="${name}" ${extra}>${icon?ic(icon,16):''}<span>${text}</span></button>`;
@@ -32,7 +32,7 @@ export function connectCompanion(ctx){
  const errors=()=>({
   size:t('备份超过容量限制，原数据未更改。','The backup exceeds the size limit. No data was changed.'),
   invalid:t('无法读取备份。请使用完整的 .cstudy 文件。','Choose an intact .cstudy backup.'),
-  edition:t('备份版本不匹配。请在导出它的同一产品中恢复。','Use the edition that created this backup.'),
+  edition:t('无法识别此备份格式。请使用 C Study Workbench 的备份文件。','Use a C Study Workbench backup file.'),
   future:t('备份来自更高版本，请先更新软件。','Update the app before opening this newer backup.'),
   expired:t('预览已过期，请重新选择文件。','Preview expired. Select your file again.'),
   passphrase:t('请输入 8 至 128 个字符的备份密码。','Enter a backup password of 8 to 128 characters.'),
@@ -114,15 +114,15 @@ export function connectCompanion(ctx){
     const status=q('#releaseStatus'),link=q('#releaseLink'),who=token();
     if(!status||!link||el.disabled)return;
     el.disabled=true;el.setAttribute('aria-busy','true');
-    status.textContent=t('正在查询 GitHub 上的公开版本…','Checking public releases on GitHub…');
+    status.textContent=t('正在检查 GitHub 上的新版本…','Checking public releases on GitHub…');
     link.replaceChildren();
     try{
        const reply=await rpc('check');
        if(!status.isConnected||token()!==who)return;
        if(reply.issue)throw reply;
        status.textContent=reply.newer?t('发现可用版本 ','A newer version is available: ')+'v'+reply.latest:
-         t('当前版本 v','Version v')+version+t('，未发现更新的公开版本。',' · No newer public release found.');
-       if(reply.newer)link.innerHTML=`<div class="csUpdateLink">${personal?fine(t('公开版从空题库开始，不能用于覆盖个人版。','The public edition starts empty. It does not upgrade the personal edition.')):''}
+         t('当前版本 v','Version v')+version+t('，暂未发现新版本。',' · No newer public release found.');
+       if(reply.newer)link.innerHTML=`<div class="csUpdateLink">
        ${action('releases',t('查看发布页','View releases'),'ArrowUpRight','csQuiet')}</div>`;
     }catch(e){if(status.isConnected)status.textContent=message(e)}
     finally{el.disabled=false;el.removeAttribute('aria-busy')}
@@ -137,20 +137,16 @@ export function connectCompanion(ctx){
  }
  function news(){
     body(t('本版更新','What’s new'),section(product()+' · v'+version,'Tag',
-      t('本版加入了离线备份、学习恢复和新的帮助入口。','This version adds offline backups, recovery and easier access to help.'))+
-      `<div class="csRows">
-       ${row('GraduationCap',t('轻松开始','Find your way around'),t('使用引导介绍最常用的功能，你也可以随时从设置中重新打开。','A short tour covers the essentials. You can replay it from Settings.'))}
-       ${row('DatabaseBackup',t('带走学习进度','Take your progress with you'),t('导出当前账号的加密备份，恢复前先核对内容。异常退出后可回到上次学习的位置。','Export an encrypted backup, preview it before restoring, or return to your last workspace after an interruption.'))}
-       ${row('Info',t('关于与反馈','About and feedback'),t('在“关于软件”里手动检查更新、查看许可证或前往 GitHub 反馈。','Visit About to check for updates, read the license or share feedback on GitHub.'))}</div>`+
+      t('新加入 433 道内置题目和 72 课配套教程。','Study with 433 built-in questions and 72 lessons.'))+
+      section(t('从课程到练习','Learn and practise'),'GraduationCap',t('319 道理论题，78 道编程题和 36 道函数题，支持离线评测。','319 theory questions, 78 programs and 36 functions with offline grading.'))+
+      section(t('自由编程','Scratchpad'),'CodeXml',t('打开空白编辑器，保存自己的代码、输入和笔记。','Write and run C code with your own input and notes.'))+
+      section(t('自选安装目录','Choose where to install'),'Folder',t('安装时可以输入路径或浏览文件夹，更新时默认保留账号和进度。','Enter a path or browse for a folder. Upgrades keep accounts and progress by default.'))+
       footer(action('history',t('全部版本','Release history'),'Clock3','csQuiet')+action('close',t('知道了','Got it'),'Check','csPrimary','data-start')),'news');
  }
  function tour(step=0){
-    const cards=personal?[
+    const cards=[
       ['GraduationCap',t('先运行一个例子','Start with an example'),t('打开“基础学习”，选第一课。点“运行示例”，再改一行代码，看看输出怎样变化。','Open Learn and pick the first lesson. Run the example, change a line and compare the output.')],
       ['CodeXml',t('动手练习','Try an exercise'),t('可以先做几道理论题，再去编程练习中运行代码、核对样例。需要时打开提示。','Try a quiz, then open Coding to run your program and compare sample results. Hints are available beside the editor.')]
-    ]:[
-      ['Terminal',t('先写一段程序','Start with a program'),t('点“自由编程”即可编写和运行 C 代码。没有题库时也可以用。','Open the scratchpad to write and run C code, even with an empty library.')],
-      ['FolderOpen',t('添加自己的资料','Bring your material'),t('从首页打开“导入题库”。可以复制 AI 提示词整理资料，核对后导入 JSON 文件。','Open Import library from Home. Use the optional AI prompt to organize your material, then check and import the JSON file.')]
     ];
     cards.push(['DatabaseBackup',t('保存与继续','Save and resume'),t('按 Ctrl+K 查找题目或功能。进度按账号保存在本机，换电脑前可在设置里导出备份。','Press Ctrl+K to find an item or action. Progress is saved per account. Export a backup from Settings before moving to a new PC.')]);
     const [glyph,title,description]=cards[step];
@@ -160,11 +156,11 @@ export function connectCompanion(ctx){
       <div class="csStep"><span>${ic(glyph,16)} ${step+1} / 3</span><div>${cards.map((_,k)=>'<i class="'+(step===k?'active':'')+'"></i>').join('')}</div></div>
       <h3>${title}</h3><p class="csLesson">${description}</p>`+
       footer(action('close',t('跳过引导','Skip tour'),'','csQuiet')+`<div>${step?action('tour'+(step-1),t('上一步','Back')):''}
-      ${step<2?action('tour'+(step+1),t('下一步','Next'),'ArrowRight','csPrimary','data-start'):action('begin',personal?t('开始学习','Start learning'):t('自由编程','Open scratchpad'),'Play','csPrimary','data-start')}</div>`),'guide');
+      ${step<2?action('tour'+(step+1),t('下一步','Next'),'ArrowRight','csPrimary','data-start'):action('begin',t('开始学习','Start learning'),'Play','csPrimary','data-start')}</div>`),'guide');
  }
  const wizardTitle=()=>t('备份与恢复','Backup and restore');
  const account=()=>esc(A.user?.name||'');
- const archiveLock=()=>!!(personal?A.active:A.home?.exam);
+ const archiveLock=()=>!!A.active;
  function vault(){
     const choice=(target,title,desc,glyph,off)=>`<button type="button" class="csChoice" data-cs="${target}" ${off?'disabled':''}>${icon(glyph)}<span><strong>${title}</strong><small>${desc}</small></span>${ic('ChevronRight',18)}</button>`;
     body(wizardTitle(),section(t('当前账号','Current account')+' · '+account(),'UserRound',t('只处理当前账号的学习数据。密码、自动登录凭据和其他账号不会写入备份。','Only this account’s study data is included. Passwords, automatic sign-in credentials and other accounts are excluded.'))+

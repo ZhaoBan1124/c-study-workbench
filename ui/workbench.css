@@ -1,0 +1,20 @@
+.projectPeople{display:grid;grid-template-columns:1fr 1fr;padding:22px 28px;align-items:stretch}
+.projectPeople>div{display:flex;gap:16px;min-width:0;align-items:center;padding:4px 16px}
+.projectPeople>div+div{border-left:1px solid var(--line);padding-left:32px}
+.projectPeople>div>span{display:grid;place-items:center;border-radius:16px;background:var(--pale);color:var(--on);width:56px;height:56px}
+.projectPeople b{font-size:19px}.projectPeople small{display:block;color:var(--sub);font-size:14px;line-height:1.65}
+@media(max-width:640px){.projectPeople{grid-template-columns:1fr;padding:12px}.projectPeople>div+div{border-left:0;padding-left:16px;padding-top:14px}}
+
+.railScratch{display:flex;gap:9px;align-items:center;justify-content:center;margin:3px 16px 10px;padding:9px 8px;border:1px solid var(--line);border-radius:9px;color:var(--on);font-weight:600;background:var(--paper);font-size:14px}
+.railScratch.chosen,.railScratch:hover{background:var(--pale);border-color:var(--blue)}
+.scratchGuide{background:var(--pale);padding:15px 17px;border-radius:12px;line-height:1.8;margin:16px 0}
+.scratchGuide p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.workspaceLinks{gap:10px;flex-wrap:wrap}
+.noBranchItems small{font-size:13px}.pNumber{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:660px){.suiteHome .pagehead{align-items:flex-start;flex-wrap:wrap;gap:12px}.workspaceLinks{width:100%}.workspaceLinks .btn{min-width:0;flex:1 1 auto}}
+
+.importFormat{margin:18px 0 10px}.importFormat label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.importFormat span{font-size:14px;font-weight:600}.importFormat p{font-size:13px;color:var(--sub);margin:10px 0}
+.importFormat select{max-width:100%}.railScratch{flex-shrink:0}
+.answerNote{padding:4px}.answerNote textarea{width:100%;min-height:clamp(118px,30vh,310px);padding:15px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:15px;resize:vertical;line-height:1.7}
+.answerNote #noteState{margin-right:auto;color:var(--sub)}.answerNote .fine{margin:0 0 10px}.qHead .row{min-width:0}

@@ -510,7 +510,7 @@ export function importGuide(host,{en,icon,rules}){
 3. Group questions by original file and section. Merge duplicates only when the question, choices and answers agree. Compare interfaces and input/output for programming tasks too. Keep different questions with identical numbers separate. Do not omit or invent questions.
 4. Complete all items you can resolve. For unreadable text or diagrams, conflicting answers, ambiguous questions, unsupported types or required information you cannot reliably reconstruct, list all issues together by file, page and question number. Wait for clarification before generating the complete file. Do not guess or leave answers blank. Otherwise generate the file without asking.
 
-Import format`),rules,instruction(include),tr(`输出前检查题数、重复项、必填字段、选项顺序、答案对应关系、JSON 转义和文件大小。正确转义双引号、反斜杠和换行，保留代码和样例中的空白。请直接生成可下载的 UTF-8 文件 questions.json。超出单次限制时按原顺序拆为 questions-001.json、questions-002.json 等，确保每份都能单独导入。无法生成文件时只输出合法 JSON，不加 Markdown 代码围栏、注释或额外说明。如果一次回复放不下，先告诉我需要分几批，不要截断 JSON。
+Import format`),typeof rules==='function'?rules():rules,instruction(include),tr(`输出前检查题数、重复项、必填字段、选项顺序、答案对应关系、JSON 转义和文件大小。正确转义双引号、反斜杠和换行，保留代码和样例中的空白。请直接生成可下载的 UTF-8 文件 questions.json。超出单次限制时按原顺序拆为 questions-001.json、questions-002.json 等，确保每份都能单独导入。无法生成文件时只输出合法 JSON，不加 Markdown 代码围栏、注释或额外说明。如果一次回复放不下，先告诉我需要分几批，不要截断 JSON。
 
 有附件时直接处理，忽略下方占位符。
 {{可选：在此粘贴题目资料}}`,`Before exporting, check the total, duplicates, required fields, choice order, answer mappings, JSON escaping and file size. Escape double quotes, backslashes and line breaks correctly. Preserve whitespace in code and examples. Provide a downloadable UTF-8 file named questions.json. When an import limit is exceeded, split it in order into independently importable files named questions-001.json, questions-002.json and so on. If file creation is unavailable, output only valid JSON. Do not use Markdown fences, comments or extra text. If a response is too long, first tell me how many batches are needed. Do not truncate JSON.
@@ -1024,11 +1024,12 @@ export function releaseStage(version){
 export function branchPicker(active,icon,en){
   return `<div class="branchPicker" role="group" aria-label="${en?'Commit branch':'提交分支'}">
     ${icon('GitBranch',14)}
-    ${['main','test'].map(name=>`<button type="button" data-act="chooseBranch" data-branch="${name}" aria-pressed="${name===active}" class="branchChoice${name===active?' mainBranch':''}" aria-label="${en?'Show commits on '+name:'查看 '+name+' 分支的提交'}">${name}</button>`).join('')}
+    ${['test','main'].map(name=>`<button type="button" data-act="chooseBranch" data-branch="${name}" aria-pressed="${name===active}" class="branchChoice${name===active?' mainBranch':''}" aria-label="${en?'Show commits on '+name:'查看 '+name+' 分支的提交'}">${name}</button>`).join('')}
   </div>`;
 }
 export function emptyBranch(name,icon,en){
   return `<div class="noBranchItems" role="status">${icon('GitBranch',23)}
     <span>${en?'No commits for '+name+' in this version.':'当前版本没有 '+name+' 分支的提交记录。'}</span>
+    ${name==='main'?'<small>'+(en?'Select test to view the release candidate history.':'选择左侧 test 查看候选版的提交。')+'</small>':''}
   </div>`;
 }
