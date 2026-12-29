@@ -92,7 +92,11 @@ sealed class StudyWindow : Form
     readonly System.Windows.Forms.Timer check = new System.Windows.Forms.Timer();
     readonly string origin;
     readonly string mode;
-    bool saving, saved, english;
+    // Closing the window is separate from signing out or switching profiles.
+    enum ClosePhase { Idle, Checking, Asking, Saving }
+    ClosePhase closePhase;
+    bool saving { get { return closePhase==ClosePhase.Saving; } }
+    bool saved, english;
     internal bool English { get { return english; } }
     int flushId;
     public StudyWindow(string address, string kind, EventWaitHandle wake, bool en=false) {
@@ -169,6 +173,13 @@ sealed class StudyWindow : Form
         PaintCaption();
     }
     void PageShortcut(object sender,KeyEventArgs e){
+        // Route the WebView accelerator through the same FormClosing path as ×.
+        if(e.KeyData==(Keys.Alt|Keys.F4)){
+            e.Handled=true;
+            e.SuppressKeyPress=true;
+            if(closePhase==ClosePhase.Idle && !IsDisposed && !Disposing)BeginInvoke(new Action(Close));
+            return;
+        }
         if(!e.Control||e.Alt||view.CoreWebView2==null||saving||IsDisposed||Disposing)return;
         bool inc=e.KeyCode==Keys.Oemplus||e.KeyCode==Keys.Add;
         if(!inc&&e.KeyCode!=Keys.OemMinus&&e.KeyCode!=Keys.Subtract)return;
@@ -312,7 +323,9 @@ sealed class StudyWindow : Form
             core.DownloadStarting += ChooseBackup;
             core.Settings.IsGeneralAutofillEnabled=false;
             core.NavigationStarting += (s,a) => {
-                if(!a.Uri.StartsWith(origin,StringComparison.Ordinal)) a.Cancel = true;
+                if(!a.Uri.StartsWith(origin,StringComparison.Ordinal)) { a.Cancel = true; return; }
+                // A reload (for example, a language change) removes the old prompt.
+                if(closePhase==ClosePhase.Checking || closePhase==ClosePhase.Asking) CancelExit();
             };
             core.NewWindowRequested += (s,a) => { a.Handled = true; };
             core.WebMessageReceived += (s,a) => {
@@ -358,6 +371,15 @@ sealed class StudyWindow : Form
                     if(parts[1]=="1"||parts[1]=="0")ApplyFull(parts[1]=="1",parts[2]);
                     return;
                 }
+                if(closePhase==ClosePhase.Checking || closePhase==ClosePhase.Asking) {
+                    if(msg=="exitPrompt|"+flushId){
+                        closePhase=ClosePhase.Asking;
+                        if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
+                        return;
+                    }
+                    if(msg=="keepOpen|"+flushId){ CancelExit(); return; }
+                    if(msg=="exitReady|"+flushId){ FlushBeforeClose(flushId); return; }
+                }
                 if (saving && msg == "saved|"+flushId) {
                     saved = true;
                     BeginInvoke(new Action(Close));
@@ -388,6 +410,18 @@ sealed class StudyWindow : Form
             }
         }
     }
+    void CancelExit(){
+        closePhase=ClosePhase.Idle;
+        ++flushId;
+        if(!IsDisposed && !Disposing)view.Focus();
+    }
+    async void FlushBeforeClose(int token){
+        closePhase=ClosePhase.Saving;
+        try{view.CoreWebView2.PostWebMessageAsString("flush|"+token);}
+        catch{BeginInvoke(new Action(delegate{ConfirmUnsaved(token);}));return;}
+        await Task.Delay(8000);
+        ConfirmUnsaved(token);
+    }
     void ConfirmUnsaved(int token) {
         if (IsDisposed || saved || !saving || token != flushId) return;
         ++flushId;
@@ -395,20 +429,25 @@ sealed class StudyWindow : Form
         var answer=MessageBox.Show(this,
             english?"Saving has not finished. Closing now could lose recent changes.\n\nClose anyway? Choose No to return and retry.":"本次更改还没有确认保存。现在退出可能丢失最近的修改。\n\n仍要退出吗？选择“否”可回到程序继续编辑并重试保存。",
             english?"Unsaved changes":"保存尚未完成", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
-        saving=false;
+        closePhase=ClosePhase.Idle;
         if(answer==DialogResult.Yes){ saved=true; Close(); }
         else if(!IsDisposed)view.Focus();
     }
     async void SaveBeforeExit(object sender, FormClosingEventArgs e) {
         if(!saved && view.CoreWebView2 != null && !splash.Visible && e.CloseReason == CloseReason.UserClosing) {
             e.Cancel = true;
-            if(saving)return;
-            saving = true;
+            if(closePhase!=ClosePhase.Idle)return;
             int token=++flushId;
-            try { view.CoreWebView2.PostWebMessageAsString("flush|"+token); }
-            catch{ BeginInvoke(new Action(delegate{ConfirmUnsaved(token);}));return; }
-            await Task.Delay(8000);
-            ConfirmUnsaved(token);
+            closePhase=ClosePhase.Checking;
+            try {
+                view.CoreWebView2.PostWebMessageAsString("requestExit|"+token);
+                await Task.Delay(8000);
+            } catch(InvalidOperationException){} catch(System.Runtime.InteropServices.COMException){}
+            // Only an unresponsive renderer times out. The prompt itself has no deadline.
+            if(!IsDisposed && !Disposing && !saved && token==flushId && closePhase==ClosePhase.Checking) {
+                closePhase=ClosePhase.Saving;
+                ConfirmUnsaved(token);
+            }
             return;
         }
         check.Stop();
