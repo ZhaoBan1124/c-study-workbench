@@ -1,31 +1,65 @@
 import {connectCompanion} from './release-tools.js';
-import {installMenu} from './study-tools.js';
+import {askAppExit,installMenu} from './study-tools.js';
 import {installEditing,menuHistory} from './editing.js';
 import {english} from './locale.mjs';
 import {motionInit} from './motion.js';
-import {A,actions,root,modal,applyUI,install,sync,esc,toast,ic,api,dialog,catchUI} from './ui.js';
+import {A,actions,root,modal,applyUI,install,sync,esc,toast,ic,api,dialog,catchUI,savePref} from './ui.js';
 import {launch} from './suite.js';
 import {authenticate} from './login.js';
 import {displayStart,installZoomKeys} from './display.js';
 async function boot(){
  window.chrome?.webview?.postMessage('language|'+(english?'en':'zh-CN'));
  installZoomKeys();
- let closing=0,modalWasInert=false;
+ let closing=0,modalWasInert=false,ready=false,asking=0,skipOnSave=null;
+ const host=window.chrome?.webview;
+ async function requestExit(token){
+   if(!token||asking||closing)return;
+   asking=token;
+   const owner=A.user;
+   skipOnSave=null;
+   try{
+     if(!ready||!owner||A.ui.confirmAppExit!==false){
+       const decision=askAppExit({english,icon:ic,signedIn:ready&&!!owner,exam:!!A.active});
+       host.postMessage('exitPrompt|'+token);
+       const {accepted,remember}=await decision;
+       if(!accepted||owner!==A.user){host.postMessage('keepOpen|'+token);return}
+       if(remember)skipOnSave={owner,token};
+     }
+     host.postMessage('exitReady|'+token);
+   }catch(err){
+     host.postMessage('keepOpen|'+token);catchUI(err);
+   }finally{asking=0}
+ }
  function resume(){
    A.closing=false;closing=0;A.companion?.resume();root.inert=!!A.leaving;modal.inert=modalWasInert;
  }
- window.chrome?.webview?.addEventListener('message',async e=>{
+ host?.addEventListener('message',async e=>{
    if(typeof e.data!=='string')return;
    const [op,request]=e.data.split('|');
-   if(op==='cancelFlush'&&Number(request)===closing){resume();return}
+   if(op==='requestExit')return requestExit(Number(request));
+   if(op==='cancelFlush'){
+     if(Number(request)===asking)document.getElementById('appExit')?.close();
+     if(Number(request)===closing)resume();
+     if(Number(request)===skipOnSave?.token)skipOnSave=null;
+     return;
+   }
    if(op!=='flush')return;
-   const token=closing=Number(request)||1;
+   const token=Number(request)||1;
+   const remember=skipOnSave?.token===token&&skipOnSave.owner===A.user;
+   skipOnSave=null;
+   closing=token;
    modalWasInert=modal.inert;modal.inert=true;root.inert=true;A.closing=true;
    try{
      if(A.accountJob)await A.accountJob;
      else await A.flush?.();
      while(A.saving.length)await Promise.all([...A.saving]);
      if(closing===token)await A.companion?.leave();
+     if(closing===token&&remember){
+       // Only a confirmed, successfully saved exit may suppress the next prompt.
+       const next={...A.ui,confirmAppExit:false};
+       try{await savePref('ui',next);A.ui=next}
+       catch(err){A.prefs.ui=A.ui;throw err}
+     }
      if(closing===token)window.chrome.webview.postMessage(request?'saved|'+token:'saved');
    }catch(err){
      if(closing!==token)return;
@@ -57,7 +91,7 @@ async function boot(){
   }
  });
  await authenticate();
- await sync();
+ await sync();ready=true;
  if(A.suite){
    A.companion=connectCompanion({
      A,modal,root,actions,ic,esc,api,dialog,toast,version:__STUDY_VERSION__,english:()=>english,catchUI,

@@ -1453,5 +1453,7 @@
   "继续理论练习": "Continue with theory",
   "订正后回到原章节即可查看新答案。统计页同时保留每次作答的记录。": "Return to the chapter to see your new answer. Stats still counts each graded attempt.",
   "查看错题本": "Open Mistakes",
-  "理论练习和模考中答错的理论题会出现在这里。": "Theory questions you answer incorrectly in practice or exams will appear here."
+  "理论练习和模考中答错的理论题会出现在这里。": "Theory questions you answer incorrectly in practice or exams will appear here.",
+  "退出前确认": "Confirm before exiting",
+  "点击窗口关闭按钮或按 Alt+F4 时询问。仅对当前账号生效。": "Ask before closing the window with × or Alt+F4. Applies only to this profile."
 }

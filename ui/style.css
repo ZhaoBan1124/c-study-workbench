@@ -714,11 +714,11 @@ summary{cursor:pointer;color:var(--sub);font-weight:550}
 .motionPrefs .rateCurrent{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 .motionPrefs #activeHz{color:var(--on);background:var(--pale);padding:3px 8px;border-radius:7px;font-size:13px;font-weight:660;white-space:nowrap}
 .motionHead strong{font-size:14px}
-.motionPrefs .wheelSwitch{display:inline-flex;gap:9px;align-items:center;color:var(--sub);font-size:13px;cursor:pointer}
-.motionPrefs .wheelSwitch input{position:relative;appearance:none;flex:none;cursor:pointer;border:1px solid var(--muted);background:var(--paper);padding:0;width:34px;height:19px;margin:0;border-radius:20px;transition:background-color .13s ease}
-.motionPrefs .wheelSwitch input:before{content:"";position:absolute;top:3px;left:3px;width:11px;height:11px;display:block;border-radius:50%;background:var(--muted);transition:transform .13s ease}
-.motionPrefs .wheelSwitch input:checked{background:var(--solid);border-color:var(--solid)}
-.motionPrefs .wheelSwitch input:checked:before{background:#fff;transform:translateX(15px)}
+:is(.motionPrefs,.exitPrefs) .wheelSwitch{display:inline-flex;gap:9px;align-items:center;color:var(--sub);font-size:13px;cursor:pointer}
+:is(.motionPrefs,.exitPrefs) .wheelSwitch input{position:relative;appearance:none;flex:none;cursor:pointer;border:1px solid var(--muted);background:var(--paper);padding:0;width:34px;height:19px;margin:0;border-radius:20px;transition:background-color .13s ease}
+:is(.motionPrefs,.exitPrefs) .wheelSwitch input:before{content:"";position:absolute;top:3px;left:3px;width:11px;height:11px;display:block;border-radius:50%;background:var(--muted);transition:transform .13s ease}
+:is(.motionPrefs,.exitPrefs) .wheelSwitch input:checked{background:var(--solid);border-color:var(--solid)}
+:is(.motionPrefs,.exitPrefs) .wheelSwitch input:checked:before{background:#fff;transform:translateX(15px)}
 .ratePicker{display:grid;grid-template-columns:39px minmax(0,1fr) 39px;align-items:stretch;background:var(--paper);border:1px solid var(--line);border-radius:9px;min-width:0}
 .ratePicker:focus-within{border-color:var(--focus)}
 .ratePicker button{color:var(--sub);background:transparent;min-height:39px;line-height:1;border-radius:8px}
@@ -737,8 +737,8 @@ summary{cursor:pointer;color:var(--sub);font-weight:550}
 #motionError{color:var(--red)}
 /* The Apply button highlights pending changes. Announce them without resizing the panel. */
 #pendingMotion{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
-@media(prefers-reduced-motion:reduce){.motionPrefs .wheelSwitch input,.motionPrefs .wheelSwitch input:before{transition:none}}
-@media(forced-colors:active){.motionPrefs .wheelSwitch input{appearance:auto;width:20px}.motionPrefs .wheelSwitch input:before{display:none}}
+@media(prefers-reduced-motion:reduce){:is(.motionPrefs,.exitPrefs) .wheelSwitch input,:is(.motionPrefs,.exitPrefs) .wheelSwitch input:before{transition:none}}
+@media(forced-colors:active){:is(.motionPrefs,.exitPrefs) .wheelSwitch input{appearance:auto;width:20px}:is(.motionPrefs,.exitPrefs) .wheelSwitch input:before{display:none}}
 @media(max-width:460px){.ratePicker{grid-template-columns:32px minmax(0,1fr) 32px}.ratePicker .select select{padding:0 17px;font-size:13px}.ratePicker .select>.ic{right:3px}}
 
 /* Programming tabs, the three-state editing control and inline usage previews. */
@@ -1114,3 +1114,23 @@ summary{cursor:pointer;color:var(--sub);font-weight:550}
 .recordReview .historyHead>.row{flex-shrink:0}
 .recordReview .historyHead>.ellip{min-width:0;text-align:right}
 @media(max-width:560px){.recordReview .historyHead>.ellip{display:none}.recordReview .historyHead h2{font-size:16px}.recordReview .answerFoot .btn{padding-inline:8px}}
+
+/* Desktop close confirmation. Leave the underlying dialog and its form intact. */
+.appExitDialog{width:min(372px,94vw);max-width:96vw;max-height:94dvh;border-radius:11px;overflow:auto;color:var(--ink);background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 68px #08152d45}
+.appExitDialog::backdrop{background:rgb(10 17 34 / .36)}
+.appExitLayout{display:grid;grid-template-columns:25px minmax(0,1fr);gap:17px 15px;padding:20px 22px 16px;position:relative}
+.appExitIcon{display:grid;place-items:center;border-radius:50%;background:var(--solid);color:white;font:600 18px/1 "Segoe UI",sans-serif;height:24px;width:24px;margin-top:1px}
+.appExitText h2{font-size:16px;line-height:1.5;font-weight:650;margin:0 28px 5px 0}
+.appExitText p{font-size:14px;line-height:1.55;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.appExitText #appExitTimer{font-size:13px;color:var(--muted);margin-top:6px}
+.appExitX{position:absolute;right:6px;top:6px;width:30px;height:30px;min-height:0;color:var(--muted)}
+.appExitRemember{display:flex;width:fit-content;align-items:center;gap:9px;min-height:26px;cursor:pointer;color:var(--sub);font-size:14px;margin-top:12px}
+.appExitRemember input{width:16px;height:16px;accent-color:var(--solid);cursor:pointer;margin:0;flex:none}
+.appExitButtons{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.appExitButtons .btn{min-height:33px;min-width:76px;padding:5px 16px;border-radius:7px;font-size:14px}
+.appExitButtons .btn.primary:focus{outline:2px solid var(--solid);outline-offset:2px}
+.settingsModal .exitPrefs{cursor:pointer;gap:16px;flex-wrap:nowrap;padding-top:0}
+.exitPrefs>span:first-child{flex:1;min-width:0}
+.exitPrefs small{display:block;color:var(--muted);line-height:1.65;font-size:12px;margin-top:3px}
+@media(max-width:380px){.appExitLayout{padding:17px;gap:16px 12px}.appExitButtons{gap:10px}.appExitButtons .btn{flex:1;min-width:0}}
+@media(forced-colors:active){.appExitIcon{border:1px solid CanvasText;color:CanvasText}}

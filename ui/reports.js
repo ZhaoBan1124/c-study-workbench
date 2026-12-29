@@ -148,10 +148,15 @@ export function settings(){
  <div class="settingsRead">
  ${appearance()}
  ${A.suite?settingSelect('语言',choose('language',languageOptions,english?'en':'zh-CN','语言','languageChoice')):''}
+ <label class="setting exitPrefs" for="confirmAppExit">
+   <span><strong id="exitPrefLabel">退出前确认</strong><small id="exitPrefNote">点击窗口关闭按钮或按 Alt+F4 时询问。仅对当前账号生效。</small></span>
+   <span class="wheelSwitch"><input id="confirmAppExit" type="checkbox" role="switch" data-input="confirmAppExit" aria-labelledby="exitPrefLabel" aria-describedby="exitPrefNote" ${A.ui.confirmAppExit!==false?'checked':''}></span>
+ </label>
  <div class="textPrefs"><h3 class="row">${ic('AlignLeft',17)} 阅读与编辑</h3>
  ${settingSelect('题目字号',choose('font',[14,15,16,17,18,20,22].map(s=>[s,s+' px']),A.ui.font||16,'题目字号'))}
  ${A.suite||A.code?settingSelect('代码字号',choose('edit',[13,14,15,16,17,18,20,22].map(s=>[s,s+' px']),A.ui.edit||15,'代码字号')):''}
- </div></div>
+ </div>
+</div>
  <div class="settingsDevice">${displayMarkup()}${motionMarkup()}
  <section class="userDataPanel"><h3 class="row">${ic('DatabaseBackup',17)} 本地数据</h3>
  ${settingSelect('备份学习记录',act('saveDb',ic('DatabaseBackup')+'生成副本','btn small'),'副本保存在当前账号内。删除账号前，请把要保留的副本复制到其他位置。')}
@@ -166,6 +171,14 @@ export function settings(){
  displayReady();motionReady();
 }
 actions.settings=settings;
+inputs.confirmAppExit=async el=>{
+ const prev=A.ui.confirmAppExit!==false,ui=A.ui;
+ el.disabled=true;
+ ui.confirmAppExit=el.checked;
+ try{await savePref('ui',ui)}
+ catch(e){ui.confirmAppExit=prev;el.checked=prev;throw e}
+ finally{el.disabled=false}
+};
 inputs.language=async el=>{
  const lang=english?'en':'zh-CN';
  if(el.value===lang||el.disabled)return;

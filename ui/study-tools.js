@@ -936,6 +936,49 @@ export function manageLibraries({modal,open,icon,esc,en,uploadIcon='FileUp',owne
  show();
 }
 
+// Use a separate modal so cancelling restores the current editor or settings.
+export function askAppExit({english,icon,signedIn,exam}){
+ const t=(zh,en)=>english?en:zh;
+ const box=document.createElement('dialog');
+ box.id='appExit';box.className='appExitDialog';
+ box.setAttribute('aria-labelledby','appExitTitle');
+ box.setAttribute('aria-describedby','appExitQuestion'+(exam?' appExitTimer':''));
+ box.innerHTML=`<div class="appExitLayout">
+   <span aria-hidden="true" class="appExitIcon">?</span>
+   <div class="appExitText">
+     <h2 id="appExitTitle">${t('确认退出','Confirm exit')}</h2>
+     <p id="appExitQuestion">${t('确定要退出吗？','Are you sure you want to exit?')}</p>
+     ${exam?`<p id="appExitTimer">${t('模拟考试仍会计时。重新打开程序后可继续作答。','Your exam timer will keep running. Reopen the app to continue.')}</p>`:''}
+     ${signedIn?`<label class="appExitRemember"><input type="checkbox" id="skipExitPrompt"><span>${t('不再询问','Don’t ask again')}</span></label>`:''}
+   </div>
+   <button type="button" class="iconBtn appExitX" aria-label="${t('关闭','Close')}" data-quit="dismiss">${icon('X',18)}</button>
+   <div class="appExitButtons">
+     <button type="button" class="btn primary" data-quit="confirm" autofocus>${t('退出','Exit')}</button>
+     <button type="button" class="btn" data-quit="cancel">${t('取消','Cancel')}</button>
+   </div>
+ </div>`;
+ return new Promise((resolve,reject)=>{
+   let done=false;
+   function finish(accepted){
+     if(done)return;
+     done=true;
+     const remember=accepted&&!!box.querySelector('#skipExitPrompt')?.checked;
+     box.close();box.remove();
+     resolve({accepted,remember});
+   }
+   box.addEventListener('cancel',e=>{e.preventDefault();finish(false)});
+   box.addEventListener('close',()=>finish(false),{once:true});
+   box.addEventListener('keydown',e=>e.stopPropagation());
+   box.addEventListener('pointerdown',e=>e.stopPropagation());
+   box.addEventListener('click',e=>{
+     const button=e.target.closest('[data-quit]');
+     if(button)finish(button.dataset.quit==='confirm');
+   });
+   document.body.append(box);
+   try{box.showModal()}catch(err){box.remove();reject(err)}
+ });
+}
+
 // Shared wording and controls for changing the current local profile.
 // The service independently verifies the current exam before committing.
 export function watchProfile({modal,en,icon,phase,refresh}){

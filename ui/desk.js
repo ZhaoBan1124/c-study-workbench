@@ -18,6 +18,7 @@ const destinations=[
  ['stats','统计','Statistics','七天练习量 每日 统计 学习进度 week activity','ChartColumn'],
  ['developers','开发者','Contributors','关于 版本 开发团队 成员 team about','UsersRound'],
  ['settings','设置','Settings','配置 设置与数据 preferences','Settings'],
+ ['settings','退出前确认','Confirm before exiting','关闭程序 不再询问 退出程序 窗口 Alt F4 quit app ask before closing','Power','#confirmAppExit'],
  ['settings','刷新率','Refresh rate','帧率 平滑滚动 fps smooth scrolling 帧数','Activity','#scrollHz'],
  ['settings','窗口分辨率','Window size','分辨率 resolution','Monitor','#displayMode'],
  ['settings','界面缩放','Zoom','缩放比例 zoom scale','Expand','#displayZoom'],

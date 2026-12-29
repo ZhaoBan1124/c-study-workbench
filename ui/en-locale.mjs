@@ -126,6 +126,7 @@ export const userGuide=[
  {key:'account',icon:'UserRound',label:'Account & backups',title:'Keep your work on this PC',
   intro:'Use the profile icon next to Settings to switch or delete an account, change your password or manage automatic sign-in.',
   go:'account',goText:'Open account',steps:[
+    ['Close the app','Use × or Alt+F4 to exit. Select Don’t ask again and choose Exit to skip the prompt next time. Turn Confirm before exiting back on in Settings. Closing the app leaves automatic sign-in unchanged.'],
     ['Share the computer, keep separate records','Each account has its own answers, drafts, bookmarks and preferences. Leave automatic sign-in off on shared computers.'],
     ['Back up one account','Open Settings → Backup and restore to export an encrypted file. Check both accounts before restoring. This replaces your current data. Create backup still saves a separate local copy. The installer does not include your records.'],
     ['Updates and feedback','Use Settings → About to check for updates, review changes or open the feedback page. After an interruption, resume your last saved work.'],
