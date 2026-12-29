@@ -7,10 +7,10 @@ const files=[
   '.gitattributes','.gitignore','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','.github/workflows/release.yml','README.md','package.json','package-lock.json',
   ...['Desktop.manifest','Host.cs','IconBuild.cs','Install.cs','ProfileData.cs','MonitorTiming.cs','RuntimeInstall.cs',
     'StudyWindow.cs','WindowFit.cs','Workbench.nsi'].map(x=>'desktop/'+x),
-  ...['compiler','judge','library','runner','server','store'].map(x=>'engine/'+x+'.mjs'),
+  ...['companion','compiler','judge','library','runner','server','store'].map(x=>'engine/'+x+'.mjs'),
   ...['audit.mjs','build.ps1','bundle.mjs','payload.mjs','runtime-pins.json'].map(x=>'scripts/'+x),
   ...['WindowCheck.cs','desktop.ps1','engine.test.mjs','fixtures.mjs','packaged.mjs','ui.mjs'].map(x=>'tests/'+x),
-  ...['coding.js','display.js','editing.js','frame.js','index.html','main.js','quiz.js','shortcuts.js','style.css','study-tools.js','intent.mjs','ui.js'].map(x=>'ui/'+x)
+  ...['coding.js','release-tools.js','release-tools.css','display.js','editing.js','frame.js','index.html','main.js','quiz.js','shortcuts.js','style.css','study-tools.js','intent.mjs','ui.js'].map(x=>'ui/'+x)
 ].sort();
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true,maxBuffer:16*1024*1024});
 const list=(...args)=>git(...args).trimEnd().split('\n').filter(Boolean);
@@ -74,9 +74,12 @@ valid(createHash('sha256').update(readFileSync('LICENSE')).digest('hex')==='cfc7
 valid(readFileSync('NOTICE','utf8').includes('© 2026 ZhaoBan · C Study Workbench')&&lock.packages[''].license==='Apache-2.0','Check the license notice and package.');
 const workflow=readFileSync('.github/workflows/release.yml','utf8');
 const actions=[...workflow.matchAll(/^\s*(?:-\s*)?uses:\s+([^\s]+)\s*/gm)].map(m=>m[1]);
-valid(actions.length===6&&actions.every(s=>/^(actions\/(?:checkout|setup-node|upload-artifact|download-artifact|attest)|sigstore\/cosign-installer)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');
+valid(actions.length===2&&actions.every(s=>/^actions\/(?:checkout|setup-node)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');
 valid(!/pull_request_target|workflow_run|self-hosted|actions\/cache|secrets\./.test(workflow),'Unexpected trigger, cache or credential.');
-valid(workflow.includes('branches: [test]')&&workflow.includes('--prerelease --latest=false')&&workflow.includes('persist-credentials: false'),'Review-only release configuration required.');
+valid(workflow.includes('branches: [test]')&&workflow.includes('contents: read')&&workflow.includes('persist-credentials: false')&&
+  !/(?:\bwrite\b|gh\s+release|git\s+(?:tag|push)|upload-artifact|GITHUB_TOKEN)/.test(workflow),'Candidate workflows must be read-only.');
+valid(/^\d+\.\d+\.\d+-rc\.[1-9]\d*$/.test(lock.version)&&lock.version===JSON.parse(readFileSync('package.json')).version,'Expected synchronized release candidate versions.');
+valid(readFileSync('engine/companion.mjs','utf8').includes("releaseVersion='"+lock.version+"'"),'Mismatch between update checks and package version.');
 const manifest=files.map(file=>createHash('sha256').update(readFileSync(file)).digest('hex')+'  '+file);
 console.log('Reviewed '+files.length+' files and '+commits.length+' commits.');
 console.log('Review manifest SHA-256  '+createHash('sha256').update(manifest.join('\n')+'\n').digest('hex'));

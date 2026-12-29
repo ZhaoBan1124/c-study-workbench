@@ -8,7 +8,8 @@ $Root = (Get-Item -LiteralPath $PSScriptRoot).Parent.FullName
 Set-Location -LiteralPath $Root
 if (-not $IsWindows -or -not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 is required.' }
 $version = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
-if ($version -cnotmatch '^\d+\.\d+\.\d+-Demo$') { throw 'The test branch builds Demo versions only.' }
+if ($version -cnotmatch '^\d+\.\d+\.\d+-rc\.[1-9]\d*$') { throw 'Only release candidates are built on test.' }
+if (!(Select-String -LiteralPath 'engine/companion.mjs' -SimpleMatch "releaseVersion='$version'")){throw 'Check the release version.'}
 $Build = Join-Path $Root 'build'
 $App = Join-Path $Build 'payload'
 $Release = Join-Path $Root 'release'
@@ -80,7 +81,7 @@ function Invoke-Compile([string]$Path,[string[]]$Options) {
 }
 & node scripts/bundle.mjs
 if ($LASTEXITCODE) { throw 'UI build failed.' }
-foreach ($name in @('library','store','server','judge','compiler','runner')) {
+foreach ($name in @('library','store','server','judge','compiler','runner','companion')) {
     Copy-Checked "engine/$name.mjs" (Join-Path $App "engine/$name.mjs")
 }
 foreach ($name in @('app.js','index.html','style.css')) {
@@ -148,7 +149,7 @@ Invoke-Compile (Join-Path $Build 'RuntimeInstall.exe') @('/target:exe','desktop\
 Copy-Checked (Join-Path $App 'WebView2Loader.dll') (Join-Path $Build 'WebView2Loader.dll')
 function Test-Product([string]$exe) {
     $info=(Get-Item -LiteralPath $exe).VersionInfo
-    if ($info.ProductVersion -cne $version -or $info.LegalCopyright -cne '© 2026 ZhaoBan · C Study Workbench' -or $info.ProductName -cne 'C Study Workbench Demo') { throw 'Incorrect version or product information.' }
+    if ($info.ProductVersion -cne $version -or $info.LegalCopyright -cne '© 2026 ZhaoBan · C Study Workbench' -or $info.ProductName -cne 'C Study Workbench') { throw 'Incorrect version or product information.' }
 }
 Test-Product $main
 if ($PrepareOnly) { Write-Output 'Application image ready.'; return }

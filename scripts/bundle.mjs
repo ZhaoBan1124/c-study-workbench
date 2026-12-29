@@ -13,6 +13,13 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步候选版桌面窗口、安装兼容和外部链接": "Update the candidate window, installer compatibility and external links",
+  "加入账号加密备份、恢复校验和手动版本检查": "Add encrypted account backups, verified restore and manual update checks",
+  "验证引导、账号恢复、更新和窗口行为": "Test onboarding, account recovery, updates and window behavior",
+  "核对候选版源码与安装内容，不生成发布标签": "Check candidate sources and package files without publishing a tag",
+  "完善双语引导、备份向导、关于页面及反馈入口": "Add a bilingual tour, backup wizard, About and feedback",
+  "候选版只执行构建和测试，等待正式发布确认": "Run build and test checks only for release candidates",
+  "准备 v3.0.0-rc.1 本机验收，更新中英文使用说明": "Prepare v3.0.0-rc.1 for local review and update bilingual documentation",
   "同步 2.9.6-Demo 窗口和安装信息": "Update Windows version information for 2.9.6-Demo",
   "区分登录页和各账号的偏好设置": "Separate sign-in and account preferences",
   "核验账号设置隔离及覆盖安装的保留选择": "Verify account preferences and data retention during upgrades",
@@ -121,7 +128,7 @@ function publicChanges(){
   return byBranch;
 }
 const result=await build({
-  define:{__REVIEW_LOG__:JSON.stringify(publicChanges()),__PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))},
+  define:{__STUDY_VERSION__:JSON.stringify(JSON.parse(readFileSync('package.json','utf8')).version),__REVIEW_LOG__:JSON.stringify(publicChanges()),__PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))},
   entryPoints:['ui/main.js','ui/style.css'],outdir:folder,bundle:true,platform:'browser',format:'iife',
   target:'edge110',treeShaking:true,minify:true,legalComments:'inline',charset:'utf8',sourcemap:false,
   write:false,metafile:true
@@ -134,7 +141,7 @@ for(const f of result.outputFiles){
 put('index.html',readFileSync('ui/index.html'));
 const libraries=new Set();
 for(const k of Object.keys(result.metafile.inputs)){
-  if(k.startsWith('ui/')||k==='<define:__REVIEW_LOG__>')continue;
+  if(k.startsWith('ui/')||k==='<define:__REVIEW_LOG__>'||k==='<define:__STUDY_VERSION__>')continue;
   if(!k.startsWith('node_modules/'))throw Error('Unexpected module');
   const pieces=k.split('/');
   libraries.add(pieces.slice(0,pieces[1].startsWith('@')?3:2).join('/'));

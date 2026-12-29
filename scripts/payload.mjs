@@ -10,7 +10,7 @@ const bin='node_modules/@yowasp/clang/';
 const expected=[
   'CStudyWorkbench.exe','CStudyWorkbench.exe.config','node.exe',
   'WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
-  ...['library','store','server','judge','compiler','runner'].map(name=>'engine/'+name+'.mjs'),
+  ...['library','store','server','judge','compiler','runner','companion'].map(name=>'engine/'+name+'.mjs'),
   'web/app.js','web/style.css','web/index.html',
   'notices/frontend.txt','notices/WebView2-License.txt','notices/WebView2-Notice.txt',
   'LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
