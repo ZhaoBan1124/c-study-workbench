@@ -15,6 +15,8 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "补充安装目录和数据迁移的双语提交记录": "Localize installer and migration history",
+  "调整安装按钮和账号数据范围说明": "Clarify installer controls and account data scope",
   "在 test 上手动签署和发布 RC 预发布包": "Sign and publish release candidates on request from test",
   "支持自选安装位置、目录预览和原目录更新": "Choose a parent folder, preview the destination and support in-place updates",
   "加入 433 道内置练习、配套课程与账号兼容": "Add 433 exercises, course materials and profile compatibility",
