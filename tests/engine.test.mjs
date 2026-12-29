@@ -19,7 +19,7 @@ const temp=(t,dispose)=>{
   t.after(()=>{dispose();const absolute=realpathSync.native(dir);if(dirname(absolute)!==realpathSync.native(tmpdir())||!/^cw-qa-[a-z0-9]{6}$/i.test(basename(absolute)))throw Error('Unexpected temporary folder');rmSync(absolute,{recursive:true,force:true,maxRetries:4})});
   return dir;
 };
-test('empty workspace, independent profiles and offline persistence',t=>{
+test('legacy account reader, independent profiles and offline persistence',t=>{
   let db;
   const root=temp(t,()=>db?.close());
   db=new Desk(root);
@@ -129,24 +129,35 @@ test('Clang C17 and isolated execution across programs, drivers and all verdicts
   await assert.rejects(run);
   assert.equal((await judge.run(fn,fn.solution,'judge')).verdict,'AC');
 });
-test('local HTTP workflow uses a disposable workspace and a fresh session',async t=>{
+test('local HTTP workflow uses the released catalogue, templates and an isolated session',async t=>{
   let app;app=await start(temp(t,()=>app?.close()));
   const post=async(path,data={},session='')=>{
-    const r=await fetch(app.url+'api/'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:new URL(app.url).origin,'X-Desk':session},body:JSON.stringify(data)});
+    const r=await fetch(app.url+'api/'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:new URL(app.url).origin,'X-Study':'local','X-Study-Session':session},body:JSON.stringify(data)});
     return {status:r.status,value:await r.json()};
   };
-  const home=await post('home');
-  assert.equal(home.value.signed,false);
-  const auth=await post('sign',{create:true,name:'Workshop',password:randomUUID()},home.value.session);
-  assert.equal(auth.value.items.length,0);
-  const s=auth.value.session;
-  assert.equal((await post('import',library(),s)).value.inserted,7);
-  assert.equal((await post('answer',{id:'ink',answer:[1]},s)).value.verdict,'PASS');
-  const run=await post('run',{id:'ribbon',mode:'judge',source,input:''},s);
-  assert.equal(run.value.verdict,'AC');
-  assert.equal((await post('history',{},s)).value.rows.length,2);
-  assert.equal((await post('logout',{},s)).value.signed,false);
-  assert.equal((await post('history',{},s)).status,400);
+  assert.equal((await post('auth/boot')).value.first,true);
+  const session=(await post('auth/register',{name:'Workshop',password:randomUUID()})).value.ticket;
+  assert(session);
+  const call=async(path,data={})=>{const r=await post(path,data,session);assert.equal(r.status,200,path+' '+(r.value?.error||''));return r.value};
+  const state=await call('state');
+  assert.equal(state.bank.length,433);
+  assert.equal((await call('libraries')).length,0);
+  assert.equal((await call('import',{rows:library(),filename:'Workshop.json'})).added,7);
+  const {bank}=await call('state');
+  const byKey=k=>bank.find(q=>q.imported&&q.no===k);
+  assert.equal(bank.length,440);
+  assert.equal((await call('answer',{id:byKey('ink').id,value:'B'})).pass,true);
+  const run=await call('run',{id:byKey('ribbon').id,mode:'judge',code:source,input:''});
+  assert.equal(run.result.verdict,'AC');
+  const pin=byKey('pin');
+  assert.equal((await call('run',{id:pin.id,mode:'judge',code:pin.reference,input:''})).result.verdict,'AC');
+  assert.equal((await call('history')).count,3);
+  const [b]=await call('libraries');
+  assert.equal(b.items.length,7);
+  await call('library/delete',{id:b.id,confirmed:true,exclusive:7});
+  assert.equal((await call('state')).bank.length,433);
+  await call('auth/exit');
+  assert.equal((await post('history',{},session)).status,401);
 });
 
 test('batch feedback grades changed answers once and keeps profiles separate',t=>{
@@ -586,4 +597,68 @@ test('transfer requires the backup password, the preview ticket and a clean tran
   assert.deepEqual(await restore(),{ok:true});
   assert.deepEqual(db.snapshot(),previous);
   db.signOut();db.sign(b);assert.deepEqual(db.snapshot(),empty);
+});
+
+test('first sign-in preserves the right RC learning data, including active exams and offline backups',async t=>{
+ let app,legacy;
+ const root=temp(t,()=>{app?.close();legacy?.close()});
+ const before=process.env.LOCALAPPDATA;process.env.LOCALAPPDATA=join(root,'local');
+ t.after(()=>{if(before==null)delete process.env.LOCALAPPDATA;else process.env.LOCALAPPDATA=before});
+ const accounts=['First student','Other student'].map(name=>({name,password:randomUUID()}));
+ legacy=new Desk(root);
+ const pass=randomUUID(),papers=[];
+ let previous;
+ for(const [i,u]of accounts.entries()){
+    legacy.sign({...u,create:true});
+    legacy.preferences({language:i?'en':'zh',theme:i?'light':'dark'});
+    legacy.import(library(),'Learning.json');
+    legacy.edit('ribbon',{source,notes:'Test '+i,star:true,input:String(i+10)});
+    legacy.edit('@scratch',{source,input:'39',notes:'scratch note'});
+    legacy.edit('ink',{answers:[1]});
+    legacy.mark(legacy.item('ink'),'quiz',[1]);
+    legacy.visit('palette');
+    const backup=services('workbench',()=>({session:legacy.session,life:legacy.life,name:u.name,busy:()=>false,exam:()=>false,read:()=>legacy.snapshot()}));
+    previous=await backup.call('export',{secret:pass});assert(previous.file);backup.clear();
+    const paper=legacy.startExam({count:1,minutes:60,groups:['Studio'],types:['choice']});
+    legacy.examAction({key:paper.key,index:0,answer:[1],flag:true});
+    papers.push(paper);legacy.signOut(paper.key);
+ }
+ legacy.close();legacy=null;
+ let ticket='';
+ async function api(path,data={},status=200){
+   const res=await fetch(app.url+'api/'+path,{method:'POST',headers:{Origin:new URL(app.url).origin,'Content-Type':'application/json','X-Study':'local','X-Study-Session':ticket},body:JSON.stringify(data)});
+   const j=await res.json();assert.equal(res.status,status,path+' '+(j.error||''));if(j.ticket&&path.startsWith('auth/'))ticket=j.ticket;return j;
+ }
+ app=await start(root);
+ assert.equal((await api('auth/boot')).first,false);
+ await api('auth/login',{...accounts[0],password:randomUUID()},400);
+ for(const i of [1,0,1]){
+    await api('auth/login',accounts[i]);
+    const st=await api('state');
+    const code=st.bank.find(q=>q.no==='ribbon'),ink=st.bank.find(q=>q.no==='ink');
+    assert.equal(st.bank.length,440);
+    assert.equal(st.prefs.ui.theme,i?'light':'dark');
+    assert.equal((await api('auth/language')).language,i?'en':'zh-CN');
+    assert(st.progress.stars.includes(code.id));
+    assert.equal((await api('draft/load',{id:code.id})).plan,'Test '+i);
+    assert.equal((await api('draft/load',{id:'@scratch'})).stdin,'39');
+    assert.equal(st.active.end,papers[i].until);
+    assert.deepEqual(st.active.flags,[ink.id]);assert.equal(st.active.answers[ink.id],'B');
+    assert.equal((await api('workspace/preview',{file:previous.file,secret:pass})).issue,'paper');
+    await api('auth/exit',{keepExam:st.active.id});
+    app.close();app=await start(root);ticket='';
+ }
+ await api('auth/register',{name:'Fresh profile',password:randomUUID()});
+ const preview=await api('workspace/preview',{file:previous.file,secret:pass});
+ assert.equal(preview.info.libraries,1);
+ assert((await api('workspace/restore',{ticket:preview.ticket,confirmed:true})).ok);
+ const state=await api('state');assert.equal(state.bank.length,440);
+ const data=await api('workspace/export',{secret:pass});assert(data.download);
+ const download=await fetch(app.url+'archive/'+data.download);
+ assert.equal(download.status,200);const file=Buffer.from(await download.arrayBuffer()).toString('base64');
+ assert.equal((await fetch(app.url+'archive/'+data.download)).status,404);
+ const valid=await api('workspace/preview',{file,secret:pass});
+ assert.equal(valid.info.questions,7);
+ assert((await api('workspace/restore',{ticket:valid.ticket,confirmed:true})).ok);
+ assert.equal((await api('state')).bank.length,440);
 });

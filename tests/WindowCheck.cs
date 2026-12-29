@@ -17,6 +17,10 @@ class WindowCheck {
     int result=1;
     string url;
     Task<string> Eval(string code){return web.CoreWebView2.ExecuteScriptAsync(code);}
+    async Task Change(string id,string value){
+        if(await Eval("(()=>{const e=document.getElementById('"+id+"');if(!e||e.disabled)return false;e.value='"+value+"';e.dispatchEvent(new Event('change',{bubbles:true}));return e.value==='"+value+"'})()")!="true")
+            throw new Exception("Cannot select "+id+" "+value);
+    }
     async Task EditorShortcuts(){
         // In a hidden test host, a focused element alone does not receive focus
         // events. Use the WebView test API to generate real focus/blur transitions.
@@ -94,51 +98,42 @@ class WindowCheck {
                 web=form.Controls.OfType<WebView2>().Single();
                 if(form.Handle==IntPtr.Zero||web.Handle==IntPtr.Zero)throw new Exception("Window handles");
                 typeof(Form).GetMethod("OnShown",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(form,new object[]{EventArgs.Empty});
-                await Wait("document.querySelector('.intro')","automatic local sign-in");
+                await Wait("document.querySelector('.suiteHome')","automatic local sign-in");
                 if(web.CoreWebView2.Settings.AreDefaultContextMenusEnabled||web.CoreWebView2.Settings.AreDevToolsEnabled)
                     throw new Exception("Check the app menu settings.");
                 var disk=web.CoreWebView2.Environment.UserDataFolder.TrimEnd('\\');
                 if(!String.Equals(disk,Environment.GetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER"),StringComparison.OrdinalIgnoreCase))throw new Exception("Profile mismatch");
                 await Click("[data-act=settings]");
-                await Wait("document.querySelector('#windowSize')","native display controls");
-                await Eval("document.querySelector('#windowSize').value='1280x720';document.querySelector('#rate').value='30';document.querySelector('#language').value='zh'");
-                await Click("[data-act=apply]");
-                await Wait("document.documentElement.lang==='zh-CN'&&!document.querySelector('dialog[open]')","apply Chinese, 30 Hz and window size");
+                await Wait("document.querySelector('#scrollHz')&&document.querySelector('#screenNow')?.textContent","native display controls");
+                await Change("scrollHz","30");await Click("#applyMotion");
+                await Wait("document.querySelector('#activeHz')?.innerText==='30 Hz'","30 Hz applied");
+                await Change("displayMode","1280x720");
+                await Wait("document.querySelector('#screenNow')?.textContent.includes('1280')","1280 x 720 applied");
+                await Change("displayMode","custom");
+                await Eval("document.querySelector('#windowW').value='1620';document.querySelector('#windowH').value='1150'");
+                await Click("[data-act=applyDisplay]");
+                await Wait("document.querySelector('#screenNow')?.textContent.includes('1620')","custom dimensions applied");
+                await Change("displayZoom","90");
+                await Wait("document.querySelector('#screenScale')?.textContent.includes('90%')","native zoom to 90 percent");
+                if(Math.Abs(web.ZoomFactor-.90)>.001)throw new Exception("Incorrect WebView2 zoom");
+                await Change("language","zh-CN");
+                await Wait("document.documentElement.lang==='zh-CN'&&document.querySelector('.suiteHome')","Chinese interface");
                 await Click("[data-act=settings]");
-                await Wait("document.querySelector('#rate')?.value==='30'&&document.querySelector('#windowSize')?.value==='1280x720'","restore preferences");
-                var area=Screen.FromControl(form).WorkingArea;
-                if(form.Width!=Math.Min(1280,area.Width)||form.Height!=Math.Min(720,area.Height))throw new Exception("Native dimensions");
-                await Eval("for(let k=0;k<7;k++)document.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'-',bubbles:true,cancelable:true}))");
-                await Wait("document.querySelector('#scaleValue').textContent==='65%'","zoom out to 65 percent");
-                if(Math.Abs(web.ZoomFactor-.65)>.01)throw new Exception("Native zoom out");
-                await Eval("document.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'+',bubbles:true,cancelable:true}))");
-                await Task.Delay(350);
-                Console.WriteLine("Viewport "+form.ClientSize+" at DPI "+web.DeviceDpi+", native "+web.ZoomFactor+", reported "+await Eval("document.querySelector('#scaleValue')?.textContent"));
-                await Wait("document.querySelector('#scaleValue').textContent==='70%'","zoom in to 70 percent");
-                if(Math.Abs(web.ZoomFactor-.70)>.01)throw new Exception("Native zoom in");
-                await Eval("document.querySelector('#windowSize').value='custom';document.querySelector('#windowSize').dispatchEvent(new Event('change'));document.querySelector('#widthPx').value=1602;document.querySelector('#heightPx').value=1008");
-                await Click("[data-act=apply]");
-                await Wait("!document.querySelector('dialog[open]')","custom size applied");
-                if(form.Width!=Math.Min(1602,area.Width)||form.Height!=Math.Min(1008,area.Height))throw new Exception("Native custom size");
-                await Click("[data-act=settings]");
-                await Wait("document.querySelector('#windowSize')?.value==='custom'&&document.querySelector('#widthPx')?.value==='1602'","custom size retained");
-                await Eval("document.querySelector('#windowSize').value='max'");
-                await Click("[data-act=apply]");
-                await Wait("!document.querySelector('dialog[open]')","maximize request completed");
-                if(form.WindowState!=FormWindowState.Maximized)throw new Exception("Maximize not applied");
-                await Click("[data-act=scratch]");
+                await Wait("document.querySelector('#activeHz')?.innerText==='30 Hz'&&document.querySelector('#screenScale')?.textContent.includes('90%')","restore preferences");
+                await Click(".modalHead [data-act=close]");
+                await Click("[data-act=scratchpad]");
                 await Wait("document.querySelector('#stdin')?.value==='109'&&document.querySelector('.cm-content')?.innerText.includes('main')","open scratchpad with saved draft");
                 await EditorShortcuts();
                 await Eval("(()=>{const e=document.querySelector('#stdin');e.focus();e.value='241';e.dispatchEvent(new InputEvent('input',{bubbles:true}));e.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true}));})()");
                 await Wait("document.querySelector('#stdin').value==='109'","undo standard input");
                 await Click("[data-edit-for=stdin] [data-edit=redo]");
                 await Wait("document.querySelector('#stdin').value==='241'","redo standard input");
-                await Click("[data-act=run]");
-                await Wait("document.querySelector('#result')?.innerText.includes('ribbon.241')","execute C17 from WebView2");
-                await Click("[data-act=fullscreen]");
-                await Wait("document.querySelector('[data-act=fullscreen]')?.getAttribute('aria-pressed')==='true'","full screen");
-                await Click("[data-act=fullscreen]");
-                await Wait("document.querySelector('[data-act=fullscreen]')?.getAttribute('aria-pressed')==='false'","leave full screen");
+                await Click("[data-act=runCustom]");
+                await Wait("document.querySelector('#consoleBody')?.innerText.includes('ribbon.241')","execute C17 from WebView2");
+                await Click("#fullTool");
+                await Wait("document.querySelector('#fullTool')?.getAttribute('aria-pressed')==='true'","full screen");
+                await Click("#fullTool");
+                await Wait("document.querySelector('#fullTool')?.getAttribute('aria-pressed')==='false'","leave full screen");
                 bool ack=false;
                 web.CoreWebView2.WebMessageReceived+=(s,e)=>{if(e.TryGetWebMessageAsString().StartsWith("saved|",StringComparison.Ordinal))ack=true;};
                 form.Close();

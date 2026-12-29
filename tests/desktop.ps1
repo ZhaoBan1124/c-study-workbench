@@ -30,10 +30,10 @@ function Test-Manifest([string]$folder,[hashtable]$files){
 }
 $outer=Read-FileList (Join-Path $release 'SHA256SUMS.txt')
 $inner=Read-FileList (Join-Path $release 'APP-SHA256SUMS.txt')
-if($outer.Count -ne 3 -or $inner.Count -ne 34){throw 'Release inventory changed.'}
+if($outer.Count -ne 3 -or $inner.Count -ne 47){throw 'Release inventory changed.'}
 Test-Manifest $release $outer
 Test-Manifest $app $inner
-foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','notices/toolchain.txt','notices/frontend.txt')) {
+foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md','notices/toolchain.txt','notices/frontend.txt')) {
     if (!$inner.ContainsKey($required)) { throw 'Missing license acknowledgement.' }
 }
 $actual=@(Get-ChildItem -LiteralPath $release -Force)
@@ -87,8 +87,13 @@ try{
         }
     }
     $apply=Join-Path $root 'build/Install.exe'
-    $installed=Join-Path $tmp 'candidate'
+    $installed=Join-Path $tmp 'Study Book 中文 candidate'
     $quoted='"'+$installed+'"'
+    Invoke-Component $apply ('--check '+$quoted)
+    if(Test-Path -LiteralPath $installed){throw 'Checking the path must not create the destination.'}
+    Invoke-Component $apply '--check C:\' 22
+    Invoke-Component $apply '--check relative-path' 22
+    Invoke-Component $apply ('--check "'+(Join-Path $tmp 'NUL')+'"') 22
     Invoke-Component $apply $quoted
     $folder=Join-Path $installed 'app'
     Test-Manifest $folder $inner
@@ -123,7 +128,7 @@ try{
     & (Join-Path $app 'node.exe') --no-warnings tests/packaged.mjs @options
     if ($LASTEXITCODE){throw 'Packaged engine test failed.'}
     Test-Manifest $app $inner
-foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','notices/toolchain.txt','notices/frontend.txt')) {
+foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md','notices/toolchain.txt','notices/frontend.txt')) {
     if (!$inner.ContainsKey($required)) { throw 'Missing license acknowledgement.' }
 }
 }finally{
