@@ -44,7 +44,7 @@ export function connectCompanion(ctx){
   network:t('暂时无法连接 GitHub。请检查网络后重试，离线学习不受影响。','GitHub is unavailable. Check your connection and retry. You can keep studying offline.'),
   limit:t('检查次数较多，请稍后重试。','Too many requests. Try again later.'),
   mismatch:t('两次输入的备份密码不一致。','The backup passwords do not match.'),
-  cancelled:t('已取消保存。','Save cancelled.'),
+  unconfirmed:t('未收到保存结果，请先检查目标文件夹。','No save confirmation received. Check the destination folder before trying again.'),
   open:t('无法打开默认浏览器，请稍后重试。','Could not open the default browser. Please try again.')
  });
  const message=e=>errors()[e?.issue]||e?.message||errors().storage;
@@ -61,7 +61,9 @@ export function connectCompanion(ctx){
        const [,key,result]=event.data.split('|');
        if(saveJob&&saveJob.key===key){
          const done=saveJob;saveJob=null;
-         if(result==='saved')done.resolve(true);else done.reject(fault(result==='cancel'?'cancelled':'storage'));
+         if(result==='saved')done.resolve('saved');
+         else if(result==='cancelled'||result==='cancel')done.resolve('cancelled');
+         else done.reject(fault('storage'));
        }
     }
  });
@@ -71,9 +73,9 @@ export function connectCompanion(ctx){
     const a=document.createElement('a');
     a.href='archive/'+key;a.download='C-Study-'+new Date().toISOString().slice(0,10)+'.cstudy';
     const response=bridge?new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>{if(saveJob?.key===key){saveJob=null;reject(fault('storage'))}},180000);
+      const timer=setTimeout(()=>{if(saveJob?.key===key){saveJob=null;reject(fault('unconfirmed'))}},180000);
       saveJob={key,resolve:v=>{clearTimeout(timer);resolve(v)},reject:e=>{clearTimeout(timer);reject(e)}};
-    }):Promise.resolve(false);
+    }):Promise.resolve('requested');
     document.body.append(a);a.click();a.remove();
     return response;
  }
@@ -199,8 +201,10 @@ export function connectCompanion(ctx){
  function exportForm(){
     const box=body(wizardTitle(),section(t('为备份设置密码','Protect your backup'),'LockKeyhole',t('设置 8 至 128 个字符的独立密码。软件不会保存它，遗忘后无法恢复这份文件。','Use a separate password of 8 to 128 characters. It isn’t stored. Without it, this file cannot be restored.'))+
       `<div class="csInputs">${field('archiveSecret',t('备份密码','Backup password'),true)}${field('archiveRepeat',t('再次输入','Confirm password'),true)}
-      ${fine(t('包含设置、导入题库、记录、错题、收藏、笔记、代码、输入和考试。文件仅保存在本机。','Includes settings, imports, history, mistakes, favorites, notes, code, input and exams. The file stays on your device.'))}${warning()}</div>`+
+      ${fine(t('包含设置、导入题库、记录、错题、收藏、笔记、代码、输入和考试。文件仅保存在本机。','Includes settings, imports, history, mistakes, favorites, notes, code, input and exams. The file stays on your device.'))}
+      <p id="archiveStatus" class="csFine" role="status" hidden></p>${warning()}</div>`+
       footer(cancel()+action('save',t('保存备份','Save backup'),'ArrowDownToLine','csPrimary')),'export');
+    box.oninput=()=>{box.querySelector('#archiveStatus').hidden=true};
     box.querySelector('#archiveRepeat').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();q('[data-cs=save]').click()}};
     q('#archiveSecret').focus({preventScroll:true});
  }
@@ -244,6 +248,9 @@ export function connectCompanion(ctx){
     for(const field of untouched)field.disabled=true;
     const closeButton=q('[data-act=close]');if(closeButton)closeButton.disabled=true;
     const node=q('#archiveError');if(node)node.hidden=true;
+    const notice=start.querySelector('#archiveStatus');
+    if(notice)notice.hidden=true;
+    let cancelled=false;
     start.setAttribute('aria-busy','true');
     const run=async()=>{
        await flush();
@@ -252,8 +259,10 @@ export function connectCompanion(ctx){
           const reply=await rpc('export',{secret});
           if(reply.issue)throw reply;
           if(here!==token()||!start.isConnected||!modal.open)return;
-          const saved=await download(reply.download);
-          if(start.isConnected&&modal.open)finished(saved);
+          const result=await download(reply.download);
+          if(here!==token()||!start.isConnected||!modal.open)return;
+          if(result==='cancelled')cancelled=true;
+          else finished(result==='saved');
        }else if(mode==='preview'){
           const encoded=base64(new Uint8Array(await file.arrayBuffer()));
           if(here!==token()||!start.isConnected||!modal.open)return;
@@ -278,7 +287,15 @@ export function connectCompanion(ctx){
        for(const field of untouched)field.disabled=false;
        if(closeButton)closeButton.disabled=false;
        button.innerHTML=old;button.disabled=false;
-       for(const field of start.querySelectorAll('input[type=password]'))field.value='';
+       // Keep the masked values only for a retry in this same, open export form.
+       if(cancelled&&notice&&start.isConnected&&modal.open&&here===token()&&!blocked()){
+          notice.hidden=false;
+          notice.textContent=t('已取消保存。','Save cancelled.');
+          button.focus({preventScroll:true});
+          notice.scrollIntoView({block:'nearest'});
+       }else{
+          for(const field of start.querySelectorAll('input[type=password]'))field.value='';
+       }
     }
  }
  function panelLinks(){
