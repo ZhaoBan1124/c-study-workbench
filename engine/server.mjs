@@ -1,164 +1,262 @@
 import {maxRequest,services} from './companion.mjs';
-import {randomUUID} from 'node:crypto';
-import {createServer} from 'node:http';
-import {join, resolve} from 'node:path';
+import http from 'node:http';
+import fs from 'node:fs';
+import path,{resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {randomUUID} from 'node:crypto';
 import {homedir} from 'node:os';
-import {readFileSync,existsSync} from 'node:fs';
-import {Desk} from './store.mjs';
+import {existsSync} from 'node:fs';
+import {Study} from './storage.mjs';
+import {Accounts} from './accounts.mjs';
+import {convertWorkbench,previousProfiles} from './transition.mjs';
+import * as course from './course.mjs';
 import {Judge} from './judge.mjs';
-import {check, InputError, coding, theory, MAX_BYTES} from './library.mjs';
+const base=path.dirname(fileURLToPath(import.meta.url)),web=path.join(base,'../web');
+const bank=['theory','problems'].flatMap(name=>JSON.parse(fs.readFileSync(path.join(base,name+'.json'),'utf8')));
+if(bank.length!==433||new Set(bank.map(q=>q.id)).size!==433)throw Error('The built-in library is incomplete.');
+const kind='suite';
+const allowed=new Map([['','text/html; charset=utf-8'],['index.html','text/html; charset=utf-8'],['app.js','text/javascript; charset=utf-8'],['english.js','text/javascript; charset=utf-8'],['style.css','text/css; charset=utf-8'],['mark.svg','image/svg+xml'],['mono.woff2','font/woff2']]);
 
-const files=new Map([['','text/html'],['app.js','text/javascript'],['style.css','text/css']]);
-const root=fileURLToPath(new URL('../web/',import.meta.url));
-const headers={
-  'Cache-Control':'no-store',
-  'Referrer-Policy':'no-referrer',
-  'X-Content-Type-Options':'nosniff',
-  'X-Frame-Options':'DENY',
-  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
-};
-async function body(req,large=false) {
-  const chunks=[];let length=0;
+export async function start(folder,language='en'){
+ const dataDir=path.resolve(folder);
+ fs.mkdirSync(dataDir,{recursive:true});
+ const stateFile=path.join(dataDir,'local.json');
+ if(fs.existsSync(stateFile)){
+   let live=false;
+   try{
+     const previous=JSON.parse(fs.readFileSync(stateFile,'utf8'));
+     if(Number.isInteger(previous.port)&&previous.port>1023&&previous.port<=65535&&/^[0-9a-f-]{36}$/.test(previous.key)){
+       const response=await fetch('http://127.0.0.1:'+previous.port+'/'+previous.key+'/api/ping',{redirect:'error',signal:AbortSignal.timeout(1200)});
+       live=response.ok&&(await response.json()).kind==='suite';
+     }
+   }catch{}
+   if(live)throw Error('Close the other app using this profile folder first.');
+ }
+ const accounts=new Accounts(dataDir,(file,owner)=>new Study(file,bank,kind,owner));
+ if(language==='en'&&accounts.info().first&&!accounts.one("SELECT 1 FROM sqlite_master WHERE name='display_language' AND type='table'"))accounts.setLanguage('en');
+ const previous=previousProfiles(dataDir,accounts);
+ const judge=new Judge();
+ const key=randomUUID(),prefix='/'+key+'/';
+ let port=0,closing=false,activeRun=null,assisting=null;
+async function body(req,large=false){
+  let size=0,parts=[];
   for await(const chunk of req){
-    length+=chunk.length;
-    check(length<=(large?maxRequest:MAX_BYTES+1024),'The import limit is 8 MiB.');
-    chunks.push(chunk);
+    size+=chunk.length;
+    if(size>(large?maxRequest:9*1024*1024))throw Error('请求太大，单次最多 9 MiB。');
+    parts.push(chunk)
   }
-  try {
-    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
-    if(data&&typeof data==='object'&&!Array.isArray(data))return data;
-  }catch{}
-  throw new InputError('Expected UTF-8 JSON.');
+  return JSON.parse(Buffer.concat(parts).toString('utf8')||'{}');
 }
-export function start(folder){
-  const pages=new Map([...files.keys()].map(f=>[f,readFileSync(join(root,f||'index.html'))]));
-  const desk=new Desk(folder),judge=new Judge();
-  const base='/'+randomUUID()+'/';
-  let address, running=null,closed=false;
-  const grader=new Judge();
-  const settle=async data=>{
-    const result=desk.examAction(data);
-    return result.sealed?desk.gradePending(result.key,grader):result;
-  };
-  const workspace=services('workbench',()=>desk.owner?{
-    life:desk.life,session:desk.session,name:desk.one('SELECT name FROM profile WHERE id=?',desk.owner).name,
-    busy:()=>!!(running||desk.grading||desk.currentExam()?.sealed),
-    exam:()=>!!desk.currentExam(),read:()=>desk.snapshot(),validate:data=>desk.validateSnapshot(data),replace:data=>desk.restoreSnapshot(data)
-  }:null);
-  async function call(path,data,req,res){
-    if(path==='home')return desk.home();
-    check(req.headers['x-desk']===desk.session,'This session changed. Reload the window.');
-    if(path==='sign')return desk.sign(data);
-    check(desk.owner,'Sign in first.');
-    if(path.startsWith('workspace/'))return workspace.request(path.slice(10),data);
-    const {id}=data;
-    switch(path){
-      case 'profile-status':{
-        const paper=desk.currentExam();
-        return {exam:paper?.key||null,grading:!!(desk.grading||paper?.sealed)};
-      }
-      case 'delete-account':
-        check(!running&&!desk.grading,'Stop the program or wait for grading to finish before deleting your account.');
-        workspace.clear();return desk.deleteCurrent(data);
-      case 'logout':check(!running&&!desk.grading,'Stop the program before signing out.');workspace.clear();return desk.signOut(data.keepExam);
-      case 'settings':return desk.preferences(data);
-      case 'import':return desk.import(data);
-      case 'import-file':return desk.import(data.library,data.filename);
-      case 'libraries':return desk.libraryGroups();
-      case 'delete-library':
-        check(!running&&!desk.grading,'Stop the program or wait for grading to finish.');
-        return desk.removeLibrary(data);
-      case 'visit':return desk.visit(id);
-      case 'week':return desk.activity();
-      case 'grade-set':return desk.gradeSet(data.ids);
-      case 'open':{
-        const q=desk.item(id);
-        return {q,draft:desk.state(q)};
-      }
-      case 'edit':return desk.edit(id,data);
-      case 'history':return desk.history(data.item,data.before);
-      case 'detail':return desk.detail(id);
-      case 'answer':{
-        const q=desk.item(id);
-        check(theory.includes(q.kind)||q.kind==='lesson','Choose a question or lesson.');
-        return desk.transaction(()=>({verdict:desk.mark(q,q.kind==='lesson'?'lesson':'quiz',data.answer)}));
-      }
-      case 'start':return desk.startExam(data);
-      case 'exam':return settle(data);
-      case 'stop':running?.abort();return {stopped:true};
-      case 'run':{
-        const q=desk.item(id);
-        const {source,input,mode}=data;
-        check(!running,'A program is already running.');
-        check([...coding,'lesson','scratch'].includes(q.kind),'Select a coding exercise.');
-        check(['custom','sample','judge','inspect'].includes(mode),'Unknown action.');
-        if(!coding.includes(q.kind))check(mode==='custom'||mode==='inspect','Choose a problem to run tests.');
-        if(mode==='sample')check(q.samples.length,'No samples are available.');
-        check(typeof source==='string'&&source.trim()&&Buffer.byteLength(source)<=16384&&
-          typeof input==='string'&&Buffer.byteLength(input)<=65536,'Enter C code up to 16 KiB and input up to 64 KiB.');
-        desk.edit(id,{source,input});
-        const job=running=new AbortController();
-        const cancel=()=>job.abort();
-        res.once('close',cancel);
-        try{
-          const result=await judge.run({samples:[],tests:[],...q},source,mode,input,job.signal);
-          if(job.signal.aborted)throw new InputError('Run stopped.');
-          if(mode!=='inspect')desk.recordRun(q,mode,result,source,input);
-          return result;
-        }catch(err){
-          if(job.signal.aborted)throw new InputError('Run stopped.');
-          throw err;
-        }finally{res.off('close',cancel);running=null}
-      }
-      default:throw new InputError('Unknown action.');
+// Grading an exam must not steal the runner from an open practice page.
+let examJudge;
+async function settle(study,ex) {
+ if(!ex?.pendingAt||ex.ended)return ex;
+
+ if(closing||accounts.study!==study)throw Error('当前账号已切换。');
+ examJudge??=new Judge();
+ return study.gradePending(ex.id,examJudge);
+}
+const workspace=services('desktop',()=>{
+  const s=accounts.study;if(!s)return null;
+  return {life:s.life,session:accounts.active.ticket,name:accounts.active.name,
+    busy:()=>!!(activeRun||s.grading||s.one('SELECT 1 FROM exams WHERE finished=0 AND json_extract(info,\'$.pendingAt\') IS NOT NULL')),
+    exam:()=>!!s.one('SELECT 1 FROM exams WHERE finished=0'),
+    convert:(edition,data)=>edition==='workbench'?convertWorkbench(data,s):null,
+    read:()=>s.snapshot(accounts.language()),validate:data=>s.validateSnapshot(data),replace:data=>s.restoreSnapshot(data,accounts)};
+});
+async function dispatch(op,b,ticket){
+  if(op==='auth/boot'){
+    const result=accounts.boot(ticket);
+    if(result.first&&previous?.any())result.first=false;
+    return result;
+  }
+  if(op==='auth/language'){
+    if(accounts.active&&!accounts.isOpen(ticket))throw Object.assign(Error('请先登录本地账号。'),{status:401});
+    if(!Object.hasOwn(b,'language'))return {language:accounts.language()};
+    if(activeRun||accounts.study?.grading)throw Error('请先结束当前评测。');
+    return accounts.setLanguage(b.language);
+  }
+  if(op==='auth/register'||op==='auth/login')return previous?previous.sign(b,op==='auth/register'):accounts.login(b,op==='auth/register');
+  if(!accounts.isOpen(ticket))throw Object.assign(Error('请先登录本地账号。'),{status:401});
+  const study=accounts.study;
+  if(op.startsWith('workspace/')){
+    if(op==='workspace/restore'&&assisting){
+      await assisting.catch(()=>{});
+      if(study!==accounts.study||!accounts.isOpen(ticket))return {issue:'session'};
+    }
+    return workspace.request(op.slice(10),b);
+  }
+  if(['state','summary','exam/start'].includes(op)){
+    await settle(study,study.active());
+    if(accounts.study!==study||!accounts.isOpen(ticket))throw Error('当前账号已切换。');
+  }
+  if(op==='auth/status'){
+    const active=study.active();
+    return {exam:active?.id||null,grading:!!(study.grading||active?.pendingAt)};
+  }
+  if(op==='auth/user')return accounts.details();
+  if(op==='auth/auto')return accounts.toggle(b.auto);
+  if(op==='auth/delete'||op==='auth/exit'||op==='auth/password'){
+    if(activeRun||study.grading)throw Error('请先结束当前评测。');
+    // A passive hint can finish while the learner confirms the action.
+    if(assisting){
+      await assisting.catch(()=>{});
+      if(accounts.study!==study||!accounts.isOpen(ticket))throw Error('当前账号已切换。');
+      if(activeRun||study.grading)throw Error('请先结束当前评测。');
     }
   }
-  const srv=createServer({requestTimeout:30000,headersTimeout:10000},async(req,res)=>{
-    const json=(code,value)=>{
-      if(!res.destroyed&&!res.headersSent){
-        res.writeHead(code,{...headers,'Content-Type':'application/json; charset=utf-8'});
-        res.end(JSON.stringify(value));
+  if(op==='auth/delete'){
+    const result=accounts.deleteCurrent(b);workspace.clear();return result;
+  }
+  if(op==='auth/exit'||op==='auth/password'){
+    const r=op==='auth/exit'?accounts.logout(b.keepExam):accounts.change(b);workspace.clear();return r;
+  }
+  switch(op){
+    case 'activity':return study.activity(b.day);
+    case 'learn/visit':return course.visitCourse(study,b);
+    case 'learn/open':return course.readCourse(study,b);
+    case 'learn/save':return course.saveCourse(study,b);
+    case 'learn/mark':return course.markCourse(study,b);
+    case 'learn/plan':return course.coursePlan(study,b);
+    case 'state':return study.state();
+    case 'summary':{const active=study.active();return {active,exams:study.examList(),progress:study.progress(),pendingResult:study.pendingResult()}}
+    case 'progress':return study.progress();
+    case 'progress/reset':
+      if(activeRun||accounts.study?.grading)throw Error('请先结束当前评测。');
+      return study.resetQuestion(b.id);
+    case 'learn/reset':
+      if(activeRun||accounts.study?.grading)throw Error('请先结束当前评测。');
+      return course.resetLesson(study,b);
+    case 'history':return study.history(b);
+    case 'detail':return study.detail(b.id);
+    case 'pref':return study.set(b.key,b.value);
+    case 'star':return study.star(b.id,b.active);
+    case 'import':return study.supplement(b.rows,b.filename);
+    case 'libraries':return study.libraryGroups();
+    case 'library/delete':
+      if(activeRun||assisting||study.grading)throw Error('请先结束当前评测。');
+      return study.removeLibrary(b);
+    case 'answer/set':return study.checkSet(b);
+    case 'answer':return study.answer(b);
+    case 'exam/start':return study.startExam(b);
+    case 'exam/load':return settle(study,study.exam(b.id));
+    case 'exam/save':return settle(study,study.saveExam(b));
+    case 'exam/finish':return settle(study,study.saveExam(b,true));
+    case 'draft/save':return study.draft(b.id,b.code,b.input);
+    case 'draft/load':{
+      const d=study.one('SELECT code,stamp,stdin FROM drafts WHERE qid=?',b.id)||{};
+      if(course&&(b.id==='@scratch'||study.index.get(b.id)?.lab)){const {plan}=course.coursePlan(study,{qid:b.id});if(plan)d.plan=plan}
+      if(d.code){
+        const last=study.one('SELECT id,answer FROM current_attempts WHERE qid=? ORDER BY id DESC LIMIT 1',b.id);
+        if(last&&JSON.parse(last.answer)===d.code)d.feedback=study.detail(last.id).details;
       }
-    };
-    try{
-      if(closed||req.headers.host!==address||!req.url.startsWith(base))return json(404,{error:'Unavailable'});
-      const route=req.url.slice(base.length);
-      if(req.method==='GET'&&route.startsWith('archive/')){
-        for(const [name,value]of Object.entries(headers))res.setHeader(name,value);
-        if(workspace.send(route,res))return;
-        return json(404,{error:'Unavailable'});
-      }
-      if(req.method==='GET'&&files.has(route)){
-        res.writeHead(200,{...headers,'Content-Type':files.get(route)+'; charset=utf-8'});
-        return res.end(pages.get(route));
-      }
-      if(req.method!=='POST'||!route.startsWith('api/')||req.headers.origin!=='http://'+address||
-         req.headers['content-type']!=='application/json')return json(403,{error:'Local app only'});
-      const result=await call(route.slice(4),await body(req,route==='api/workspace/preview'&&desk.owner&&req.headers['x-desk']===desk.session),req,res);
-      json(200,result);
-    }catch(e){
-      if(e instanceof InputError)json(400,{error:e.message});
-      else json(500,{error:'The local operation failed. Check the available space and try again.'});
+      return d;
     }
-  });
-  const timer=setInterval(()=>{
-    if(closed||!desk.owner||desk.grading)return;
-    const e=desk.currentExam();
-    if(e&&(e.sealed||Date.now()>=e.until))settle({key:e.key}).catch(()=>{});
-  },2500);
-  timer.unref();
-  const close=()=>{
-    if(closed)return;
-    closed=true;clearInterval(timer);workspace.clear();running?.abort();judge.close();grader.close();srv.close();srv.closeAllConnections();desk.close();
+    case 'assist': {
+      if(!judge||!study.get(b.id).lab)throw Error('请选择编程题。');
+      if(activeRun||assisting)return {skipped:true};
+      const task=judge.run(study.get(b.id),b.code,'inspect');
+      assisting=task;
+      try{return await task}finally{assisting=null}
+    }
+    case 'learn/run':
+    case 'run': {
+      const lesson=op==='learn/run';
+      if(!lesson&&!['custom','sample','judge'].includes(b.mode))throw Error('未知运行模式。');
+      if(!judge)throw Error('请打开编程题程序。');
+      if(activeRun)throw Error('另一次评测还在执行。');
+      const {q,mode}=lesson?course.courseTask(b):{q:study.get(b.id),mode:b.mode};
+      if(!lesson&&(q.scratch||q.lesson)&&mode!=='custom')throw Error('这里仅支持自定义运行。');
+      if(!lesson&&!q.lab)throw Error('只能在编程题中运行代码。');
+      const controller=new AbortController();activeRun={controller,id:b.runId};
+      try{
+        if(assisting)await assisting.catch(()=>{});
+        if(controller.signal.aborted)return {stopped:true};
+        if(!accounts.isOpen(ticket))throw Error('当前账号已切换。');
+        const r=await judge.run(q,b.code,mode,b.input||'',controller.signal);
+        if(controller.signal.aborted)return {stopped:true};
+        if(lesson)return course.courseResult(study,b,r);
+        const attempt=study.logCode(q.id,mode,b.code,r);
+        return {result:r,attempt,progress:study.progress()};
+      }catch(e){if(controller.signal.aborted)return {stopped:true};throw e}finally{activeRun=null}
+    }
+    case 'stop':if(activeRun&&b.runId===activeRun.id)activeRun.controller.abort();return {ok:true};
+    case 'backup': {
+      const name='学习记录-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+randomUUID().slice(0,4)+'.sqlite3';
+      const dest=path.join(path.dirname(accounts.profile(accounts.active.id)),name);
+      study.backupTo(dest);return {name,path:dest,size:fs.statSync(dest).size};
+    }
+    case 'quit':setTimeout(()=>{stop();if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exit(0)},220);return {ok:true};
+    default:throw Error('本地服务不支持此操作。');
+  }
+}
+const server=http.createServer(async(req,res)=>{
+  const send=(obj,status=200)=>{
+    if(!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj))}
   };
-  return new Promise((resolveStart,reject)=>{
-    srv.once('error',error=>{close();reject(error)});
-    srv.listen(0,'127.0.0.1',()=>{
-      address='127.0.0.1:'+srv.address().port;
-      resolveStart({url:'http://'+address+base,close});
-    });
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  const here='127.0.0.1:'+port;
+  if(closing||req.headers.host!==here||!req.url.startsWith(prefix))return send({error:'请使用目录中的启动程序打开。'},403);
+  const route=req.url.slice(prefix.length).split('?')[0];
+  try{
+    if(req.method==='GET'){
+      if(route.startsWith('archive/')&&workspace.send(route,res))return;
+      if(route==='api/ping'){return send({kind,now:Date.now()})}
+
+      if(!allowed.has(route))return send({error:'找不到文件。'},404);
+
+      const index=!route||route==='index.html';
+      const locale=index&&accounts.language()==='en';
+      const bytes=fs.readFileSync(path.join(web,locale?'english.html':route||'index.html'));
+      res.writeHead(200,{'Content-Type':allowed.get(route)});return res.end(bytes);
+    }
+    if(req.method!=='POST'||!route.startsWith('api/')||req.headers.origin!=='http://'+here||
+         req.headers['x-study']!=='local'||!req.headers['content-type']?.startsWith('application/json'))return send({error:'仅允许本地应用请求。'},403);
+
+    const b=await body(req,route==='api/workspace/preview'&&accounts.isOpen(req.headers['x-study-session']));
+    const val=await dispatch(route.slice(4),b,req.headers['x-study-session']);
+    send(val);
+  }catch(err){
+    // Keep implementation details and local file paths out of learner-facing errors.
+    let msg=err instanceof SyntaxError?'数据格式不正确。':String(err.message||err).slice(0,1500);
+    if(err.code==='ENOSPC'||err.errcode===13)msg='磁盘空间不足，请释放空间后重试。';
+    else if(['EACCES','EPERM','EBUSY','EROFS','ENOENT'].includes(err.code)||[5,6,8,14].includes(err.errcode))
+       msg='暂时无法访问学习文件，请检查文件是否被占用，以及文件夹是否可写。';
+    else if(err.code||!/\p{Script=Han}/u.test(msg)||err instanceof TypeError||err instanceof RangeError)
+       msg='操作未完成。请先保留当前内容，检查可用空间后重试。';
+    send({error:msg},err.status===401?401:400);
+  }
+});
+server.requestTimeout=30000;server.headersTimeout=10000;server.keepAliveTimeout=3000;
+server.on('clientError',(_,sock)=>sock.destroy());
+
+function close(){
+  if(closing)return;closing=true;
+  try{if(JSON.parse(fs.readFileSync(stateFile,'utf8')).key===key)fs.unlinkSync(stateFile)}catch{}
+  activeRun?.controller.abort();judge.close();examJudge?.close();clearInterval(tick);
+  workspace.clear();accounts.close();
+  server.close();server.closeAllConnections();
+}
+function stop(){close()}
+const tick=setInterval(()=>{
+  if(accounts.study)settle(accounts.study,accounts.study.active()).catch(()=>{});
+},20000);
+tick.unref();
+return new Promise((ok,fail)=>{
+  server.once('error',e=>{close();fail(e)});
+  server.listen(0,'127.0.0.1',()=>{
+    try{
+      port=server.address().port;
+      fs.writeFileSync(stateFile+'.'+key,JSON.stringify({kind,port,key,pid:process.pid}),{flag:'wx'});
+      fs.renameSync(stateFile+'.'+key,stateFile);
+      ok({url:'http://127.0.0.1:'+port+prefix,close});
+    }catch(e){close();fail(e)}
   });
+});
 }
 // Reuse an existing preview profile in place, with no implicit copying
 // between Windows users or release channels. New previews have their own root.
@@ -168,20 +266,29 @@ export function profileDirectory(local,channel){
   if(channel!=='preview')throw new Error('Invalid channel');
   const current=join(local,'CStudyWorkbenchPreview','profiles');
   const old=join(local,'CStudyWorkbenchDemo','profiles');
-  return !existsSync(current)&&existsSync(join(old,'workbench.sqlite3'))?old:current;
+  return !existsSync(current)&&(existsSync(join(old,'workbench.sqlite3'))||existsSync(join(old,'账号.sqlite3')))?old:current;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const desktop=process.argv.includes('--desktop');
-  const data=profileDirectory(process.env.LOCALAPPDATA||join(homedir(),'.local','share'),desktop?'preview':'development');
+  const explicit=process.argv.find(s=>s.startsWith('--profile='))?.slice(10);
+  const appRoot=resolve(base,'../..');
+  const previousMarker=join(appRoot,'CStudy.install'),localMarker=join(appRoot,'Workbench.profile');
+  const owned=desktop&&!process.env.CW_TEST_ROOT&&existsSync(join(appRoot,'Workbench.install'))&&
+    fs.readFileSync(join(appRoot,'Workbench.install'),'utf8')==='CStudyWorkbench-Demo-x64-v1';
+  const earlier=owned&&existsSync(previousMarker)&&fs.readFileSync(previousMarker,'utf8').trim()==='CStudy.Demo.Desktop.x64'&&
+    existsSync(join(appRoot,'C语言复习.exe'))&&existsSync(join(appRoot,'程序'));
+  const local=owned&&existsSync(localMarker)&&fs.readFileSync(localMarker,'utf8')==='CStudyProfiles-v1';
+  const data=explicit||(earlier||local?join(appRoot,'学习数据'):profileDirectory(process.env.LOCALAPPDATA||join(homedir(),'.local','share'),desktop?'preview':'development'));
   try {
-    const app=await start(data);
+    const lang=process.argv.includes('--initial-language=zh-CN')?'zh-CN':'en';
+    const app=await start(data,lang);
     if(desktop){
       process.stdin.on('end',()=>{app.close();process.exit(0)});
       process.stdin.on('data',()=>{app.close();process.exit(0)});
       process.stdin.resume();
     }
     for(const name of ['SIGINT','SIGTERM'])process.on(name,()=>{app.close();process.exit(0)});
-    console.log((desktop?'READY ':'Open in your browser  ')+app.url);
+    console.log(app.url.startsWith('http://127.0.0.1:')?'READY '+app.url:'');
   }catch{
     console.error('Could not start the local app.');
     process.exitCode=1;

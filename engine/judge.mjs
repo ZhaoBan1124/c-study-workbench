@@ -22,7 +22,7 @@ function ask(c,msg,ms,signal){
   return new Promise((resolve,reject)=>{
     let settled=false;
     function stop(){finish(Error('已停止运行'));c.kill()}
-    function die(){finish(Error('The compiler or runner stopped unexpectedly.'))}
+    function die(){finish(Error(c.last||'隔离进程已退出，可能超出资源限制。'))}
     function got(data){finish(null,data)}
     function finish(err,x){
       if(settled)return;settled=true;clearTimeout(timer);
@@ -44,13 +44,12 @@ export class Judge {
     if(typeof source!=='string'||Buffer.byteLength(source)>16384||!source.trim()||source.includes('\0'))throw Error('请填写有效的 C 源码，最多 16 KiB。');
     if(typeof input!=='string'||Buffer.byteLength(input)>65536)throw Error('输入最多为 64 KiB。');
     this.busy=true;clearTimeout(this.expiry);
-    const samples=q.samples;
-    const cases=mode==='custom'?[{name:'stdin',source:'custom',input:normalized(input)}]:
+    const samples=q.samples.length?q.samples:q.tests.slice(0,1);
+    const cases=mode==='custom'?[{name:'自定义输入',source:'自定义',input:normalized(input)}]:
                 mode==='sample'?samples:[...q.samples,...q.tests];
-    if(!cases.length&&mode!=='inspect'){this.busy=false;this.close();throw Error('No test cases are available.')}
     const res={mode,verdict:'AC',log:'',ms:0,compileMs:0,passed:0,total:cases.length,cases:[],limitMs:LIMIT_MS};
     try {
-      const driver=q.driver;
+      const driver=mode==='judge'&&q.extraDriver?q.extraDriver:q.localDriver??q.driver;
       const full=driver?driver+'\n#line 1 "answer.c"\n'+source:source;
       if(!this.compiler?.connected)this.compiler=spawnUnit('compiler');
       let compiled;

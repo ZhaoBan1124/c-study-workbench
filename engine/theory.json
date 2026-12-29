@@ -1,0 +1,7711 @@
+[
+  {
+    "id": "review1.1",
+    "group": "客观题综合练习",
+    "no": "1-1",
+    "points": 2,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "若 a=3,b=2,c=1 则关系表达式\"(a>b)==c\" 的值为\"真\"。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "关系表达式",
+    "explanation": "先算括号内的 3 > 2，关系运算为真，得到整型值 1。再把 1 与 c 的值 1 比较，结果仍是 1。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.2",
+    "group": "客观题综合练习",
+    "no": "1-2",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "语句 printf(\"%f%%\",1.0/3);输出为 0.333333。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "格式化输出",
+    "explanation": "%f 默认保留六位小数，1.0/3 得到 0.333333。后面的 %% 还会打印一个百分号，完整输出是 0.333333%。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.3",
+    "group": "客观题综合练习",
+    "no": "1-3",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "若有int ⅰ=10, j=0;则执行完下面的语句后ⅰ的值为11。\n\nif (j=0)ⅰ+ +; else ⅰ- -;",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "赋值与判断",
+    "explanation": "若将题面分开的加减号按常见排版理解为 ++ 和 --，j=0 先给 j 赋 0，条件为假，执行自减后 i 为 9。原文的“+ +”和“- -”本身不能作为自增自减编译。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.4",
+    "group": "客观题综合练习",
+    "no": "1-4",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "若有定义和语句：\nint a;\nchar c;\nfloat f;\nscanf(\"%d,%c,%f\",&a,&c,&f);\n若通过键盘输入：\n10,A,12.5\n则a=10,c='A',f=12.5。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "格式化输入",
+    "explanation": "两个英文逗号正好与输入中的逗号匹配。%d 读到 10，%c 取得 A，%f 把 12.5 存入 float 变量 f。注意 %c 不会自动跳过空白。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.5",
+    "group": "客观题综合练习",
+    "no": "1-5",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "x*=y+8 等价于 x=x*(y+8)。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "复合赋值",
+    "explanation": "+=、*= 等赋值运算符优先级低于加法。右边先算 y+8，再乘 x 并写回。对普通变量 x 两式等价，复杂左操作数在复合赋值中只求值一次。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.6",
+    "group": "客观题综合练习",
+    "no": "1-6",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "关系运算符<= 与 == 的优先级相同。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "运算符优先级",
+    "explanation": "关系运算符 <、<=、>、>= 比相等运算符 == 和 != 优先。例如 a<=b==c 按 (a<=b)==c 结合。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.7",
+    "group": "客观题综合练习",
+    "no": "1-7",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "预处理命令的前面必须加一个“#”号。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "预处理",
+    "explanation": "常见源代码中的预处理指令以 # 引出，如 #include 和 #define。# 前可有空白，不能先有普通 C 语句再接同一行的指令。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.8",
+    "group": "客观题综合练习",
+    "no": "1-8",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在if语句的三种形式中，如果要想在满足条件时执行一组(多个)语句，则必须把这一组语句用{}括起来组成一个复合语句。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "分支结构",
+    "explanation": "每个 if 或 else 分支仅控制紧随其后的一条语句。用花括号把数条语句组成复合语句，整个块才一起受该分支控制，缩进本身没有这一作用。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.9",
+    "group": "客观题综合练习",
+    "no": "1-9",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "continue 不是结束本次循环，而是终止整个循环的执行。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环控制",
+    "explanation": "continue 跳过本轮余下语句。for 会先做更新再检查条件，while 直接重查条件。退出最内层循环用 break。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.10",
+    "group": "客观题综合练习",
+    "no": "1-10",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在对数组全部元素赋初值时，不可以省略行数，但能省略列数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "二维数组",
+    "explanation": "二维数组按行排列，编译器需要列数来计算每行跨度。int a[][2]={{1,2},{3,4}} 可推得两行，第二维 2 不能省略。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.11",
+    "group": "客观题综合练习",
+    "no": "1-11",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "文件指针和位置指针都是随着文件的读写操作在不断改变。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "文件定位",
+    "explanation": "FILE * 变量保存流对象的地址。顺序读写时变化的是流中的文件位置指示器，不需要每次都给 FILE * 重新赋值。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.12",
+    "group": "客观题综合练习",
+    "no": "1-12",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "任何表达式语句都是表达式加分号组成的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "表达式语句",
+    "explanation": "课本通常把有表达式的语句概括为“表达式加分号”，如 x=3 后写分号。严格按 C 语法，表达式还可省略，单独一个分号称为空语句。此处按课程常用分类判断。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.13",
+    "group": "客观题综合练习",
+    "no": "1-13",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在switch语句中，每一个的case常量表达式的值可以相同。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "switch",
+    "explanation": "同一个 switch 中，各 case 的常量表达式转换到控制表达式提升后的类型后必须互不相同。允许多个不同的标签共用一段代码。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.14",
+    "group": "客观题综合练习",
+    "no": "1-14",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言函数返回类型的默认定义类型是void。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "函数返回类型",
+    "explanation": "早期 C 在部分上下文省略类型时曾默认 int。C99 起要求写明返回类型，无返回值的函数也要明确写 void。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.15",
+    "group": "客观题综合练习",
+    "no": "1-15",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "可以用一个指针变量指向一个函数，然后通过该指针变量调用此函数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "函数指针",
+    "explanation": "例如 p 的类型为 int (*)(int)，让它保存签名匹配的函数地址后，p(3) 与 (*p)(3) 都能调用该函数。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.16",
+    "group": "客观题综合练习",
+    "no": "1-16",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "case语句后如没有break，顺序向下执行。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "switch",
+    "explanation": "case 是标签。执行完一个分支后，若没有 break、return 等转移控制的语句，就会继续执行下方代码，这种行为叫贯穿。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.17",
+    "group": "客观题综合练习",
+    "no": "1-17",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "do-while循环至少要执行一次循环语句。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环顺序",
+    "explanation": "do 先执行循环体，执行到末尾的 while 时才检查条件。即使第一次检查条件就为假，循环体也已经执行过一次。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.18",
+    "group": "客观题综合练习",
+    "no": "1-18",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "数组定义中，数组名后是用方括号括起来的常量表达式，不能用圆括号。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "数组声明",
+    "explanation": "固定长度数组用方括号标明长度，例如 int a[5]。圆括号用于函数声明。题目采用固定长度数组口径，支持变长数组的编译环境也允许用运行时长度。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.19",
+    "group": "客观题综合练习",
+    "no": "1-19",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数形参的存储单元是动态分配的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "参数生命周期",
+    "explanation": "形参具有自动存储期。每次调用会得到本次调用自己的参数对象，返回后对象的生存期结束。这里的动态分配指随调用产生，并不意味着要调用 malloc。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.20",
+    "group": "客观题综合练习",
+    "no": "1-20",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "结构体变量可以作数组元素。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "结构体数组",
+    "explanation": "定义 struct Student a[30] 后，a[0] 至 a[29] 都是完整的结构体对象，可用 a[i].score 访问其中的成绩字段。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.21",
+    "group": "客观题综合练习",
+    "no": "1-21",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "随机操作只适用于文本文件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "文件定位",
+    "explanation": "固定长度记录保存在二进制文件时，常用记录序号乘记录大小作为字节偏移，再用 fseek 定位。二进制文件也适合随机访问。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.22",
+    "group": "客观题综合练习",
+    "no": "1-22",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数strcmp从头至尾顺序地将其对应字符比较，遇到两个字符不等时，两个字符相减得到一个int型值，两个字符串完全相同时，则返回0。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "字符串比较",
+    "explanation": "strcmp 从左到右比较，以首对不同的 unsigned char 值决定返回值的正负，相等时返回 0。常见实现会直接作差，但标准不保证差值的具体大小。若教材只在说常见实现，可能采用另一判断。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.23",
+    "group": "客观题综合练习",
+    "no": "1-23",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言标准输入操作中 ,gets() 函数一次只可读取一个字符。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "字符串输入",
+    "explanation": "旧函数 gets 读入一行并去掉换行，可读多个字符。它没有容量参数，C11 已移除。读单字符用 getchar，读整行可用 fgets。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.24",
+    "group": "客观题综合练习",
+    "no": "1-24",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言的书写格式不会影响程序的可读性。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "代码格式",
+    "explanation": "花括号对齐和一致的缩进可以显出控制范围。把嵌套条件都挤在一行往往仍能编译，却更容易把 else 归错层次。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.25",
+    "group": "客观题综合练习",
+    "no": "1-25",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "如果函数定义出现在函数调用之前，可以不必加函数原型声明。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "函数声明",
+    "explanation": "调用点之前已出现带参数类型的完整函数定义时，编译器已经知道返回类型和参数列表，无须再重复声明同一原型。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.26",
+    "group": "客观题综合练习",
+    "no": "1-26",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "if(a=5) 是允许的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "赋值与判断",
+    "explanation": "假定 a 是可赋值的整数变量，a=5 是合法表达式，值为 5，if 条件成立。若本意是比较 a 和 5 是否相等，应写 a==5。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.27",
+    "group": "客观题综合练习",
+    "no": "1-27",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "增1减1运算符的前缀运算和后缀运算的表达式值是相同的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "自增自减",
+    "explanation": "假定 i 初值是 3，x=i++ 使 x 取 3，x=++i 则使 x 取 4。两个独立例子完成后 i 都变为 4，但表达式的值不同。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.28",
+    "group": "客观题综合练习",
+    "no": "1-28",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数返回值的类型是由在定义函数时所指定的函数类型。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "函数返回类型",
+    "explanation": "函数声明中的返回类型决定调用表达式的类型。比如 int f(void) 中 return 3.8 会先转换为 int，调用者得到 3。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.29",
+    "group": "客观题综合练习",
+    "no": "1-29",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "结构体成员的类型必须是基本数据类型。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "结构体",
+    "explanation": "成员可以是数组、指针或另一个完整的结构体。链表节点可以包含指向同类节点的指针，但不能直接把尚未完成的自身类型作为成员。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.30",
+    "group": "客观题综合练习",
+    "no": "1-30",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "随机操作只适用于二进制文件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "文件定位",
+    "explanation": "二进制文件适合按字节偏移随机定位。文本流也可用 fseek 回到文件首，或用同一流先前 ftell 的结果配合 SEEK_SET 定位，“只适用”过于绝对。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.31",
+    "group": "客观题综合练习",
+    "no": "1-31",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "逻辑表达式的值只能为1或0。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "逻辑运算",
+    "explanation": "C 的 &&、|| 和 ! 会把真假结果归一化为 int 类型的 1 或 0。参与运算的原值则可以是任意非零标量或零。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.32",
+    "group": "客观题综合练习",
+    "no": "1-32",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "continue 只能用于循环体中。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环控制",
+    "explanation": "continue 必须处在循环体之内。即便写在 switch 里，也必须有包围这个 switch 的循环，跳转目标是最近的一层循环。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.33",
+    "group": "客观题综合练习",
+    "no": "1-33",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "变量被定义后 , 它不仅有一个确定的地址值 , 而且还会有一个确定的本身值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "初始化",
+    "explanation": "普通块内的 int x 若没有初始化，其值不确定。对象有存储位置并不保证已有可读取的初值，应先赋值再使用。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.34",
+    "group": "客观题综合练习",
+    "no": "1-34",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "结构体数组中可以包含不同结构体类型的结构体变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "结构体数组",
+    "explanation": "同一个数组的元素类型一致。一个元素内部可包含不同类型的成员，但不能让某一项是学生结构体、另一项是无关的教师结构体。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.35",
+    "group": "客观题综合练习",
+    "no": "1-35",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "以“r”方式打开一个文件时，文件指针指向文件首。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "文件模式",
+    "explanation": "fopen 的 r 模式打开已有文件供读取，初始读位置在文件开头。这里把题面中的“文件指针”理解为流的读写位置。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.36",
+    "group": "客观题综合练习",
+    "no": "1-36",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "使用static k定义的变量属于静态变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "存储类别",
+    "explanation": "static 指定静态存储期，局部变量可在多次调用间保留值。原题省略类型，按旧式隐式 int 理解，现代 C 应写 static int k。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.37",
+    "group": "客观题综合练习",
+    "no": "1-37",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "文件指针用于指向文件，文件只有被打开后才有对应的文件指针。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "文件流",
+    "explanation": "课程常将 FILE * 称为文件指针。成功打开文件后获得关联的流指针，关闭后不能再用它读写。程序启动时标准流已由运行环境准备好。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.38",
+    "group": "客观题综合练习",
+    "no": "1-38",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在switch语句中，多个case可以共用一组执行语句。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "switch",
+    "explanation": "依次放置 case 1 和 case 2 两个标签，中间不放语句，可让两种取值都进入同一段处理代码，末尾再用 break 退出。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.39",
+    "group": "客观题综合练习",
+    "no": "1-39",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "表达式语句和表达式没有什么区别。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "表达式语句",
+    "explanation": "表达式能嵌入更大的表达式。例如 x+1 可以出现在赋值右侧。把它单独写成一条以分号结束的语句时，求得的值会被丢弃。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.40",
+    "group": "客观题综合练习",
+    "no": "1-40",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "fseek函数一般用于文本文件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "文件定位",
+    "explanation": "按记录偏移定位最适合固定长度的二进制记录。文本流可能存在换行转换，不能普遍把第几个字符直接当作 fseek 的字节偏移。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.41",
+    "group": "客观题综合练习",
+    "no": "1-41",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "内存中的每个存储单元都有一个惟一的地址。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "内存与地址",
+    "explanation": "在同一个地址空间里，每个可单独寻址的字节有自己的地址。连续存储的多字节对象通常用起始字节地址标识。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.42",
+    "group": "客观题综合练习",
+    "no": "1-42",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "枚举类型中的元素都具有一个整型值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "枚举类型",
+    "explanation": "在 C17 中枚举常量具有 int 类型。未显式指定时，第一个从 0 开始，后续比前一个大 1，也可以直接设置数值。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.43",
+    "group": "客观题综合练习",
+    "no": "1-43",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言程序中 , 出现非法字符时会发出错误信息。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "编译诊断",
+    "explanation": "如果所谓非法字符破坏了源程序的词法或语法，符合要求的编译器应给出诊断。字符串和注释中可出现的字符还要结合所用编码与上下文判断。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.44",
+    "group": "客观题综合练习",
+    "no": "1-44",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在多层循环中, 一个break语句只向外跳一层。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环控制",
+    "explanation": "break 结束最近的一个循环或 switch。两层循环中若它直接位于内层循环内，控制流将移到内层循环之后，外层仍可继续。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.45",
+    "group": "客观题综合练习",
+    "no": "1-45",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "局部变量如果没有指定初值，则其初值不确定。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "初始化",
+    "explanation": "题干没有限定自动存储期。普通局部变量未初始化时值不确定，但 static int x 即使写在函数内部，也会默认初始化为 0。若只讨论自动局部变量，前半条规则成立。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.46",
+    "group": "客观题综合练习",
+    "no": "1-46",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "以“a”方式打开一个文件时，文件指针指向文件首。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "文件模式",
+    "explanation": "a 表示追加写入。每次实际写操作都定位到当时的文件末尾，不能依赖初始位置总在文件首，也不会覆盖原有内容。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.47",
+    "group": "客观题综合练习",
+    "no": "1-47",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "文件的读函数是从输入文件中读取信息，并存放在内存中。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "文件读写",
+    "explanation": "读操作把流中的数据送进内存对象，例如 fscanf 将转换后的数值写入指定变量，fread 则按数据块读入缓冲区。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.48",
+    "group": "客观题综合练习",
+    "no": "1-48",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在一个函数内部调用另一个函数的调用方式称为嵌套调用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "函数调用",
+    "explanation": "当函数 A 正在执行又调用 B 时，A 暂停等待，B 返回后 A 继续。这叫嵌套调用，与在函数体中再定义一个函数的语法问题不同。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.49",
+    "group": "客观题综合练习",
+    "no": "1-49",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "内存单元的地址与内存单元中的数据是两个完全相同的概念。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "内存与地址",
+    "explanation": "地址用来标识存储位置，数据是这个位置当前保存的内容。给 x 从 3 改赋为 5 后，x 的值变了，同一对象的地址仍保持不变。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.50",
+    "group": "客观题综合练习",
+    "no": "1-50",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "结构体类型本身不占用内存空间，结构体变量占用内存空间。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "结构体",
+    "explanation": "定义结构体类型只描述成员及布局。声明该类型的对象才为各成员和必要的对齐填充安排存储，sizeof 可查询单个对象所需的空间。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.51",
+    "group": "客观题综合练习",
+    "no": "1-51",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "char *s=\"C Language\";表示s是一个指向字符串的指针变量，把字符串的首地址赋予s。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "字符串指针",
+    "explanation": "字符串字面量在这里转换成指向首字符 C 的指针，s 获得这个地址。不能通过 s 改写字面量中的字符，宜用 const char * 声明。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.52",
+    "group": "客观题综合练习",
+    "no": "1-52",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "循环体如包括有一个以上的语句，则必须用{}括起来，组成复合语句。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环结构",
+    "explanation": "循环关键字后面只直接控制一条语句。把需要重复的多条独立语句写在同一对花括号中，整个复合语句才会作为循环体执行。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.53",
+    "group": "客观题综合练习",
+    "no": "1-53",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言标准输出操作中 ,putchar() 函数可以输出显示一个字符串。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "字符输出",
+    "explanation": "一次 putchar 调用只输出一个字符。若要逐字打印字符串，可循环调用它，或用 fputs、printf 等一次处理整个字符串。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.54",
+    "group": "客观题综合练习",
+    "no": "1-54",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在C语言中，逗号既可以作为运算符，也可以作为分隔符。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "逗号运算",
+    "explanation": "在 (a=1,b=2) 里逗号是运算符，先完成左式再计算右式，结果为 2。在 f(a,b) 里它分隔两个参数，不能据此推断参数求值的先后。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.55",
+    "group": "客观题综合练习",
+    "no": "1-55",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "有指针变量p和数组a，指针变量和数组都可以实现本身的值的改变，如p++和a++ 。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "数组与指针",
+    "explanation": "可修改的指针 p 能在合法数组范围内递增。数组名 a 不能作为自增的操作数，它在多数表达式中转换出的首元素地址也不能写回给 a。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.56",
+    "group": "客观题综合练习",
+    "no": "1-56",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "不允许把一个数值或字符赋予指针变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "指针赋值",
+    "explanation": "直接把一般整数或字符码赋给指针不符合通常的赋值约束。但整数常量表达式 0 是空指针常量，例如 int *p=0 完全合法，因此绝对禁止的说法有例外。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.57",
+    "group": "客观题综合练习",
+    "no": "1-57",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "两指针变量相减所得之差是两个指针所指数组元素之间相差的元素个数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "指针运算",
+    "explanation": "两指针指向同一数组的元素或尾后位置时，差值表示带符号的下标差。例如 &a[5]−&a[2] 得 3。不同数组的指针不能这样相减，结果还需能用 ptrdiff_t 表示。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.58",
+    "group": "客观题综合练习",
+    "no": "1-58",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言规定 : 定义符号常量时必须用大写字母。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "标识符",
+    "explanation": "将宏名写成大写字母是为了易读的习惯。#define size 10 这样的定义也能成立，使用时大小写应与定义完全一致。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.59",
+    "group": "客观题综合练习",
+    "no": "1-59",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言标准输入操作中 ,gets() 函数一次只可读取一个字符。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "字符串输入",
+    "explanation": "gets 过去用于读到换行或文件末尾，能够一次读一整行。现代 C 中应用有长度限制的 fgets，单字符读入可用 getchar。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.60",
+    "group": "客观题综合练习",
+    "no": "1-60",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "结构体变量可以作数组元素。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "结构体数组",
+    "explanation": "数组可以存放一组同类型结构体。例如十条学生记录可用 struct Student a[10] 存放，各项均包含自己的成员。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.61",
+    "group": "客观题综合练习",
+    "no": "1-61",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数的实参只能是变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "函数参数",
+    "explanation": "调用 f(3)、f(i) 和 f(i+1) 都可能合法，前提是对应参数类型满足要求。实参可以直接是常量和计算表达式。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.62",
+    "group": "客观题综合练习",
+    "no": "1-62",
+    "points": 1,
+    "author": "许莎 · 重庆科技大学",
+    "type": "判断题",
+    "stem": "C语言程序是从源文件的第一条语句开始执行的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "程序入口",
+    "explanation": "普通宿主环境从 main 函数进入用户程序。源文件开头可以是预处理指令、声明或其他函数定义，这些内容不会按源文件顺序逐条作为入口执行。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.63",
+    "group": "客观题综合练习",
+    "no": "1-63",
+    "points": 1,
+    "author": "强彦 · 太原理工大学",
+    "type": "判断题",
+    "stem": "一个数组可以存放许多不同类型的数值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "数组元素",
+    "explanation": "一个数组的所有元素使用同一元素类型。比如把 3.8 写入 int 数组时会转换为整数 3，原来的 double 类型不会保存在这一项中。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.64",
+    "group": "客观题综合练习",
+    "no": "1-64",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "do-while循环的while后的分号可以省略。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环语法",
+    "explanation": "do 语句的结尾是 while(条件) 后再接一个分号。这个分号属于语法的一部分，省略后整条 do 语句不完整。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.65",
+    "group": "客观题综合练习",
+    "no": "1-65",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "条件运算符?和:是一对运算符，不能分开单独使用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "条件运算符",
+    "explanation": "条件表达式需要写成“条件 ? 真分支 : 假分支”。这里的两个符号共同组成一个三目运算符。冒号还可单独用于 case 标签等其他语法。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.66",
+    "group": "客观题综合练习",
+    "no": "1-66",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "如果指针变量p已指向数组中的一个元素，则p+1指向同一数组中的下一个元素。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "指针运算",
+    "explanation": "p+1 将位置前移一个元素，位移量按所指类型决定。当 p 已指向末元素时，结果仅是允许形成的尾后指针，不能解引用。题目按存在下一元素的常规情形理解。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.67",
+    "group": "客观题综合练习",
+    "no": "1-67",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "break 则是结束整个循环过程，不再判断执行循环的条件是否成立。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环控制",
+    "explanation": "在当前循环体直接执行 break 后，程序跳到该循环之后，既不执行本轮剩余语句，也不再检查本层循环条件。内嵌 switch 的 break 则优先退出 switch。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.68",
+    "group": "客观题综合练习",
+    "no": "1-68",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言的三种循环不可以互相嵌套。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环嵌套",
+    "explanation": "三种循环都能放进其他循环体。比如外层 for 逐行处理数据，内层 while 可以按条件读取该行的元素。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.69",
+    "group": "客观题综合练习",
+    "no": "1-69",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言程序实现与其他高级语言一样也要经过编辑、编译连接和运行这样的三步曲。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "程序构建",
+    "explanation": "常见开发过程分为编辑源文件、编译并链接、运行。实际工具链还可把预处理、编译、汇编和链接分开执行，此处是教学层面的归纳。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.70",
+    "group": "客观题综合练习",
+    "no": "1-70",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在同一个作用域中不可定义同名变量 , 在不同的作用域中可以定义同名变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "作用域",
+    "explanation": "同一块中不能重复定义同名的普通局部变量。内层块可定义同名对象，从内层声明处起会遮蔽外层名字，退出该块后外层名字再次可见。兼容的重复声明另当别论。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.71",
+    "group": "客观题综合练习",
+    "no": "1-71",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言中的局部变量如果没有指定初值，则其初值自动设置为0。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "初始化",
+    "explanation": "普通自动局部变量没有默认的零值，读取前要显式赋值。局部静态变量才有静态存储期的零初始化规则。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.72",
+    "group": "客观题综合练习",
+    "no": "1-72",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "直接访问就是直接利用变量的地址直接进行访问。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "指针访问",
+    "explanation": "按教材第 8 章，直接访问写成变量名 x，编译器依据 x 的存储地址访问该对象。若程序中先把地址放入 p，再写 *p 取得对象，则称为间接访问。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.73",
+    "group": "客观题综合练习",
+    "no": "1-73",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "指向结构体变量的指针可以作函数参数，实现传址调用。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "结构体指针",
+    "explanation": "把 &s 作为实参，函数收到指向 s 的指针副本。再用 p->score 赋值就能改到原结构体成员，指针本身仍按值传入。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.74",
+    "group": "客观题综合练习",
+    "no": "1-74",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "凡在函数中未指定存储类别的局部变量，其默认的存储类别为static。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "存储类别",
+    "explanation": "普通块作用域局部对象没有显式存储类说明符时通常具有自动存储期。只有写出 static 等说明符，才会按相应的特殊规则处理。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.75",
+    "group": "客观题综合练习",
+    "no": "1-75",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "下划线是标识符中的合法字符。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "标识符",
+    "explanation": "下划线可以出现在 C 标识符中，例如 item_count。为了避免与实现保留的名称冲突，自己的标识符尽量不要以双下划线或下划线加大写字母开头。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.76",
+    "group": "客观题综合练习",
+    "no": "1-76",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "指针变量可以存放指针(地址)、数值和字符。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "指针类型",
+    "explanation": "指针对象保存与其类型匹配的指针值或空指针。char *p 可以指向字符，*p 表示所指的字符对象，p 自身并不直接存放那个字符。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.77",
+    "group": "客观题综合练习",
+    "no": "1-77",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "声明数组时，数组名后是用方括号括起来的常量表达式。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "数组声明",
+    "explanation": "常见固定长度定义如 int a[2+3] 使用方括号包住常量表达式。严格说，声明时有时能省略长度，C99 还引入了变长数组，不能把这个模板当作全部形式。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.78",
+    "group": "客观题综合练习",
+    "no": "1-78",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数的实参传递到形参有两种方式值传递和地址传递。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "函数参数",
+    "explanation": "教材第 8 章说明形参取得的是实参的值。将地址传入时复制的是指针值，函数可以经它修改原对象。教学中常称这种用法为“传地址”，语言机制仍只有按值传递。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.79",
+    "group": "客观题综合练习",
+    "no": "1-79",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "字符串在内存中的起始地址称为字符串的指针，可以定义一个字符指针变量指向一个字符串。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "字符串指针",
+    "explanation": "字符串从第一个字符起连续存放，末尾有空字符。让字符指针指向首字符即可通过它逐个访问后面的字符，直到读到结束标志。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.80",
+    "group": "客观题综合练习",
+    "no": "1-80",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言的三种循环可以互相嵌套。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环嵌套",
+    "explanation": "for、while 和 do-while 的循环体都可以是复合语句，内部允许再包含任意一种循环。嵌套时要分别检查每层的更新条件。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.81",
+    "group": "客观题综合练习",
+    "no": "1-81",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言程序中可以有多个函数, 但只能有一个主函数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "程序入口",
+    "explanation": "面向普通宿主环境的一份完整可执行 C 程序有一个 main 定义。其他功能可以放在多个函数，甚至多个源文件里。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.82",
+    "group": "客观题综合练习",
+    "no": "1-82",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言中\"%\"运算符的运算对象必须是整型.",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "取余运算",
+    "explanation": "% 两侧的操作数必须是整数类型。char 经整数提升后也可参与，浮点数求余应使用 math.h 中的 fmod 等函数，除数不能为零。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.83",
+    "group": "客观题综合练习",
+    "no": "1-83",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "若有 int i=10,j=2;则执行完i*=j+8;后ⅰ的值为28。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "复合赋值",
+    "explanation": "右边先求 j+8，即 2+8=10，接着让 i 乘以这个整体。i 初值是 10，最后为 100。算出 28 是把式子误读成 i*j+8。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.84",
+    "group": "客观题综合练习",
+    "no": "1-84",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "表达式 (j=3, j++) 的值是4.",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "逗号运算",
+    "explanation": "左侧 j=3 执行完才计算右侧。后缀 j++ 的表达式值是自增前的 3，整个逗号表达式也取 3，整句结束后 j 本身为 4。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.85",
+    "group": "客观题综合练习",
+    "no": "1-85",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "循环结构中的continue语句是使整个循环终止执行。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环控制",
+    "explanation": "continue 只会跳过当前这一次迭代还未执行的部分。之后仍会更新循环变量或检查条件，条件允许时继续下一轮。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.86",
+    "group": "客观题综合练习",
+    "no": "1-86",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "a=(b=4)+(c=6) 是一个合法的赋值表达式。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "赋值表达式",
+    "explanation": "两个括号分别把 4 和 6 写入不同变量，赋值表达式的值也分别为 4、6。相加得到 10，再赋给 a。这里假定三者均是已定义的普通整型变量。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.87",
+    "group": "客观题综合练习",
+    "no": "1-87",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "逻辑表达式-5&&!8的值为1.",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "逻辑运算",
+    "explanation": "-5 非零为真，8 也非零，所以 !8 的值是 0。逻辑与要求两边都真，最终结果是 0。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.88",
+    "group": "客观题综合练习",
+    "no": "1-88",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "标准格式输入函数scanf()可以从键盘上接收不同数据类型的数据项。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "格式化输入",
+    "explanation": "scanf 由格式串决定每项如何转换。例如 \"%d%lf\" 可配合 int * 和 double * 依次接收整数、双精度数。还应检查实际成功赋值的项数。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.89",
+    "group": "客观题综合练习",
+    "no": "1-89",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数的实参传递到形参有两种方式：值传递和地址传递。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "函数参数",
+    "explanation": "看调用 f(&x) 就能区分两层含义。传给形参的是 &x 的副本，改形参指针本身不影响调用者，改 *p 则能更新 x。教材说的传地址仍由值传递实现。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.90",
+    "group": "客观题综合练习",
+    "no": "1-90",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言标准格式输入函数 scanf() 的参数表中要使用变量的地址值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "格式化输入",
+    "explanation": "scanf 的接收参数必须提供可写目标的地址。读 int x 用 &x，给字符数组 s 读入单词时数组名已可转换为首元素指针，记得限制宽度。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.91",
+    "group": "客观题综合练习",
+    "no": "1-91",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数的实参可以是常量，变量或表达式。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "函数参数",
+    "explanation": "实参是用来计算传入值的表达式。只要类型与参数相容，写常量 2、变量 a 或 a+b 都可以，传入的是它们各自算出的值。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.92",
+    "group": "客观题综合练习",
+    "no": "1-92",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在C语言中，逗号既可以作为运算符，也可以作为分隔符。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "逗号运算",
+    "explanation": "声明 int a,b 中逗号用于分隔，(a=2,b=a+1) 中则是运算符，前一个赋值先完成，整个表达式的值取右边的 3。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.93",
+    "group": "客观题综合练习",
+    "no": "1-93",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言程序中可以有多个函数 , 但只能有一个主函数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "程序入口",
+    "explanation": "一个普通可执行程序可以由很多函数协作，但 main 是唯一的用户入口。若在不同文件中各定义一个 main，合并链接时通常会发生多重定义错误。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.94",
+    "group": "客观题综合练习",
+    "no": "1-94",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在声明一个二维数组时，如果通过初始化给出了全部元素的初值，可以不指定数组的行数。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "二维数组",
+    "explanation": "例如 int a[][3]={{1,2,3},{4,5,6}} 可由初始化列表推得行数 2。第二维 3 仍须明确，以便确定每行包含几个元素。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.95",
+    "group": "客观题综合练习",
+    "no": "1-95",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "变量被定义后 , 它的作用域和寿命就被确定了 , 并且不可改变。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "作用域",
+    "explanation": "变量的声明位置、类型与存储类别确定其可见范围和存储期规则。运行时能修改一个可写变量的值，但不会改写这些规则。自动对象实际存在的时长由控制流决定。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.96",
+    "group": "客观题综合练习",
+    "no": "1-96",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "break 可用于循环体中，不可用于switch语句中。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "switch",
+    "explanation": "break 可以终止最近的循环或 switch。在 switch 的各个分支后使用它，能够防止执行继续落入下一个 case。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.97",
+    "group": "客观题综合练习",
+    "no": "1-97",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在 C 语言程序中 , 凡是没有出现存储类说明符的变量都是自动类的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "存储类别",
+    "explanation": "反例是放在所有函数外的 int count。即使没有写 static，它仍具有静态存储期，整个程序运行期间都存在。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.98",
+    "group": "客观题综合练习",
+    "no": "1-98",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "do-while语句先执行循环中的语句,然后再判断表达式是否为真, 如果为真则继续循环；如果为假, 则终止循环。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环顺序",
+    "explanation": "do-while 先进入循环体，再用条件决定是否回到开头。因此在正常进入这个结构时，循环体至少会执行一遍。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.99",
+    "group": "客观题综合练习",
+    "no": "1-99",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "数组元素通常也称为下标变量。必须先定义数组， 才能使用下标变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "数组下标",
+    "explanation": "使用 a[i] 要先让编译器知道 a 的类型，并在运行时确保存在可访问的相应元素。课本所说的先定义适用于普通数组用法，跨文件时也可先用 extern 声明。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.100",
+    "group": "客观题综合练习",
+    "no": "1-100",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言的书写格式不会影响程序的可读性。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "代码格式",
+    "explanation": "合理的换行、空格和缩进可以突出循环体与分支的边界。即使两份代码产生相同结果，它们被阅读和检查的难度仍可能不同。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.101",
+    "group": "客观题综合练习",
+    "no": "1-101",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "指针数组的每个元素都是一个指针变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "指针数组",
+    "explanation": "int *p[3] 先把 p 声明为含 3 个元素的数组，每一项都是 int *。注意 int (*p)[3] 则是指向整个三元素数组的指针。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.102",
+    "group": "客观题综合练习",
+    "no": "1-102",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言程序在书写上只能是一条语句写一行。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "代码格式",
+    "explanation": "一行可以写多条完整语句，一条语句也可以在合法的词法边界分成多行。普通语句主要靠分号和括号确定范围，预处理指令有专门的换行规则。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.103",
+    "group": "客观题综合练习",
+    "no": "1-103",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言中 , 字符串常量最后一个字符是结束标志 , 该结束符是'0' 。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "字符串结尾",
+    "explanation": "字符 '0' 是可以显示的数字字符，在 ASCII 中值为 48。字符串的结束标志是数值为 0 的空字符 '\\0'，二者不能混用。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.104",
+    "group": "客观题综合练习",
+    "no": "1-104",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "结构体成员的类型必须是基本数据类型。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "结构体",
+    "explanation": "可以将出生日期这样的结构体嵌入学生结构体，也能用字符数组保存姓名。结构体用于组合多种成员类型，并不限于基本类型。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.105",
+    "group": "客观题综合练习",
+    "no": "1-105",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "double 型变量在内存中占的字节数比 int 型变量在内存中占的字节数多。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "数据类型",
+    "explanation": "按课程常用的 int 占 4 字节、double 占 8 字节的环境，结论成立。C 语言没有为所有平台规定这两个类型必有严格的大小关系，可用 sizeof 在目标环境核验。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.106",
+    "group": "客观题综合练习",
+    "no": "1-106",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言的三种循环不可以互相嵌套。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环嵌套",
+    "explanation": "三种循环可自由组合，例如用外层 while 反复读取数据，再用内层 for 处理每组固定数量的元素。内层每次进入时还要正确初始化。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.107",
+    "group": "客观题综合练习",
+    "no": "1-107",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "变量的两个值 : 本身值和地址值都是可以改变的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "内存与地址",
+    "explanation": "在一个对象的生存期内，它自身的地址保持不变。能改变指针变量保存的目标地址，这改变的是指针的内容，并没有移动指针变量自己。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.108",
+    "group": "客观题综合练习",
+    "no": "1-108",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "while,do-while的条件表达式可以省略。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环语法",
+    "explanation": "while 和 do-while 都要求括号内出现控制表达式。需要持续循环可用 while(1)，只有 for 允许省略中间的条件表达式。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.109",
+    "group": "客观题综合练习",
+    "no": "1-109",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "函数的实参可以是常量，变量或表达式。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "函数参数",
+    "explanation": "已声明 int square(int n) 时，square(4)、square(x)、square(x+1) 都可以成立。函数接收的是实参表达式求值并转换后的结果。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.110",
+    "group": "客观题综合练习",
+    "no": "1-110",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "指针变量和它指向的变量之间的关系，可以用指针运算符“*”表示。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "指针访问",
+    "explanation": "若 int *p=&x，则 *p 表示 p 指向的那个 int 对象。通过 *p 赋值可以修改 x。这里的一元 * 是解引用运算，取地址用 &。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.111",
+    "group": "客观题综合练习",
+    "no": "1-111",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "一个变量的数据类型被强制转换后，它将保持被强制转换后的数据类型。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "类型转换",
+    "explanation": "假设 int a=5，(double)a/2 得到 2.5，转换的是表达式的值。变量 a 的声明没有变化，再计算 a/2 仍然是整数除法。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.112",
+    "group": "客观题综合练习",
+    "no": "1-112",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "内部静态变量的作用域和寿命与自动变量的相同。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "静态局部变量",
+    "explanation": "局部 static 与同一块内的普通局部变量可以有相似的可见范围，但存储期不同。前者在两次函数调用之间仍保留数据，后者随本次调用结束而消失。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.113",
+    "group": "客观题综合练习",
+    "no": "1-113",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "内部静态变量的寿命与自动变量的不同。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "静态局部变量",
+    "explanation": "局部静态对象具有静态存储期，存储会覆盖整个程序运行期。自动对象每次重新进入对应的块时都会有新的生存期。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.114",
+    "group": "客观题综合练习",
+    "no": "1-114",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "while,do-while的条件表达式不能省略。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环语法",
+    "explanation": "两者都需要显式的条件表达式，区别在于检查发生在执行循环体之前还是之后。要省略三个表达式可以采用 for(;;)。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.115",
+    "group": "客观题综合练习",
+    "no": "1-115",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言中 , 字符串常量最后一个字符是结束标志 , 该结束符是'\\0' 。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "字符串结尾",
+    "explanation": "字符串字面量会附加空字符 '\\0'。例如 \"cat\" 含有 3 个可见字符，sizeof \"cat\" 为 4，而 strlen(\"cat\") 为 3。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.116",
+    "group": "客观题综合练习",
+    "no": "1-116",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "声明数组时，数组名后是用大括号括起来的常量表达式。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "数组声明",
+    "explanation": "元素个数写在方括号里，例如 int a[3]。若要同时设置三个初值，再在等号右边写花括号包围的初始化列表。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.117",
+    "group": "客观题综合练习",
+    "no": "1-117",
+    "points": 2,
+    "author": "李克峰 · 山东交通学院",
+    "type": "判断题",
+    "stem": "当用户要求输入的字符串中含有空格时,应使用的输入函数是 gets()。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "字符串输入",
+    "explanation": "旧教材常用 gets 说明怎样保留空格，这是该题可能采用的旧口径。gets 没有长度限制，已经从 C11 移除。本地按现代 C 作答，建议用 fgets(buf,sizeof buf,stdin)，必要时去掉换行。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.118",
+    "group": "客观题综合练习",
+    "no": "1-118",
+    "points": 2,
+    "author": "李克峰 · 山东交通学院",
+    "type": "判断题",
+    "stem": "可以在一个函数中定义另一个函数 。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "函数定义",
+    "explanation": "标准 C 要求函数定义出现在文件作用域。函数体里可以调用或声明另一个函数，一些编译器的嵌套函数扩展不能当作标准语法。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.119",
+    "group": "客观题综合练习",
+    "no": "1-119",
+    "points": 1,
+    "author": "王从银 · 浙江大学",
+    "type": "判断题",
+    "stem": "for循环的三个表达式都可以省略。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环语法",
+    "explanation": "for(;;) 合法，两个分号仍必须写。省略判断条件时按一直成立处理，循环体可以使用 break 或 return 等显式退出。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.120",
+    "group": "客观题综合练习",
+    "no": "1-120",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "文件是否打开是可以判断的。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "文件流",
+    "explanation": "fopen 成功会返回关联流的指针，失败返回 NULL。应先检查返回值再读写，例如用 if (fp == NULL) 处理打开失败。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.121",
+    "group": "客观题综合练习",
+    "no": "1-121",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "fseek函数一般用于文本文件。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "文件定位",
+    "explanation": "fseek 常用于按已知长度跳到二进制记录。文本流的定位受到额外限制，一般用零偏移或配合先前 ftell 取得的位置。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.122",
+    "group": "客观题综合练习",
+    "no": "1-122",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C 语言标准格式输出函数 printf() 的参数表是由若干个表达式组成。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "格式化输出",
+    "explanation": "printf 的第一个参数通常是格式串，其余实参也可以是常量、变量或表达式。比如 printf(\"%d\",a+b) 会先算出和，再由 %d 按整数显示。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.123",
+    "group": "客观题综合练习",
+    "no": "1-123",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "C语言中的全局变量如果没有指定初值，则其初值自动设置为0。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "初始化",
+    "explanation": "未给初值的全局对象具有静态存储期，算术类型初始化为零，指针初始化为空指针，数组和结构体的成员按相应规则递归初始化。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review1.124",
+    "group": "客观题综合练习",
+    "no": "1-124",
+    "points": 1,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "一个数组可以存放不同类型的数值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "数组元素",
+    "explanation": "每个元素由同一元素类型确定大小和解释方式。即使向 double 数组中写入 1 和 2.5，前一个值也会先转换为 double，再按统一格式保存。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.1",
+    "group": "客观题综合练习",
+    "no": "2-1",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "C 语言程序中可以对程序进行注释，注释部分必须用什么符号括起来？",
+    "options": [
+      "'{' 和‘}'",
+      "'[' 和 ']'",
+      "'/*' 和 '*/'",
+      "'*/' 和 '/*'"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "注释",
+    "explanation": "写成 /* 说明文字 */ 就是一段块注释，可以跨越多行。D 的两个定界符次序颠倒。C99 起也可以用 // 写单行注释。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.2",
+    "group": "客观题综合练习",
+    "no": "2-2",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "下列运算符中，优先级最低的是____。",
+    "options": [
+      "*",
+      "!=",
+      "+",
+      "="
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "运算符优先级",
+    "explanation": "乘法高于加法，加法高于比较中的 !=，赋值 = 在这几个运算符里最后结合。例如 a=b+c*d 先完成乘加再赋值。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.3",
+    "group": "客观题综合练习",
+    "no": "2-3",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若变量已正确定义，表达式 (j=3, j++) 的值是____。",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "逗号运算",
+    "explanation": "逗号运算符保证先完成 j=3。右式是后缀自增，先提供旧值 3，然后把 j 改为 4。这里问的是整个表达式的值，取右式的 3。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.4",
+    "group": "客观题综合练习",
+    "no": "2-4",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "已知字符 'a' 的ASCII码为 97，执行下列语句的输出是____。\nprintf (\"%d, %c\", 'b', 'b'+1 ) ;",
+    "options": [
+      "98, b",
+      "语法不合法",
+      "98, 99",
+      "98, c"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "字符编码",
+    "explanation": "'b' 的 ASCII 码比 'a' 多 1，即 98。%d 将它作为整数输出，'b'+1 得 99，经 %c 显示为字母 c，中间保留原格式串的逗号与空格。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.5",
+    "group": "客观题综合练习",
+    "no": "2-5",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "表达式 strcmp(\"box\", \"boss\") 的值是一个____。",
+    "options": [
+      "正数",
+      "负数",
+      "0",
+      "不确定的数"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "字符串比较",
+    "explanation": "从开头比较，b 与 o 都相等。第一次不同是 x 与 s，在课程使用的 ASCII 中 x 较大，故结果为正数。后一个串更长并不能决定比较结果。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.6",
+    "group": "客观题综合练习",
+    "no": "2-6",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "要调用数学函数时，在#include命令行中应包含____。",
+    "options": [
+      "\"stdio.h\"",
+      "\"string.h\"",
+      "\"math.h\"",
+      "\"ctype.h\""
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "标准头文件",
+    "explanation": "sqrt、pow 等标准数学函数在 math.h 中声明。stdio.h 对应输入输出，string.h 对应字符串和内存，ctype.h 对应字符分类与转换。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.7",
+    "group": "客观题综合练习",
+    "no": "2-7",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "判断 i 和 j 至少有一个值为非0的表达式是____。",
+    "options": [
+      "i!=0 && j!=0",
+      "i+j!=0",
+      "i || j",
+      "i&&j"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "逻辑运算",
+    "explanation": "逻辑或 || 仅在两侧全为 0 时为假。i+j!=0 会漏掉 i=1、j=−1 这种情况，两个使用 && 的选项都要求两者同时非零。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.8",
+    "group": "客观题综合练习",
+    "no": "2-8",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若a是基本整型变量，c是单精度实型变量，输入语句____是错误的。",
+    "options": [
+      "scanf(\"%d,%f”, &a, &c);",
+      "scanf(\"d=%d, c=%f”, &a, &c);",
+      "scanf(\"%d%f”, &a, &c);",
+      "scanf(\"%d%f”, a, c);"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "格式化输入",
+    "explanation": "D 把数值本身传给 scanf，但 %d 和 %f 需要 int * 和 float *，应分别传 &a、&c。原题的弯引号按排版符号理解，编译时都需换成英文直引号。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.9",
+    "group": "客观题综合练习",
+    "no": "2-9",
+    "points": 2,
+    "author": "wx · 福州大学",
+    "type": "单选题",
+    "stem": "表达式______的值是0。",
+    "options": [
+      "3%5",
+      "3/5.0",
+      "3/5",
+      "3<5"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "整数除法",
+    "explanation": "3 和 5 都是整数，3/5 向零截断得 0。3%5 得余数 3，3/5.0 按浮点除法得到约 0.6，3<5 为真得 1。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.10",
+    "group": "客观题综合练习",
+    "no": "2-10",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "下列运算符中优先级最低的是__.",
+    "options": [
+      "II",
+      ">=",
+      "!=",
+      "~"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "运算符优先级",
+    "explanation": "A 在原页面显示成字母 II，按题意应是逻辑或 ||。优先级由高到低为位取反 ~、关系比较 >=、相等性比较 !=、逻辑或 ||。字母 II 自身并非 C 运算符。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.11",
+    "group": "客观题综合练习",
+    "no": "2-11",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若变量已正确定义并赋值，符合C语言语法的表达式是  __.",
+    "options": [
+      "a=2++",
+      "a=3,5",
+      "a=a+1=3",
+      "12.3%4"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "逗号运算",
+    "explanation": "a=3,5 合法，先把 3 存入 a，然后整个表达式取 5。常量 2 不能自增，a+1 不能作为赋值目标，浮点数 12.3 也不能参与 %。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.12",
+    "group": "客观题综合练习",
+    "no": "2-12",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "表达式__不能用于判断“x和y不同时为零”。",
+    "options": [
+      "x!=0 || y!=0",
+      "x || y",
+      "!(x==0 || y==0)",
+      "!(x==0 && y==0)"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "逻辑运算",
+    "explanation": "将 C 用德摩根律展开得到 x!=0 && y!=0，它要求两者都非零。令 x=1、y=0 即可验证该条件错误地排除了一个有效情形。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.13",
+    "group": "客观题综合练习",
+    "no": "2-13",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "表达式5>3>1值是__.",
+    "options": [
+      "0",
+      "1",
+      "3",
+      "表达式语法错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "关系表达式",
+    "explanation": "两个 > 同优先级，从左向右结合。5>3 得到 1，再比较 1>1 得 0。数学连写的区间判断应拆开并用 && 连接。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.14",
+    "group": "客观题综合练习",
+    "no": "2-14",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "若a是基本整型变量，c是单精度实型变量，则输入语句（ ）是错误的。",
+    "options": [
+      "scanf(\"%d,%f\", &a, &c);",
+      "scanf(\"d=%d, c=%f\", &a, &c);",
+      "scanf(\"%d%f\", &a, &c);",
+      "scanf(\"%d%f\", a, c);"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "格式化输入",
+    "explanation": "scanf 需要把转换后的值写回变量。D 缺少两个取地址符，应改成 scanf(\"%d%f\", &a, &c)。A 和 B 中的逗号或文字需由输入按格式匹配。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.15",
+    "group": "客观题综合练习",
+    "no": "2-15",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "以下选项中不正确的整型常量是（ ）。",
+    "options": [
+      "12L",
+      "-10",
+      "012",
+      "2,900"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "整型常量",
+    "explanation": "C 里写二千九百不能加千位分隔逗号，2,900 在表达式中会被拆成两项。12L 是 long 常量，012 按八进制表示十，−10 可看作对 10 取负。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.16",
+    "group": "客观题综合练习",
+    "no": "2-16",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "若变量已正确定义并赋值，表达式（ ）不符合C语言语法。",
+    "options": [
+      "5&&3",
+      "int(5.5)",
+      "+a",
+      "a=b=c=3"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "类型转换",
+    "explanation": "C 的显式转换应写成 (int)5.5，类型名放在括号内。int(5.5) 是 C++ 风格的写法。逻辑与、一元正号和连续赋值都可以是合法 C 表达式。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.17",
+    "group": "客观题综合练习",
+    "no": "2-17",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "若变量已正确定义并赋值，表达式 -k++ 等价于（ ）。",
+    "options": [
+      "-(k++)",
+      "-(k+1)",
+      "-(++k)",
+      "(-k)++"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "自增自减",
+    "explanation": "后缀 ++ 比一元负号优先，所以先用 k++ 产生原值，再对该值取负，k 自身仍自增。若 k 原来为 3，表达式值为 −3，之后 k 为 4。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.18",
+    "group": "客观题综合练习",
+    "no": "2-18",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "若x为浮点型，则表达式x=10/4为（  ）。",
+    "options": [
+      "2.5",
+      "2.0",
+      "2",
+      "3"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "整数除法",
+    "explanation": "赋值目标的类型不改变右侧两个整型常量相除的规则。10/4 先取得整数 2，再转成浮点数 2.0 存入 x。要得到 2.5 可改写 10.0/4。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.19",
+    "group": "客观题综合练习",
+    "no": "2-19",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "下列选项中用于判断ch是否是字符的表达式是（  ）。",
+    "options": [
+      "( 'a' <= ch <= 'z' ) || ( 'A' <= ch <= 'Z' )",
+      "( 'a' <= ch <= 'z' ) && ( 'A' <= ch <= 'Z' )",
+      "( ch >= 'a' && ch <= 'z' ) && ( ch >= 'A' && ch <= 'Z' )",
+      "( ch >= 'a' && ch <= 'z' ) || ( ch >= 'A' && ch <= 'Z' )"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "字符分类",
+    "explanation": "四个选项实际在判断英文字母。ASCII 环境中，先用 && 分别检查小写、大写的上下界，再用 || 合并。连续写两个 <= 会把第一次比较的 0 或 1 用于第二次比较。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.20",
+    "group": "客观题综合练习",
+    "no": "2-20",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "以下标识符中，不合法的是（ ）。",
+    "options": [
+      "4d",
+      "_8_d",
+      "Int",
+      "key"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "标识符",
+    "explanation": "普通标识符的开头不能是数字，所以 4d 非法。Int 与关键字 int 大小写不同，下划线也属于允许的字符，实际命名要避开实现保留的名称。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.21",
+    "group": "客观题综合练习",
+    "no": "2-21",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "若有char w; int x; float y; double z; 则表达式w*x+z-y值的数据类型为（ ）。",
+    "options": [
+      "float",
+      "char",
+      "int",
+      "double"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "类型转换",
+    "explanation": "w 先进行整数提升，乘积再与 double 类型的 z 做加法时转换为 double。最后减去 y 时，y 也被转换为 double，结果仍为 double。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.22",
+    "group": "客观题综合练习",
+    "no": "2-22",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "为表示关系x≥y≥z，应使用C语言表达式（ ）。",
+    "options": [
+      "(x>=y)&&(y>=z)",
+      "(x>=y)AND(y>=z)",
+      "(x>=y>=z)",
+      "(x>=y)&(y>=z)"
+    ],
+    "discussion": false,
+    "accept": [
+      "A",
+      "D"
+    ],
+    "answer": "A",
+    "topic": "关系表达式",
+    "explanation": "规范的写法是把 x>=y 与 y>=z 用逻辑与连接，左侧为假时可短路。D 的两个比较结果都只有 0 或 1，普通变量在无副作用时按位与也得到同样的真值，故本题存在等价选项。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.23",
+    "group": "客观题综合练习",
+    "no": "2-23",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "已知int i, a; 执行语句i=(a=2*3,a*5),a+6;后，变量i的值是（ ）。",
+    "options": [
+      "6",
+      "12",
+      "30",
+      "36"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "逗号运算",
+    "explanation": "括号里先令 a=6，再求 a*5 得 30。赋值比最外层逗号优先，所以 i 接收 30。最后 a+6 只影响整个表达式的值，不再改变 i。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.24",
+    "group": "客观题综合练习",
+    "no": "2-24",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "在C语言中,要求运算数必须是整型的运算符是（ ）。",
+    "options": [
+      "%",
+      "/",
+      "<",
+      "!"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "取余运算",
+    "explanation": "% 两个操作数都要是整数类型。/ 可处理浮点数，< 可以比较两个实数，! 可以用于包括指针在内的标量。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.25",
+    "group": "客观题综合练习",
+    "no": "2-25",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "表达式（ ）的值是0。",
+    "options": [
+      "3/5",
+      "3<5",
+      "3%5",
+      "3/5.0"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "整数除法",
+    "explanation": "3/5 按整型运算向零截断，结果是 0。其他选项按顺序为 1、3、约 0.6。判断是否整除先看除号两侧的操作数类型。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.26",
+    "group": "客观题综合练习",
+    "no": "2-26",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "在C语言中，数字029是一个（     ）。",
+    "options": [
+      "八进制数",
+      "十进制数",
+      "十六进制数",
+      "非法数"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "进制表示",
+    "explanation": "以 0 开始且没有小数点、指数等成分的 029 按八进制整数常量分析。八进制只允许 0 到 7，数字 9 非法。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.27",
+    "group": "客观题综合练习",
+    "no": "2-27",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "表达式8>6>3值是（     ）。",
+    "options": [
+      "0",
+      "1",
+      "3",
+      "表达式语法错"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "关系表达式",
+    "explanation": "实际运算是 (8>6)>3，第一次比较产生整型 1，第二次比较 1>3 为假。表示数学上的连比应使用 8>6 && 6>3。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.28",
+    "group": "客观题综合练习",
+    "no": "2-28",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "已知字母A的ASCII码为十进制数65，且ch为字符型变量，则执行语句ch='A'+'6'-'3';后，ch中的值为__。",
+    "options": [
+      "D",
+      "68",
+      "C",
+      "不确定"
+    ],
+    "discussion": false,
+    "accept": [
+      "A",
+      "B"
+    ],
+    "answer": "A",
+    "topic": "字符编码",
+    "explanation": "'6'−'3' 为 3，65+3 得到编码 68，对应大写字母 D。按字符形式选 A。若问存储的数值，B 与 A 对应同一编码，原题没有严格区分两种表示。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.29",
+    "group": "客观题综合练习",
+    "no": "2-29",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "以下scanf函数调用语句中不正确的是__。\n\nstruct pupil {\n    char name[20];\n    int age;\n    int sex;\n} pup[5], *p=pup;",
+    "options": [
+      "scanf(\"%s\", pup[0].name);",
+      "scanf(\"%d\", &pup[0].age);",
+      "scanf(\"%d\", p->age);",
+      "scanf(\"%d\", &(p->sex));"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "结构体指针",
+    "explanation": "p->age 是整型成员的值，%d 读入时要传 &p->age。pup[0].name 是字符数组，可转换成首地址，实际程序建议同时把 %s 限为 %19s。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.30",
+    "group": "客观题综合练习",
+    "no": "2-30",
+    "points": 2,
+    "author": "林颖贤 · 集美大学",
+    "type": "单选题",
+    "stem": "设x和y均为int型变量，则以下语句：x+=y; y=x-y; x-=y; 的功能是____。",
+    "options": [
+      "把x和y按从大到小排列",
+      "把x和y按从小到大排列",
+      "无确定结果",
+      "交换x和y中 的值"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "变量交换",
+    "explanation": "用 X、Y 代表原值。第一步 x=X+Y，第二步 y=(X+Y)−Y=X，第三步 x=(X+Y)−X=Y，交换完成。前提是加法没有有符号溢出，实际更推荐用临时变量。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.31",
+    "group": "客观题综合练习",
+    "no": "2-31",
+    "points": 2,
+    "author": "林颖贤 · 集美大学",
+    "type": "单选题",
+    "stem": "若a为int类型，且其值为3，则执行完表达式a+= a-= a*a后，a的值是__。",
+    "options": [
+      "-3",
+      "9",
+      "-12",
+      "6"
+    ],
+    "discussion": true,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "求值顺序",
+    "explanation": "这道题没有可移植的唯一数值。课堂上若先算 a-=9 得 −6，再将 −6 加到自身，会选 C。但外层复合赋值读取 a 与内层修改 a 缺乏所需的顺序保证，标准 C 下行为未定义。应拆成两条语句再推导。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.32",
+    "group": "客观题综合练习",
+    "no": "2-32",
+    "points": 2,
+    "author": "林颖贤 · 集美大学",
+    "type": "单选题",
+    "stem": "设 x、y、t均为int型变量，则执行语句：x=y=3; t= ++x || ++y; 后，y的值为____。",
+    "options": [
+      "不定值",
+      "3",
+      "4",
+      "1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "短路求值",
+    "explanation": "初始 x=y=3。左边 ++x 先让 x 变为 4，逻辑或已经确定为真，右边 ++y 不再执行。最终 y=3，t=1。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.33",
+    "group": "客观题综合练习",
+    "no": "2-33",
+    "points": 2,
+    "author": "林颖贤 · 集美大学",
+    "type": "单选题",
+    "stem": "设字符型变量x的值是064，表达式  ~x^x<<2&x 的值对应的8进制值是____。",
+    "options": [
+      "333",
+      "0333",
+      "x333",
+      "020"
+    ],
+    "discussion": true,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "整数提升",
+    "explanation": "按题目选项推断，它只取了低 8 位。064 是十进制 52，即 0x34，(x<<2)&x 得 0x10，~x 的低字节为 0xCB，异或后为 0xDB，即八进制 0333。实际 C 会先把 char 提升为 int，常用补码机上完整结果是 −37，题面缺少转回无符号字节的步骤。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.34",
+    "group": "客观题综合练习",
+    "no": "2-34",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "按照标识符的要求，（ ）不能组成标识符。",
+    "options": [
+      "连接符",
+      "下划线",
+      "大小写字母",
+      "数字字符"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "标识符",
+    "explanation": "连字符 - 在表达式中是减号，写成 item-id 会被分成三个记号。下划线、大小写字母及非首位的数字均可用在普通标识符中。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.35",
+    "group": "客观题综合练习",
+    "no": "2-35",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "如果变量 x、y 已经正确定义，下列哪个选项的语句不能正确将x、y的值进行交换？",
+    "options": [
+      "x=x+y, y=x-y, x=x-y;",
+      "t=x, x=y; y=t;",
+      "t=y, y=x, x=t;",
+      "x=t, t=y, y=x;"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "变量交换",
+    "explanation": "D 一开始就用 t 覆盖了 x，原 x 已丢失，之后无法还原到 y。B、C 先用临时变量保存一个原值，A 在加法不溢出的前提下也能交换。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.36",
+    "group": "客观题综合练习",
+    "no": "2-36",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "逻辑运算符两侧运算对象的数据类型（ ）。",
+    "options": [
+      "只能是 0 或 1",
+      "只能是 0 或非 0 正数",
+      "只能是整型或字符型的数据",
+      "可以是任何类型的数据"
+    ],
+    "discussion": true,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "逻辑运算",
+    "explanation": "命题意图最接近 D，负数、浮点数和指针都能参与逻辑判断。严格按 C 语法，&& 和 || 要求标量操作数，结构体等不能直接用作条件，因此没有完全准确的选项。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.37",
+    "group": "客观题综合练习",
+    "no": "2-37",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "下列程序段执行后s值为__。\n\nint i=5, s=0;\nwhile(i--)\n    if (i%2) continue;\n    else s+=i;",
+    "options": [
+      "15",
+      "10",
+      "9",
+      "6"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "循环跟踪",
+    "explanation": "i-- 先用旧值判断，再自减。依次进入循环体时 i 为 4、3、2、1、0。遇到奇数跳过，只加 4+2+0，最终 s=6。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.38",
+    "group": "客观题综合练习",
+    "no": "2-38",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "如果要求在if后一对括号中的表达式在表示a 不等于 0 的时候的值为“真”，则能正确表示这一关系的表达式为（ ）。",
+    "options": [
+      "a<>0",
+      "!a",
+      "a=0",
+      "a"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "分支条件",
+    "explanation": "if(a) 在 a 非零时成立。!a 恰好反向，a=0 会把 0 赋给 a 并得到假，C 中表示不等的运算符写作 !=。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.39",
+    "group": "客观题综合练习",
+    "no": "2-39",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "设有程序段\n\nint m=20; while (m=0) m=m++;\n则下面描述中正确的是（ ）。",
+    "options": [
+      "while 循环执行 10 次",
+      "循环是无限循环",
+      "循环体语句一次也不执行",
+      "循环体语句执行一次"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "赋值与判断",
+    "explanation": "每次检查条件时会执行 m=0，第一次就得到假，循环体不会被执行。循环体中的不规范自增表达式没有被求值，不能据此推断实际会循环。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.40",
+    "group": "客观题综合练习",
+    "no": "2-40",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "下面的这个循环的循环次数是（ ）。\nfor(int i=0,j=10; i=j=10; i++,j--)",
+    "options": [
+      "语法错误，不能执行",
+      "无限次",
+      "10",
+      "1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "循环条件",
+    "explanation": "按这是一个 for 循环头且循环体不额外退出理解。条件 i=j=10 会把两个变量重设为 10，整个赋值表达式非零。即便更新部分改变它们，下一次判断仍为真。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.41",
+    "group": "客观题综合练习",
+    "no": "2-41",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "下列程序段执行后s的值为（     ）。\n\n   int i=5, s=0;\n   while(i--)\n       if (i%2) continue;\n       else s+=i;",
+    "options": [
+      "15",
+      "10",
+      "9",
+      "6"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "循环跟踪",
+    "explanation": "第一次按旧值 5 判断成功，在循环体中 i 已经是 4。之后的奇数被 continue 跳过，偶数 4、2、0 被累加，所以 s=6。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.42",
+    "group": "客观题综合练习",
+    "no": "2-42",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "C语言中函数返回值的类型是由（ ）决定的。",
+    "options": [
+      "return语句中的表达式类型",
+      "调用该函数的主调函数的类型",
+      "调用函数时临时决定",
+      "定义函数时所指定的函数类型"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "函数返回类型",
+    "explanation": "调用者按声明的返回类型接收结果，return 中的表达式会按要求做转换。例如 double 类型函数返回整数 2 时，调用结果为 2.0。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.43",
+    "group": "客观题综合练习",
+    "no": "2-43",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "对于 C/C++语言的函数，下列叙述中正确的是（ ）。",
+    "options": [
+      "函数的定义不能嵌套，但函数调用可以嵌套",
+      "函数的定义可以嵌套，但函数调用不能嵌套",
+      "函数的定义和调用都不能嵌套",
+      "函数的定义和调用都可以嵌套"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "函数结构",
+    "explanation": "标准 C 的函数定义要放在文件作用域。一个函数内可以调用另一个函数，也可以把函数调用结果用作下一次调用的实参，例如 f(g(x))。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.44",
+    "group": "客观题综合练习",
+    "no": "2-44",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "在一个被调用函数中，关于 return 语句使用的描述，错误的是（ ）。",
+    "options": [
+      "被调用函数中可以不用 return 语句",
+      "被调用函数中可以使用多个 return 语句",
+      "被调用函数中，如果有返回值，就一定要有 return 语句",
+      "被调用函数中，一个 return 语句可以返回多个值给调用函数"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "函数返回",
+    "explanation": "一条 return 最多带一个返回表达式。多个分支可分别使用 return，一次调用只走其中一条返回路径。需要交回多个数据时可返回一个结构体，或借助指针参数。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.45",
+    "group": "客观题综合练习",
+    "no": "2-45",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "将两个字符串连接起来组成一个字符串时，选用函数（ ）。",
+    "options": [
+      "strlen( )",
+      "strcpy( )",
+      "strcat( )",
+      "strcmp( )"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符串函数",
+    "explanation": "strcat 在目标串的结束符位置开始追加源串，并复制新的结束符。目标区至少应容纳两串的长度之和再加一。strlen 求长度，strcpy 复制，strcmp 比较。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.46",
+    "group": "客观题综合练习",
+    "no": "2-46",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "数组定义为 int a[3][2]={1, 2, 3, 4, 5, 6}，数组元素（ ）的值为6。",
+    "options": [
+      "a[3][2]",
+      "a[2][1]",
+      "a[1][2]",
+      "a[2][3]"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "二维数组",
+    "explanation": "按行依次存储得到三行 {1,2}、{3,4}、{5,6}。下标从 0 开始，最后一行第二列的下标为 [2][1]。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.47",
+    "group": "客观题综合练习",
+    "no": "2-47",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "以下定义语句中不正确的是__。",
+    "options": [
+      "double x[5]={2.0, 4.0, 6.0, 8.0, 10.0};",
+      "char c2[]={'\\x10', '\\xa', '\\x8'};",
+      "char c1[]={'1', '2', '3', '4', '5'};",
+      "int y[5]={0,1,3,5,7,9};"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "数组初始化",
+    "explanation": "y 长度只有 5，初始化列表却给出 6 个整数，违反初始化约束。B 中是合法的十六进制转义字符，C 可以表示不以空字符结尾的普通字符数组。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.48",
+    "group": "客观题综合练习",
+    "no": "2-48",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "不正确的赋值或赋初值的方式是____。",
+    "options": [
+      "char str[]=\"string\"；",
+      "char str[7]={'s', 't', 'r', 'i', 'n', 'g'}；",
+      "char str[10]；str=\"string\"；",
+      "char str[7]={'s', 't', 'r', 'i', 'n', 'g', '\\0’}；"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符数组",
+    "explanation": "按题面中的全角标点为排版问题理解。字符数组可在定义时用字符串初始化，但定义后不能写 str=\"string\" 整体赋值。B 的第 7 项未显式列出，会补为 0。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.49",
+    "group": "客观题综合练习",
+    "no": "2-49",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "以下不正确的赋值或赋初值的方式是(       )。",
+    "options": [
+      "char str[]=\"string\";",
+      "char str[7]={'s', 't', 'r', 'i', 'n', 'g'};",
+      "char str[10]；str=\"string\";",
+      "char str[7]={'s', 't', 'r', 'i', 'n', 'g', ’\\0’};"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符数组",
+    "explanation": "数组名不能作为普通赋值运算的可修改左值。若字符数组已经定义，可在容量足够时使用 strcpy 复制。其他初始化方式按英文引号和分号理解。",
+    "caution": true,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.50",
+    "group": "客观题综合练习",
+    "no": "2-50",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "假设scanf语句执行时输入ABCDE<回车>，能使puts(s)语句正确输出ABCDE字符串的程序段是__。",
+    "options": [
+      "char s[5]={\"ABCDE\"}; puts(s);",
+      "char s[5]={'A', 'B', 'C', 'D', 'E'}; puts(s);",
+      "char *s; scanf(\"%s\", s); puts(s);",
+      "char *s; s=\"ABCDE\"; puts(s);"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "字符串结尾",
+    "explanation": "D 让指针指向自带末尾空字符的字面量，可直接传给 puts。A、B 的 5 个位置全部被字母占满，没有终止符。C 的指针没有指向已分配的可写空间。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.51",
+    "group": "客观题综合练习",
+    "no": "2-51",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "数组定义为 int a[3][2]={1, 2, 3, 4, 5, 6}，数组元素____的值为6。",
+    "options": [
+      "a[3][2]",
+      "a[2][1]",
+      "a[1][2]",
+      "a[2][3]"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "二维数组",
+    "explanation": "每行只有两个元素，线性偏移为 2×行下标+列下标。第 6 个元素的偏移为 5，因此行下标是 2，列下标是 1。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.52",
+    "group": "客观题综合练习",
+    "no": "2-52",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "以下数组定义中错误的是（ ）。",
+    "options": [
+      "int x[][3]={0};",
+      "int x[2][3]={{1,2},{3,4},{5,6)};",
+      "int x[][3]={{1,2,3},(4,5,6)};",
+      "int x[2][3]={1,2,3,4,5,6};"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "二维数组",
+    "explanation": "B 指定只有两行，却写了三组行初值，结尾括号也不匹配。C 的 (4,5,6) 是逗号表达式，在块内自动数组初始化时可求得 6，不能把它看作三项行初值。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.53",
+    "group": "客观题综合练习",
+    "no": "2-53",
+    "points": 2,
+    "author": "林颖贤 · 集美大学",
+    "type": "单选题",
+    "stem": "有说明语句int  a[4][5]; ，则a[2]+3表示__。",
+    "options": [
+      "a数组行下标为2、列下标为3的元素的地址",
+      "a数组行下标为2、列下标为3的元素的值",
+      "a数组第2行的首地址",
+      "a数组第3行的首地址"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "数组与指针",
+    "explanation": "a[2] 表示下标为 2 的一整行。参与加法时它转为 &a[2][0]，再前移 3 个 int，得到 &a[2][3]。若要取值还需解引用。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.54",
+    "group": "客观题综合练习",
+    "no": "2-54",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "在int a[ ][3] = { {1,4}, {3,2}, {4,5,6}, {0} };中，a[2][1]的值是（ ）。",
+    "options": [
+      "5",
+      "0",
+      "6",
+      "2"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "二维数组",
+    "explanation": "初始化列表的第三组为 {4,5,6}，在这一行用列下标 1 取第二个元素，得到 5。前两行未列出的元素只在各自行内补零。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.55",
+    "group": "客观题综合练习",
+    "no": "2-55",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若变量已正确定义并且指针p已经指向某个变量x，则(*p)++相当于____。",
+    "options": [
+      "p++",
+      "x++",
+      "*(p++)",
+      "&x++"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "指针访问",
+    "explanation": "先按括号对 p 解引用，*p 就是它指向的 x。后缀 ++ 作用于这个对象，使用旧值后把 x 加一，p 保存的地址不变。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.56",
+    "group": "客观题综合练习",
+    "no": "2-56",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若p1、p2都是整型指针，p1已经指向变量x，要使p2也指向x, ____是正确的。",
+    "options": [
+      "p2=p1",
+      "p2=**p1",
+      "p2=&p1",
+      "p2=*p1"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "指针赋值",
+    "explanation": "p1 已保存 x 的地址，直接赋给同类型的 p2 就能指向同一对象。*p1 取得整数值，&p1 得到的类型是 int **。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.57",
+    "group": "客观题综合练习",
+    "no": "2-57",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "下列程序段的输出是____。\n\nint c[]={1, 3, 5};\nint *k=c+1;\nprintf(\"%d\", *++k);",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针运算",
+    "explanation": "k 初始指向 c[1]。前缀 ++ 让它先移动到 c[2]，再由 * 取得该位置的值 5。注意与 *k++ 的结合顺序不同。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.58",
+    "group": "客观题综合练习",
+    "no": "2-58",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "对于如下说明，语法和语义都正确的赋值是_____。\n\nint c, *s, a[]={1, 3, 5};",
+    "options": [
+      "c=*s;",
+      "s[0]=a[0];",
+      "s=&a[1];",
+      "c=a;"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针初始化",
+    "explanation": "s=&a[1] 让 s 保存一个有效 int 的地址。在这之前直接使用 *s 或 s[0] 都没有有效目标，c=a 又把地址交给了整数变量。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.59",
+    "group": "客观题综合练习",
+    "no": "2-59",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "设变量定义为 int a[2]={1,3}, *p=&a[0]+1;，则*p的值是(       )。",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "&a[0]+1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "指针运算",
+    "explanation": "&a[0]+1 从第一个 int 移到第二个 int，其地址等于 &a[1]。解引用得到第二个元素 3，地址加一不会把元素值加一。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.60",
+    "group": "客观题综合练习",
+    "no": "2-60",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "根据声明int a[10], *p=a; ，下列表达式错误的是（    ）。",
+    "options": [
+      "a[9]",
+      "p[5]",
+      "a++",
+      "*p++"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "数组与指针",
+    "explanation": "a 是数组名，不能执行自增。p 是可修改的指针，p[5] 合法，*p++ 表示先通过旧指针访问对象，再把 p 向后移一项。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.61",
+    "group": "客观题综合练习",
+    "no": "2-61",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若定义pf为指向float类型变量f的指针，下列语句中__是正确的。",
+    "options": [
+      "float  f, *pf = f;",
+      "float  f, *pf = &f;",
+      "float  *pf = &f, f;",
+      "float  f, *pf =0.0;"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "指针初始化",
+    "explanation": "先声明 float f，再用 &f 初始化 float *pf，类型和可见性都满足要求。A 取的是值，C 在 f 的声明前就使用它，D 中 0.0 也不是空指针常量。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "review2.62",
+    "group": "客观题综合练习",
+    "no": "2-62",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "对于以下结构定义，++p->str中的++加在____。\n\nstruct {\n    int len;\n    char *str;\n} *p;",
+    "options": [
+      "指针str上",
+      "指针p上",
+      "str指的内容上",
+      "以上均不是"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "结构体指针",
+    "explanation": "成员运算符 -> 的优先级高于前缀 ++，所以写法等价于 ++(p->str)。结构体内的字符指针向后移动一项，p 与原字符的值不变。",
+    "caution": false,
+    "source": "客观题综合练习",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.1",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-1",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "改正下列程序中的（ ）处错误后，程序的运行结果是在屏幕上显示短句“Welcome to You!”。\n\n# include <stdio.h>\nint mian(void)\n{\n    printf(Welcome to You!\\n\")\n    return 0;\n}",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "程序纠错",
+    "explanation": "逐处看入口和输出语句。把 mian 改为 main，在 Welcome 前补一个英文双引号，再在 printf 调用后补分号。# 和 include 之间有空格可以接受，共 3 处。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.2",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-2",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "C语言表达式（    ）的值不等于1。",
+    "options": [
+      "123/100",
+      "901%10",
+      "76%3",
+      "625%5"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "整数除法",
+    "explanation": "123/100 取整得到 1。901 除以 10 余 1，76 除以 3 也余 1。625 能被 5 整除，625%5 是唯一为 0 的一项。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.3",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-3",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "假设i和j是整型变量，以下语句(    ) 的功能是在屏幕上显示形如i * j = i*j的一句乘法口诀。例如，当i=2，j=3时，显示2 * 3 = 6。",
+    "options": [
+      "printf(\"d * %d = %d\\n\", i, j, i*j);",
+      "printf(\"%d * %d = %d\\n\", i, j, i*j);",
+      "printf(\"%d * %d = %d\\n\", i, j);",
+      "printf(\"%d = %d * %d\\n\", i, j, i*j);"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "格式化输出",
+    "explanation": "要依次显示 i、j 和乘积，需要三个 %d，并让三个实参依次为 i、j、i*j。A 漏了百分号，C 少传一个实参，D 的等号位置不符。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.4",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-4",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "若x是double型变量，n是int型变量，执行以下语句（  ），并输入3  1.25后，x的值是1.25，n的值是3。",
+    "options": [
+      "scanf(\"%d%lf\", &n, &x);",
+      "scanf(\"%lf%d\", &x, &n);",
+      "scanf(\"%lf%d\", &n, &x);",
+      "scanf(\"%d, %lf\", &n, &x);"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "格式化输入",
+    "explanation": "第一个数 3 是整数，用 %d 对应 &n。第二个数 1.25 用 %lf 对应 double 变量的地址 &x。两个数字之间的空白可以跳过，但 D 还要求一个实际逗号。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.5",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-5",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列运算符中，优先级最低的是（     ）。",
+    "options": [
+      "*",
+      "=",
+      "==",
+      "%"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "运算符优先级",
+    "explanation": "乘法和取余同级，接着才是相等判断 ==，赋值 = 优先级最低。可用 x=a*b==c 体会先算乘积、再比较、最后赋值的次序。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.6",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-6",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "将以下if-else语句补充完整，正确的选项是（     ）。\n\nif(x >= y){\n   printf(\"max = %d\\n\", x);\n____________\n   printf(\"max = %d\\n\", y);\n}",
+    "options": [
+      "else",
+      "else{",
+      "}else{",
+      "}else",
+      "else;"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "分支结构",
+    "explanation": "第一条 printf 属于 if 已经打开的语句块，因此先用 } 收尾，再写 else 并用 { 打开另一个块。题末最后一个 } 正好关闭这个块。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.7",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-7",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "若fahr为整型变量，则能正确表示以下数学式的C语言表达式是（   ） 。\n\n5 × (fahr − 32) / 9",
+    "options": [
+      "5*(fahr-32)/9",
+      "5/9*(fahr-32)",
+      "5(fahr-32)/9",
+      "(fahr-32)/9*5"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "整数除法",
+    "explanation": "按图中分式先乘后除，写 5*(fahr-32)/9。若先算 5/9 会得到 0，先算 (fahr-32)/9 也会过早舍掉小数。若要实数结果应将 5 改为 5.0。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.8",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-8",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "为了检查以下if-else语句的两个分支是否正确，至少需要设计3组测试用例，其相应的输入数据和预期输出结果是(    ) 。\n\nint x, y;\nscanf(\"%d%d\", &x, &y);\nif(x >= y){\n    printf(\"max = %d\\n\", x);\n}else{\n    printf(\"max = %d\\n\", y);\n}",
+    "options": [
+      "输入3和4，输出4；输入5和100，输出100；输入4和3，输出4。",
+      "输入3和4，输出4；输入100和5，输出100；输入4和3，输出4。",
+      "输入3和4，输出4；输入5和5，输出5；输入-2和-1，输出-1。",
+      "输入3和4，输出4；输入5和5，输出5；输入4和3，输出4。"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "分支覆盖",
+    "explanation": "三组测试应分别覆盖 x<y、x=y、x>y。D 中 3 和 4 取 4，5 和 5 取 5，4 和 3 取 4。其他方案至少缺少了相等或大于情形中的一种。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.9",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-9",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "假设变量a、n均已赋值（n大于0），则与以下程序段功能等价的赋值语句是（ ）。\n\nint a, k, n, s;    \ns = a;  \nfor (k = 1; k <= n; k++) {\n    s = s + 1; \n}",
+    "options": [
+      "s = a + k;",
+      "s = a + n;",
+      "s = s + n;",
+      "s = k + n;"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "循环计数",
+    "explanation": "循环开始前 s=a。k 从 1 到 n 两端都包含，循环体执行 n 次，每次给 s 加 1，所以最终 s=a+n。退出时的 k 是 n+1。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.10",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-10",
+    "points": 1,
+    "author": "王俊玲 · 集美大学",
+    "type": "单选题",
+    "stem": "C语言中标识符只能由字母、数字和下划线组成，且第一个字符：",
+    "options": [
+      "必须为字母",
+      "必须为字母或下划线",
+      "必须为下划线",
+      "可以是字母、数字和下划线中任一种字符"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "标识符",
+    "explanation": "按课本的基本字符集，首字符允许是英文字母或下划线。数字能放在后续位置，开头用数字会使词法分析无法把它当成普通标识符。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.11",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-11",
+    "points": 1,
+    "author": "CLL · 上海第二工业大学",
+    "type": "单选题",
+    "stem": "C语言中，可以使用的用户标识符是：",
+    "options": [
+      "char",
+      "1_sum",
+      "INT",
+      "w&m"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "标识符",
+    "explanation": "C 区分大小写，INT 与关键字 int 是不同名字。char 本身是关键字，1_sum 以数字开头，w&m 中含有运算符 &。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.12",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-12",
+    "points": 1,
+    "author": "万静 · 北京化工大学",
+    "type": "单选题",
+    "stem": "以下说法中正确的是",
+    "options": [
+      "C源程序可以直接运行产生结果；",
+      "C源程序经编译后才可直接运行产生结果；",
+      "C源程序经连接后才可直接运行产生结果；",
+      "C源程序经编译和连接后才可直接运行产生结果。"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "程序构建",
+    "explanation": "编译先把各源文件转换成目标代码，链接再将目标文件和需要的库组合并解析引用。常规的 C 项目要经过这两个环节才得到可执行文件。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "2.13",
+    "group": "第 2 章 · 简单程序",
+    "no": "2-13",
+    "points": 1,
+    "author": "万静 · 北京化工大学",
+    "type": "单选题",
+    "stem": "C源程序文件的扩展名为",
+    "options": [
+      ".exe",
+      ".txt",
+      ".c",
+      ".obj"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "源文件",
+    "explanation": "后缀 .c 表示 C 源文件。Windows 常见的 .obj 是目标文件，.exe 是链接生成的可执行文件。普通 .txt 不提供相应的源语言提示。",
+    "caution": false,
+    "source": "第 2 章 · 简单程序",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.1",
+    "group": "第 3 章 · 分支",
+    "no": "2-1",
+    "points": 1,
+    "author": "gllypx · 桂林学院",
+    "type": "单选题",
+    "stem": "对于变量定义：int a,b=0；下列叙述中正确的是？",
+    "options": [
+      "a的初始值是0，b的初始值不确定",
+      "a的初始值不确定，b的初始值是0",
+      "a和b的初始值都是0",
+      "a和b的初始值都不确定"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "变量初始化",
+    "explanation": "按函数内普通自动变量理解，=0 只作用于 b，a 没有初值，不能直接读取。如果相同声明放在文件作用域，a 具有静态存储期，也会被初始化为 0。",
+    "caution": true,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.2",
+    "group": "第 3 章 · 分支",
+    "no": "2-2",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的输出结果是（）。\n\nint a = 3, b = 5;\nif ( a = b ){\n    printf(\"%d = %d\", a, b);\n}else{\n    printf(\"%d != %d\", a, b);\n}",
+    "options": [
+      "5 = 5",
+      "3 = 3",
+      "3 != 5",
+      "5 != 3"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "赋值与判断",
+    "explanation": "if 中是一个等号，先把 b 的 5 写给 a，表达式值为 5，进入真分支。此时 a 和 b 都等于 5，所以按格式显示 5 = 5。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.3",
+    "group": "第 3 章 · 分支",
+    "no": "2-3",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "设变量已正确定义，为了检查以下else-if语句的分支是否正确，至少需要设计（ ）组测试用例。\n\nif(op == '+'){    \nprintf(\"=%.2f\\n\", value1 + value2);\n}else if(op == '-'){    \nprintf(\"=%.2f\\n\", value1 - value2);\n}else if(op == '*'){    \nprintf(\"=%.2f\\n\", value1 * value2);\n}else if(op == '/'){    \nif(value2 != 0){        \nprintf(\"=%.2f\\n\", value1 / value2);    \n}else{     \nprintf(\"Divisor can not be 0!\\n\");    \n}\n}else{   \nprintf(\"Unknown operator!\\n\");\n}",
+    "options": [
+      "7",
+      "6",
+      "5",
+      "4"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "分支覆盖",
+    "explanation": "+、−、* 各需要一组。除法要再覆盖除数非零和为零两种情形。最后再给一个未知运算符，一共 3+2+1=6 组。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.4",
+    "group": "第 3 章 · 分支",
+    "no": "2-4",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "设变量已正确定义，以下（ ）与其它switch语句不等价。",
+    "options": [
+      "switch(choice){\n    case 1: price = 3.0; break;\n    case 2: price = 2.5; break;\n    case 3: price = 4.0; break;\n    case 4: price = 3.5; break;\n    default: price = 0.0; break;\n}",
+      "switch(choice){\n    default: price = 0.0; break;\n    case 4: price = 3.5; break;\n    case 3: price = 4.0; break;\n    case 2: price = 2.5; break;\n    case 1: price = 3.0; break;\n}",
+      "switch(choice){\n    case 1: price = 3.0; break;\n    case 2: price = 2.5; break;\n    case 3: price = 4.0; break;\n    case 4: price = 3.5; break;\n}",
+      "price = 0.0;\nswitch(choice){\n    case 1: price = 3.0; break;\n    case 2: price = 2.5; break;\n    case 3: price = 4.0; break;\n    case 4: price = 3.5; break;\n}"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "switch",
+    "explanation": "令 choice=5 并让 price 原来为 9。A、B 都走 default 得到 0，D 进入 switch 前已赋 0，C 没有 default 也没有预先清零，因此保留 9。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.5",
+    "group": "第 3 章 · 分支",
+    "no": "2-5",
+    "points": 1,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "在嵌套使用if语句时，C语言规定else总是（）。",
+    "options": [
+      "和之前与其具有相同缩进位置的if配对",
+      "和之前与其最近的if配对",
+      "和之前与其最近的且不带else的if配对",
+      "和之前的第一个if配对"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "悬空else",
+    "explanation": "按语法，一个 else 与同一允许范围内最近、尚未配对的 if 结合。缩进只影响阅读，想改变配对关系应给内层 if 加上适当的花括号。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.6",
+    "group": "第 3 章 · 分支",
+    "no": "2-6",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的输出结果是（）。   \n\nint main(void)\n{   \n      int  a = 2, b = -1, c = 2;      \n      if(a < b)\n            if(b < 0)  \n                  c = 0;\n      else  c++;\n      printf(\"%d\\n\",c);          \n      return 0;\n}",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "悬空else",
+    "explanation": "else 与内层 if(b<0) 配对。外层检查 2<−1 为假，整个内层 if-else 被跳过。c 保持初值 2，故输出 2。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.7",
+    "group": "第 3 章 · 分支",
+    "no": "2-7",
+    "points": 1,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "能正确表示逻辑关系：“a≥10 或 a≤0”的C语言表达式是。",
+    "options": [
+      "a>=10 or a<=0",
+      "a>=0 | a<=10",
+      "a>=10 && a<=0",
+      "a>=10 || a<=0"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "逻辑运算",
+    "explanation": "两个区间只要满足一个即可，所以用 || 连接 a>=10 和 a<=0。&& 要求同时满足，单竖线是按位或。题目按未包含替代记号头文件的常规写法判断。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.8",
+    "group": "第 3 章 · 分支",
+    "no": "2-8",
+    "points": 1,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "下列叙述中正确的是",
+    "options": [
+      "break语句只能用于switch语句",
+      "在switch语句中必须使用default",
+      "break语句必须与switch语句中的case配对使用",
+      "在switch语句中，不一定使用break语句"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "switch",
+    "explanation": "case 分支可以有意继续执行下一个分支，也可通过 return 直接离开函数。default 可省，break 在 switch 和循环中都能使用。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.9",
+    "group": "第 3 章 · 分支",
+    "no": "2-9",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "有一函数，以下程序段中错误的是（）。\n\nx > 0 时 y = 1\nx = 0 时 y = 0\nx < 0 时 y = −1",
+    "options": [
+      "if(x > 0) y = 1;\nelse if(x == 0) y = 0；\nelse y = -1;",
+      "y = 0;\nif(x > 0) y = 1;\nelse if(x < 0) y = -1;",
+      "y = 0;\nif(x >= 0);\nif(x > 0) y = 1;\nelse y = -1;",
+      "if(x >= 0)\nif(x > 0) y = 1;\nelse y = 0;\nelse y = -1;"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "分支结构",
+    "explanation": "用 x=0 测试最容易发现错误。C 的 if(x>=0) 后有分号，控制的是空语句。接下来独立的 if(x>0) 为假，于是 else 把 y 改成 −1，违背 y=0 的要求。A 中全角分号按排版处理。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "3.10",
+    "group": "第 3 章 · 分支",
+    "no": "2-10",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "在执行以下程序时，为使输出结果为：t=4，则给a和b输入的值应满足的条件是（）。   \n\nint main(void)\n{    \n      int  a,b,s,t;\n      scanf(\"%d,%d\",&a,&b);\n      s = 1; t = 1;\n      if(a > 0) s = s + 1;\n      if(a > b) t = s + t;\n      else if(a == b) t = 5;\n      else t = 2 * s;\n      printf(\"t=%d\\n\",t);        \n      return 0;\n}",
+    "options": [
+      "a>b",
+      "a<b<0",
+      "0<a<b",
+      "0>a>b"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "程序跟踪",
+    "explanation": "a>0 使 s 从 1 变成 2。又需要 a<b，才能进入最后一个 else，将 t 设为 2*s=4。a=b 会得到 5，a>b 时最多得到 3。",
+    "caution": false,
+    "source": "第 3 章 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.1",
+    "group": "第 4 章 · 循环",
+    "no": "2-1",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "运行以下程序段，输入65 14<回车>，则输出结果为（）。\n\nint m, n;\nscanf (\"%d%d\", &m, &n);\nwhile (m != n){\n    while (m > n){\n        m = m - n;\n    }\n    while (n > m){\n        n = n - m;\n    }\n}\nprintf (\"m=%d\\n\", m);",
+    "options": [
+      "m=3",
+      "m=2",
+      "m=1",
+      "m=0"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "辗转相减",
+    "explanation": "两数中较大者不断减较小者，最大公约数不变。可分阶段得到 (9,14)、(9,5)、(4,5)、(4,1)、(1,1)，两者相等时输出 m=1。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.2",
+    "group": "第 4 章 · 循环",
+    "no": "2-2",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下程序段的输出结果是（）。\n\nint num = 0, s = 0;\nwhile (num <= 2)｛\n     num ++;\n     s = s + num; \n}\nprintf (\"%d\\n\", s);",
+    "options": [
+      "10",
+      "6",
+      "3",
+      "1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "循环跟踪",
+    "explanation": "进入循环时 num 分别为 0、1、2，进入后先加 1 再累加。因此 s 依次是 1、3、6。num=3 时条件不成立，结果为 6。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.3",
+    "group": "第 4 章 · 循环",
+    "no": "2-3",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "对以下程序段，说法正确的是（）。\n\nx = -1;\ndo {\n    x = x * x;\n} while (x == 0);",
+    "options": [
+      "循环体将执行1次",
+      "循环体将执行2次",
+      "循环体将执行无限次",
+      "循环体一次也不执行"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环顺序",
+    "explanation": "do 先执行一次平方运算，−1 的平方为 1。第一次判断 x==0 就为假，直接退出，总共执行 1 次。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.4",
+    "group": "第 4 章 · 循环",
+    "no": "2-4",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "假设变量a、n均已赋值（n大于0），则与以下程序段功能等价的赋值语句是（ ）。\n\nint a, k, n, s;    \ns = a;  \nfor (k = 1; k <= n; k++) {\n    s = s + 1; \n}",
+    "options": [
+      "s = a + k;",
+      "s = a + n;",
+      "s = s + n;",
+      "s = k + n;"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "循环计数",
+    "explanation": "s 的起点是 a，k 依次取 1 到 n，每次都只让 s 增加 1。循环体共执行 n 次，合并成一次赋值即 s=a+n。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.5",
+    "group": "第 4 章 · 循环",
+    "no": "2-5",
+    "points": 1,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "下面有关for循环的正确描述是",
+    "options": [
+      "for循环只能用于循环次数已经确定的情况",
+      "for循环是先执行循环体语句，后判定条件表达式",
+      "for循环不能用while循环来实现",
+      "for循环体语句中，可以包含多条语句，但要用花括号括起来"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "循环结构",
+    "explanation": "for 可以通过任意合适的条件决定是否继续，次数不必预先知道。若要让多条独立语句都在每轮执行，用花括号构成一条复合语句。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.6",
+    "group": "第 4 章 · 循环",
+    "no": "2-6",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "C语言中while和do-while循环的主要区别是（）。",
+    "options": [
+      "do-while的循环体至少无条件执行一次",
+      "while的循环控制条件比do-while的循环控制条件严格",
+      "do-while允许从外部转到循环体内",
+      "do-while的循环体不能是复合语句"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环顺序",
+    "explanation": "while 先判断再执行，初值不满足条件时一次也不进入。do-while 从循环体开始，因此首次判断发生时已经执行过一轮。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.7",
+    "group": "第 4 章 · 循环",
+    "no": "2-7",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列叙述中正确的是（）。",
+    "options": [
+      "break 语句只能用于 switch 语句体中",
+      "continue语句的作用是使程序的执行流程跳出包含它的所有循环",
+      "break 语句只能用在循环体内和 switch 语句体内",
+      "在循环体内使用 break语句和 continue 语句的作用相同"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "循环控制",
+    "explanation": "break 只能位于某个循环或 switch 内，作用是退出最近的一层相应结构。continue 则跳过本轮余下操作，保留后面的迭代机会。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.8",
+    "group": "第 4 章 · 循环",
+    "no": "2-8",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列叙述中正确的是（）。",
+    "options": [
+      "do-while语句构成的循环不能用其他语句构成的循环来代替",
+      "do-while语句构成的循环只能用break语句退出",
+      "用do-while语句构成的循环，在while后的表达式为非零时结束循环",
+      "用do-while语句构成的循环，在while后的表达式为零时结束循环"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "循环条件",
+    "explanation": "do-while 在循环体末尾计算条件。非零就继续，为零就结束。还可以通过 break 提前离开，但正常退出无需额外的 break。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.9",
+    "group": "第 4 章 · 循环",
+    "no": "2-9",
+    "points": 1,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "下列叙述中正确的是",
+    "options": [
+      "break语句只能用于switch语句",
+      "在switch语句中必须使用default",
+      "break语句必须与switch语句中的case配对使用",
+      "在switch语句中，不一定使用break语句"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "switch",
+    "explanation": "同一段处理逻辑可以对应多个 case。没有 break 时执行可以向下贯穿，所以每个 case 都必须配 break 的说法是错误的。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "4.10",
+    "group": "第 4 章 · 循环",
+    "no": "2-10",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的输出结果是（）。\n\n    int i;\n    for (i = 1; i < 6; i++) {\n        if (i % 2 != 0) {\n             printf(\"#\");\n             continue;\n         }\n         printf (\"*\");\n    }",
+    "options": [
+      "#*#*#",
+      "#####",
+      "*****",
+      "*#*#*"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环跟踪",
+    "explanation": "i 从 1 到 5 依次取值。奇数输出 # 后 continue 会跳过下面打印星号的语句，偶数只打印 *，连起来恰好是 #*#*#。",
+    "caution": false,
+    "source": "第 4 章 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.1",
+    "group": "第 5 章 · 函数",
+    "no": "2-1",
+    "points": 1,
+    "author": "颜晖-历年试卷 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下（ ）不是正确的函数原型？",
+    "options": [
+      "int f();",
+      "int f(int i);",
+      "int f(int);",
+      "int f() {}"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "函数原型",
+    "explanation": "D 已带有函数体 {}，属于定义，课程按此选 D。B 和 C 都显式列出了参数类型。严格按 C17 术语，A 的空括号没有提供参数类型信息，也不算完整原型。明确无参宜写 int f(void)。",
+    "caution": true,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.2",
+    "group": "第 5 章 · 函数",
+    "no": "2-2",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "在函数调用Func(exp1 , exp2+exp3 , exp4*exp5)中，实参的数量是 （）。",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "语法错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "函数参数",
+    "explanation": "只数最外层把实参分开的逗号。这里传入 exp1、exp2+exp3、exp4*exp5 三个表达式，加号和乘号只在各自的实参内部参与计算。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.3",
+    "group": "第 5 章 · 函数",
+    "no": "2-3",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下程序的运行结果是（ ）。   \n\nint x = 5, y = 6;\nvoid incxy( )\n{   \n    x++;\n    y++;\n}\nint main(void )\n{   \n    int x = 3;        \n    incxy( );\n    printf(\"%d, %d\\n\", x, y);        \n    return 0;\n}",
+    "options": [
+      "3, 6",
+      "4, 7",
+      "3, 7",
+      "6, 7"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "作用域",
+    "explanation": "incxy 在其定义位置只能看到全局 x=5 和 y=6，所以把它们改为 6、7。main 中另有局部 x=3，输出时优先读这个 x，最终显示 3, 7。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.4",
+    "group": "第 5 章 · 函数",
+    "no": "2-4",
+    "points": 1,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下main()函数中所有可用的变量为（）。\n\nvoid fun(int x)\n{  \n    static int y;        \n    ……\n}\nint z;\nint main( )\n{   \n    int a, b;\n    fun(a);\n    ……        \n    return 0;\n}",
+    "options": [
+      "x, y",
+      "x, y, z",
+      "a, b, x, y, z",
+      "a, b, z"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "作用域",
+    "explanation": "a、b 在 main 内声明，z 在 main 定义之前的文件作用域声明，三者可见。x 是 fun 的形参，y 是 fun 的局部静态变量，延长存储期不会扩大 y 的可见范围。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.5",
+    "group": "第 5 章 · 函数",
+    "no": "2-5",
+    "points": 1,
+    "author": "张高燕 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下不正确的说法是（）。",
+    "options": [
+      "实参可以是常量、变量或表达式",
+      "实参可以是任何类型",
+      "形参可以是常量、变量或表达式",
+      "形参应与对应的实参类型一致"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "函数参数",
+    "explanation": "形参在函数定义中要声明为有类型的参数对象，不能写成 3 或 a+b。常量和表达式可以作为调用时的实参。题中的“任何类型”需理解为能与对应参数正确匹配或转换的类型。",
+    "caution": true,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.6",
+    "group": "第 5 章 · 函数",
+    "no": "2-6",
+    "points": 1,
+    "author": "李军 · 陕西理工大学",
+    "type": "单选题",
+    "stem": "下列程序的输出结果是  \nvoid fun(int a, int b, int c)\n{\n  a = 4; b = 5; c = 6;\n}\nint main()\n{\n    int x = 1, y = 2, z = 3;\n    fun(x, y, z);\n    printf(\"%d, %d, %d\\n\", x, y, z);\n    return 0;\n}",
+    "options": [
+      "1,2,3",
+      "3,2,1",
+      "4,5,6",
+      "6,5,4"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "值传递",
+    "explanation": "x、y、z 的值分别复制到 a、b、c。fun 改的是三个形参，返回后 main 的原变量仍是 1、2、3。要修改调用者变量可传地址并解引用。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.7",
+    "group": "第 5 章 · 函数",
+    "no": "2-7",
+    "points": 1,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "有以下函数定义：\nvoid fun( int n, double x)  { … }\n若以下选项中的变量都已正确定义并赋值，则对函数fun的正确调用语句是",
+    "options": [
+      "k=fun(10,7.5);",
+      "fun(int y,double m);",
+      "fun(2,2);",
+      "void fun(n,x);"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "函数调用",
+    "explanation": "调用时直接写实参的值，第二个 2 会自动转成 double。fun 的返回类型是 void，不能用于给 k 赋值。B 和 D 把声明语法混到了调用语句中。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.8",
+    "group": "第 5 章 · 函数",
+    "no": "2-8",
+    "points": 1,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "在C语言中，函数进行值传递时，以下正确的说法是",
+    "options": [
+      "实参和与其对应的形参共占用一个存储单元",
+      "实参和与其对应的形参各自占用独立的存储单元",
+      "只有当实参和与其对应的形参同名时才共占用存储单元",
+      "形参不占用存储单元"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "值传递",
+    "explanation": "实参变量与形参是不同的对象，即使同名也一样。赋值给形参不会反写到实参变量。传一个指针时，独立的两个指针值仍可能指向同一对象。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.9",
+    "group": "第 5 章 · 函数",
+    "no": "2-9",
+    "points": 1,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "C语言中函数返回值的类型是由（ ）决定的。",
+    "options": [
+      "return语句中的表达式类型",
+      "调用该函数的主调函数的类型",
+      "调用函数时临时决定",
+      "定义函数时所指定的函数类型"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "函数返回类型",
+    "explanation": "函数类型中的返回类型决定调用结果。比如声明返回 int，即使在 return 后写 3.9，返回前也要转换为对应的 int 值 3。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "5.10",
+    "group": "第 5 章 · 函数",
+    "no": "2-10",
+    "points": 1,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "对于 C/C++语言的函数，下列叙述中正确的是（ ）。",
+    "options": [
+      "函数的定义不能嵌套，但函数调用可以嵌套",
+      "函数的定义可以嵌套，但函数调用不能嵌套",
+      "函数的定义和调用都不能嵌套",
+      "函数的定义和调用都可以嵌套"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "函数结构",
+    "explanation": "在标准 C 中可让 main 调用 f，再在 f 中调用 g。定义 f、g 时各自位于文件作用域，不能直接把 g 的完整定义写在 f 的函数体内。",
+    "caution": false,
+    "source": "第 5 章 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.1",
+    "group": "第 6 章 · 运算符",
+    "no": "2-1",
+    "points": 2,
+    "author": "王俊玲 · 集美大学",
+    "type": "单选题",
+    "stem": "已知ch是字符型变量，下面不正确的赋值语句是",
+    "options": [
+      "ch='a+b';",
+      "ch='#';",
+      "ch=' ';",
+      "ch='\\n';"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "字符常量",
+    "explanation": "#、空格和转义序列 \\n 都各表示一个字符。'a+b' 含多个字符，不能用一个 char 表达这整段内容。部分编译器能接受多字符整数常量，但其值由实现定义，不能据此得到可移植的单字符赋值。",
+    "caution": true,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.2",
+    "group": "第 6 章 · 运算符",
+    "no": "2-2",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "已知字符 'a' 的ASCII码为 97，执行下列语句的输出是____。\nprintf (\"%d, %c\", 'b', 'b'+1 ) ;",
+    "options": [
+      "98, b",
+      "语法不合法",
+      "98, 99",
+      "98, c"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "字符编码",
+    "explanation": "按给定编码，'b' 的值为 98，'b'+1 为 99。第一个 %d 显示数字 98，第二个 %c 将 99 作为字符 c 输出。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.3",
+    "group": "第 6 章 · 运算符",
+    "no": "2-3",
+    "points": 2,
+    "author": "王金玲 · 赤峰学院",
+    "type": "单选题",
+    "stem": "设a 为整型变量，不能正确表达数学关系：10<a<15的 C 语言表达式是（）。",
+    "options": [
+      "10<a<15",
+      "a==11|| a==12 || a==13 || a==14",
+      "a>10 && a<15",
+      "!(a<=10) && !(a>=15)"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "关系表达式",
+    "explanation": "10<a<15 实际按 (10<a)<15 计算。前一步只有 0 和 1 两种可能，二者都小于 15，无法筛出区间。可用 a>10 && a<15。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.4",
+    "group": "第 6 章 · 运算符",
+    "no": "2-4",
+    "points": 2,
+    "author": "张高燕 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "设整型变量a=2，则执行下列语句后，浮点型变量b的值不为0.5的是（ ）。",
+    "options": [
+      "b=1.0/a;",
+      "b=(float) (1/a);",
+      "b=1/(float)a;",
+      "b=1/(a*1.0);"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "类型转换",
+    "explanation": "B 先完成 1/a 的整型除法，1/2 得 0，再转为 float 也只能得到 0.0。其他三项都在除法发生前就让至少一个操作数成为浮点数。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.5",
+    "group": "第 6 章 · 运算符",
+    "no": "2-5",
+    "points": 2,
+    "author": "王俊玲-ktp-5 · 集美大学",
+    "type": "单选题",
+    "stem": "逗号表达式(a=3*5，a*4)，a+15的值为：",
+    "options": [
+      "15",
+      "30",
+      "60",
+      "不确定"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "逗号运算",
+    "explanation": "a=3*5 使 a 变为 15。中间的 a*4 计算得到 60，但没有写回 a。最外层逗号取最后一项 a+15 的结果，因此是 30。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.6",
+    "group": "第 6 章 · 运算符",
+    "no": "2-6",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列运算符中，优先级最低的是（     ）。",
+    "options": [
+      "*",
+      "=",
+      "==",
+      "%"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "运算符优先级",
+    "explanation": "乘和取余同级，优先于相等判断。相等判断 == 也高于赋值 =，所以四者中赋值最低。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.7",
+    "group": "第 6 章 · 运算符",
+    "no": "2-7",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "若a是整型变量，表达式~(a ^ ~a )等价于（）。",
+    "options": [
+      "~a",
+      "1",
+      "0",
+      "2"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "位运算",
+    "explanation": "a 的每一位与 ~a 对应的位都相反，逐位异或后所有位都是 1。将这个结果逐位取反，所有位都变为 0。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.8",
+    "group": "第 6 章 · 运算符",
+    "no": "2-8",
+    "points": 2,
+    "author": "王俊玲 · 集美大学",
+    "type": "单选题",
+    "stem": "请阅读以下程序段：\n\n    int a=5, b=0, c=0;\n    if ( a=b+c )\n      printf(\"Equal!\\n\");\n    else\n      printf(\"Not Equal!\\n\");\n以上程序（       ）。",
+    "options": [
+      "有语法错误不能通过编译",
+      "可以通过编译但是不能通过连接",
+      "输出 Not Equal！",
+      "输出 Equal！"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "赋值与判断",
+    "explanation": "b+c 为 0，条件表达式先给 a 赋 0，随后按假处理。输出 else 分支的 Not Equal!。编译器可能对条件中使用赋值提出警告，但赋值本身合法。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.9",
+    "group": "第 6 章 · 运算符",
+    "no": "2-9",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "若表达式sizeof(int)的值为2，则int类型数据可以表示的最大整数为（）。",
+    "options": [
+      "2¹⁶ − 1",
+      "2¹⁵ − 1",
+      "2³² − 1",
+      "2³¹ − 1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "整数范围",
+    "explanation": "按题设及每字节 8 位的课程环境，两个字节共 16 位，有符号 int 留一位表示符号，最大正整数为 2¹⁵−1，也就是 32767。不要把它与无符号上限混淆。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "6.10",
+    "group": "第 6 章 · 运算符",
+    "no": "2-10",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "表达式x&&1用在if的条件中时，和(    )是等价的？",
+    "options": [
+      "x !=0",
+      "x == 1",
+      "x != 1",
+      "x == 0"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "逻辑运算",
+    "explanation": "右操作数 1 恒真，因此是否为真只取决于 x 是否非零。即使 x 为 −2 或 5，条件也成立，所以不能只检查 x==1。",
+    "caution": false,
+    "source": "第 6 章 · 运算符",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.1",
+    "group": "第 7 章 · 数组",
+    "no": "2-1",
+    "points": 2,
+    "author": "cuit · 成都信息工程大学",
+    "type": "单选题",
+    "stem": "假定int型变量占用两个字节, 已有定义“int x[10]={0, 2, 4};”, 则数组x在内存中所占字节数是()。",
+    "options": [
+      "3",
+      "6",
+      "10",
+      "20"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "数组大小",
+    "explanation": "长度 10 决定了总共有 10 个 int，只有前三项显式给出初值，其余项补为 0，仍各占空间。依题设计算 10×2=20 字节。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.2",
+    "group": "第 7 章 · 数组",
+    "no": "2-2",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "若有定义：int a[2][3]; 以下选项中对数组元素正确引用的是（）。",
+    "options": [
+      "a[2][0]",
+      "a[2][3]",
+      "a [1][-1]",
+      "a[1>2][1]"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "二维数组",
+    "explanation": "行下标只能取 0、1，列下标只能取 0、1、2。1>2 的比较结果是 0，故 D 实际引用 a[0][1]，其余选项均有下标越界。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.3",
+    "group": "第 7 章 · 数组",
+    "no": "2-3",
+    "points": 2,
+    "author": "zhangweina · 赤峰学院",
+    "type": "单选题",
+    "stem": "若有定义:int a[3][4]={0};则下面正确的叙述是（    ）",
+    "options": [
+      "此初始化语句不正确",
+      "只有元素a[0][0]可得到初值0",
+      "数组a中各元素都可得到初值，但其值不一定为0",
+      "数组a中每个元素均可得到初值0"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "数组初始化",
+    "explanation": "第一个 0 用于 a[0][0]。聚合对象有初始化列表时，省略的其余元素也按相应的零初始化规则处理，因此这 12 个 int 都是 0。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.4",
+    "group": "第 7 章 · 数组",
+    "no": "2-4",
+    "points": 2,
+    "author": "方雪欣 · 新疆科技学院",
+    "type": "单选题",
+    "stem": "设有数组定义：char array[ ]=\"China\";则数组array所占的空间为（）",
+    "options": [
+      "4个字节",
+      "5个字节",
+      "6个字节",
+      "7个字节"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符串结尾",
+    "explanation": "China 含五个字母。用字面量初始化没有明确长度的字符数组时会存入末尾的 '\\0'，所以它的 sizeof 为 6，strlen 为 5。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.5",
+    "group": "第 7 章 · 数组",
+    "no": "2-5",
+    "points": 2,
+    "author": "陈世清 · 湖南工程学院计算机与通信学院",
+    "type": "单选题",
+    "stem": "下述对C语言字符数组的描述错误的是（    ）",
+    "options": [
+      "字符数组可以存放字符串",
+      "字符数组中的字符串可以整体输入、输出",
+      "可以在赋值语句中通过赋值运算符“=”对字符数组整体赋值",
+      "不可以用关系运算符对字符数组中的字符串进行比较"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符数组",
+    "explanation": "定义时可以用字面量初始化字符数组，之后不能通过等号给数组整体重新赋值。复制内容可使用容量合适的 strcpy，按字符串内容比较用 strcmp。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.6",
+    "group": "第 7 章 · 数组",
+    "no": "2-6",
+    "points": 2,
+    "author": "姚红 · 成都锦城学院",
+    "type": "单选题",
+    "stem": "给出以下定义:char x[ ]=\"abcdefg\";char y[ ]={'a','b','c','d','e','f','g'};则正确的叙述为（   ）",
+    "options": [
+      "数组x和数组y等价",
+      "数组x和数组y的长度相同",
+      "数组x的长度大于数组y的长度",
+      "数组x的长度小于数组y的长度"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符串结尾",
+    "explanation": "x 用字符串字面量初始化，会额外存储末尾空字符，共 8 个字节。y 只列出七个字符，对应 7 个字节，没有自动附加字符串结束符。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.7",
+    "group": "第 7 章 · 数组",
+    "no": "2-7",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "如果变量定义如下，则正确的语句是（ ）。\n\nint i, j, tab[3][4];",
+    "options": [
+      "tab[0][ ] = 0;",
+      "tab[ ][3] = 3;",
+      "tab = 100;",
+      "for(i = 1; i <= 3; i++){\n      for(j = 1; i <= 4; j++){\n          scanf(\"%d\", &a[i][j];\n      }\n}",
+      "for(i = 0; i < 3; i++){\n     for(j = 0; j < 4; j++){\n          printf(\"%4d\", tab[i][j]);\n        }\n        printf(\"\\n\");\n    }"
+    ],
+    "discussion": false,
+    "accept": [
+      "E"
+    ],
+    "answer": "E",
+    "topic": "二维数组",
+    "explanation": "E 的行下标为 0 到 2、列下标为 0 到 3，正好遍历 tab 的 12 项。A、B 缺下标，C 试图整体赋值，D 的循环条件和数组名等均有问题。实际输出前还需初始化元素。",
+    "caution": true,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.8",
+    "group": "第 7 章 · 数组",
+    "no": "2-8",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "假定double类型变量占用8个字节，且数组定义如下，则数组point在内存中所占字节数是（ ）。\n\ndouble  point [10][10];",
+    "options": [
+      "0",
+      "800",
+      "10",
+      "20",
+      "100"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "数组大小",
+    "explanation": "point 有 10 行，每行 10 个 double，总共 100 个元素。每个 8 字节，数组连续占用 10×10×8=800 字节。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.9",
+    "group": "第 7 章 · 数组",
+    "no": "2-9",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的功能是：计算数组x中相邻两个元素的和，依次存放到 a 数组中，然后输出a数组。程序段中待填空的（1）和（2）的正确选项是（ ）。\n\nint i;\nint a[9], x[10];\nfor(i = 0; i < 10; i++){\n   scanf(\"%d\", &x[i]);\n}\nfor(    (1)    ; i < 10; i++ ) { /* 此处待填空（1） */\n    a[i-1] = x[i] +    (2)    ;  /* 此处待填空（2） */\n}\nfor(i = 0; i < 9; i++){\n   printf(\"%d \",a[i]);\n}\nprintf(\"\\n\");",
+    "options": [
+      "(1) i = 1\n(2) x[i+1]",
+      "(1) i = 0\n(2) x[i-1]",
+      "(1)  i = 1\n(2) x[i-1]",
+      "(1) i = 0\n(2) x[i+1]"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "数组下标",
+    "explanation": "目标下标是 i−1，首轮必须令 i=1 才能从 a[0] 开始。相邻和为 x[i]+x[i−1]。最后一轮 i=9 时正好写 a[8]，也不会读取 x[10]。",
+    "caution": false,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "7.10",
+    "group": "第 7 章 · 数组",
+    "no": "2-10",
+    "points": 2,
+    "author": "xuwanzhen · 广东东软学院",
+    "type": "单选题",
+    "stem": "以下不能正确赋值的语句是（       ）。",
+    "options": [
+      "char str[8]=”good!”;",
+      "char str[5]=”good!”;",
+      "char str[]=”good!”;",
+      "char str[5]={‘g’,’o’,’o’,’d’};"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "字符串结尾",
+    "explanation": "\"good!\" 已有五个可见字符，还需一个位置存放 '\\0'。B 在 C 中可以初始化一个仅有这五个字符的数组，但它不能作为正常结束的 C 字符串使用。原题按完整字符串要求评分。",
+    "caution": true,
+    "source": "第 7 章 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.1",
+    "group": "第 8 章 · 指针",
+    "no": "2-1",
+    "points": 1,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若变量已正确定义并且指针p已经指向某个变量x，则(*p)++相当于____。",
+    "options": [
+      "p++",
+      "x++",
+      "*(p++)",
+      "&x++"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "指针访问",
+    "explanation": "括号使解引用优先完成。p 所指的对象正是 x，对 (*p) 做后缀自增等价于 x++，不会改变 p 保存的地址。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.2",
+    "group": "第 8 章 · 指针",
+    "no": "2-2",
+    "points": 1,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "若p1、p2都是整型指针，p1已经指向变量x，要使p2也指向x, ____是正确的。",
+    "options": [
+      "p2=p1",
+      "p2=**p1",
+      "p2=&p1",
+      "p2=*p1"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "指针赋值",
+    "explanation": "p1 与 p2 同为 int *，把 p1 的地址值复制给 p2 后，两个指针都指向 x。&p1 多了一级间接，*p1 则少了一级。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.3",
+    "group": "第 8 章 · 指针",
+    "no": "2-3",
+    "points": 1,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "下列程序段的输出是____。\n\nint c[]={1, 3, 5};\nint *k=c+1;\nprintf(\"%d\", *++k);",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针运算",
+    "explanation": "c+1 指向第二个元素 3。*++k 按 *(++k) 解释，k 先移到第三个元素再解引用，因此打印 5。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.4",
+    "group": "第 8 章 · 指针",
+    "no": "2-4",
+    "points": 1,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "对于如下说明，语法和语义都正确的赋值是_____。\n\nint c, *s, a[]={1, 3, 5};",
+    "options": [
+      "c=*s;",
+      "s[0]=a[0];",
+      "s=&a[1];",
+      "c=a;"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针初始化",
+    "explanation": "s 必须先指向合法对象才能做 *s 或 s[0] 访问。&a[1] 是有效的 int *，可直接赋给 s。a 转换为首地址，不能直接赋给普通整数 c。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.5",
+    "group": "第 8 章 · 指针",
+    "no": "2-5",
+    "points": 1,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "设变量定义为 int a[2]={1,3}, *p=&a[0]+1;，则*p的值是(       )。",
+    "options": [
+      "2",
+      "3",
+      "4",
+      "&a[0]+1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "指针运算",
+    "explanation": "&a[0] 是首元素地址。加 1 是按一个 int 的跨度前移，因此 p 指向 a[1]，读出其值为 3。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.6",
+    "group": "第 8 章 · 指针",
+    "no": "2-6",
+    "points": 1,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "根据声明int a[10], *p=a; ，下列表达式错误的是（    ）。",
+    "options": [
+      "a[9]",
+      "p[5]",
+      "a++",
+      "*p++"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "数组与指针",
+    "explanation": "数组名不具备可修改左值的条件，所以不能写 a++。p 保存的地址可以改变，*p++ 的自增作用在 p 上，取值使用移动前的指针。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.7",
+    "group": "第 8 章 · 指针",
+    "no": "2-7",
+    "points": 1,
+    "author": "wangxiu · 福州大学",
+    "type": "单选题",
+    "stem": "在基类型相同的两个指针变量之间，不能进行的运算是（ ）。",
+    "options": [
+      "<",
+      "=",
+      "+",
+      "–"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针运算",
+    "explanation": "C 允许给兼容的指针赋值，在同一数组内还可以比较位置或做指针差。两个指针不能相加，常用合法形式是指针加整数。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.8",
+    "group": "第 8 章 · 指针",
+    "no": "2-8",
+    "points": 1,
+    "author": "王俊玲-ktp · 集美大学",
+    "type": "单选题",
+    "stem": "若有以下定义:\n\nchar s[20]=\"programming\",*ps=s;\n则不能代表字符o的表达式是",
+    "options": [
+      "ps+2",
+      "s[2]",
+      "ps[2]",
+      "ps+=2,*ps"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "指针访问",
+    "explanation": "ps+2 对应字符 o 的地址，还需要解引用才能得到字符本身。s[2] 与 ps[2] 都读到 o，D 先移动 ps 再读取 *ps，也会得到 o。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.9",
+    "group": "第 8 章 · 指针",
+    "no": "2-9",
+    "points": 1,
+    "author": "王秀秀 · 山东交通学院",
+    "type": "单选题",
+    "stem": "下面程序段执行后的输出结果是（ ）。\n\nchar a[] = \"language\", *p;\np = a;\nwhile ( *p != 'u' )\n{\n    printf( \"%c\", *p - 32 ); p++;\n}",
+    "options": [
+      "LANGUAGE",
+      "language",
+      "LANG",
+      "langUAGE"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符串遍历",
+    "explanation": "条件在读到 u 之前为真，依次处理 l、a、n、g。按 ASCII 码减 32 转成对应的大写字母，遇到 u 时退出，所以只输出 LANG。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "8.10",
+    "group": "第 8 章 · 指针",
+    "no": "2-10",
+    "points": 1,
+    "author": "吴光生 · 新余学院",
+    "type": "单选题",
+    "stem": "有以下程序段：\n\nint a[]={10,9,8,7,6,5,4,3,2,1}, *p;\np=a;\nprintf(\"%d,%d\", *p+9, *(p+9) );\n输出结果为（    ）。",
+    "options": [
+      "1,1",
+      "19,10",
+      "19,1",
+      "19,19"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针优先级",
+    "explanation": "*p+9 先取首元素 10，再做数值加法得到 19。*(p+9) 则先移动 9 个元素，取下标 9 的值 1。打印结果为 19,1。",
+    "caution": false,
+    "source": "第 8 章 · 指针",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.1",
+    "group": "第 9 章 · 结构",
+    "no": "2-1",
+    "points": 2,
+    "author": "潘芳芳 · 新疆科技学院",
+    "type": "单选题",
+    "stem": "根据下面的定义，能打印出字母M的语句是（    ）。\nStruct person {\nChar name[10];\nint age;}\nc[10] = { “John”, 17, ”Paul”, 19, ”Mary”, 18, ”Adam”, 16 };",
+    "options": [
+      "printf(“%c”, c[3].name);",
+      "printf(“%c”, c[3].name[1]);",
+      "printf(“%c”, c[2].name[0]);",
+      "printf(“%c”, c[2].name[1]);"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "结构体数组",
+    "explanation": "Mary 是第三条记录，下标为 2。姓名中的首字母下标是 0，因此 c[2].name[0] 才是 M。原题的 Struct、Char 和弯引号需改成合法 C 拼写后才能编译。",
+    "caution": true,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.2",
+    "group": "第 9 章 · 结构",
+    "no": "2-2",
+    "points": 2,
+    "author": "吴光生 · 新余学院",
+    "type": "单选题",
+    "stem": "定义下列结构体数组：\n\nstruct stu\n{  char name[10]；\n   int age； \n}a[5]={\"ZHAO\",14, \"WANG\",15, \"LIU\",16, \"ZHANG\",17}；\n执行语句printf(\"%d, %s\",a[2].age, a[1].name)的输出结果为(      )。",
+    "options": [
+      "15, ZHAO",
+      "16, WANG",
+      "17, LIU",
+      "17, ZHAO"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "结构体数组",
+    "explanation": "下标 2 对应 LIU，年龄为 16。下标 1 对应 WANG，%s 读取这个名字。按给定格式先输出年龄再输出姓名，得到 16, WANG。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.3",
+    "group": "第 9 章 · 结构",
+    "no": "2-3",
+    "points": 2,
+    "author": "集美大学 · 集美大学",
+    "type": "单选题",
+    "stem": "如果结构体变量 s 中的生日是“1981 年 3 月 1 日”,下列对其生日的赋值正确是( )。\n\nstruct student\n{    \nint no; char name[20]; char sex;    \nstruct{        \nint year; int month; int day;    \n}birth;\n}s;",
+    "options": [
+      "year = 1981; month = 3; day = 1;",
+      "birth. year = 1981; birth. month = 3; birth. day = 1;",
+      "s. year = 1981; s. month = 3; s. day = 1;",
+      "s. birth. year = 1981; s. birth. month = 3; s. birth. day = 1;"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "嵌套结构体",
+    "explanation": "birth 是 s 的成员，year、month、day 是 birth 的成员。必须从实际对象 s 出发逐级选择，依次给 s.birth.year、s.birth.month、s.birth.day 赋值。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.4",
+    "group": "第 9 章 · 结构",
+    "no": "2-4",
+    "points": 2,
+    "author": "谢丽霞 · 中国民航大学",
+    "type": "单选题",
+    "stem": "当定义一个结构体变量时,系统分配给它的内存是().",
+    "options": [
+      "各成员所需内存量的总和",
+      "结构中第一个成员所需内存量",
+      "结构中最后一个成员所需内存量",
+      "成员中占内存量最大者所需的容量"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "结构体布局",
+    "explanation": "按课程的简化模型，所有成员都需要各自的存储，对应 A。真实结构体可能在成员之间和末尾插入对齐填充，sizeof 的结果可能大于各成员大小的和。做内存题时还须看对齐条件。",
+    "caution": true,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.5",
+    "group": "第 9 章 · 结构",
+    "no": "2-5",
+    "points": 2,
+    "author": "谢丽霞 · 中国民航大学",
+    "type": "单选题",
+    "stem": "在定义构造数据类型时,不能().",
+    "options": [
+      "说明变量",
+      "说明存储类型",
+      "初始化",
+      "末尾不写分号"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "结构体声明",
+    "explanation": "一条完整的结构体声明以分号结束。定义类型的同时可以声明对象，给对象指定存储类别并在允许的场合提供初值，不能把最末的分号省掉。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.6",
+    "group": "第 9 章 · 结构",
+    "no": "2-6",
+    "points": 2,
+    "author": "往年试卷 · 浙江大学",
+    "type": "单选题",
+    "stem": "对于以下结构定义，++p->str中的++加在____。\n\nstruct {\n    int len;\n    char *str;\n} *p;",
+    "options": [
+      "指针str上",
+      "指针p上",
+      "str指的内容上",
+      "以上均不是"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "结构体指针",
+    "explanation": "-> 比前缀 ++ 结合得更紧，所以先选出 p 指向对象的 str 成员，再把该字符指针加一。若想改变字符本身，应再对指针解引用。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.7",
+    "group": "第 9 章 · 结构",
+    "no": "2-7",
+    "points": 2,
+    "author": "任丹 · 湖北文理学院",
+    "type": "单选题",
+    "stem": "已知有声明语句“int a[5]={1, 2, 3, 4, 5}, *p, i;”，以下语句中        不能正确输出a数组全部元素的值。",
+    "options": [
+      "for(p=a, i=0;i<5;i++)printf(\"%d\",*(p+i));",
+      "for(p=a;p<a+5;p++)printf(\"%d\", *p);",
+      "for(p=a, i=0;p<a+5;p++, i++)printf(\"%d\", p[i]);",
+      "for(p=a;p<a+5;p++)printf(\"%d\", p[0]);"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "指针遍历",
+    "explanation": "C 让 p 和 i 同时前进，p[i] 等价于 *(p+i)。第 k 轮相对首地址实际上移动了 2k 个元素，先漏掉元素，之后还会越界。固定一个基准即可。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.8",
+    "group": "第 9 章 · 结构",
+    "no": "2-8",
+    "points": 2,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "若有定义:\nstruct teacher\n{int num;\n char sex;\n int age;\n}teacher1;\n则下列叙述不正确的是",
+    "options": [
+      "struct是结构体类型的关键字",
+      "struct teacher是用户定义的结构体类型",
+      "num,sex,age都是结构体变量teacher1的成员",
+      "teacher1是结构体类型名"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "结构体类型",
+    "explanation": "struct teacher 是结构体类型的写法，teacher 是标签，右花括号之后声明的 teacher1 是一个对象。num、sex、age 都可以通过对象的点运算访问。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "9.9",
+    "group": "第 9 章 · 结构",
+    "no": "2-9",
+    "points": 2,
+    "author": "王秀秀 · 山东交通学院",
+    "type": "单选题",
+    "stem": "若有下列定义，则以下不合法的表达式是（ ）。\n\nstruct student{\n   int num;\n   int age;\n};\nstruct student stu[3] = {{101, 20}, {102, 19}, {103, 20}}, *p = stu;",
+    "options": [
+      "(p++)->num",
+      "p++",
+      "(*p).num",
+      "p = &stu.age"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "结构体指针",
+    "explanation": "stu 是结构体数组，不能直接使用 stu.age 取成员。要找特定对象可写 &stu[0]，要找年龄字段可写 &stu[0].age，两者的指针类型也不同。",
+    "caution": false,
+    "source": "第 9 章 · 结构",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A1.1",
+    "group": "测试 1 · 分支",
+    "no": "1-1",
+    "points": 2,
+    "author": "王从银 · 吉首大学",
+    "type": "判断题",
+    "stem": "在if语句的三种形式中，如果要想在满足条件时执行一组(多个)语句，则必须把这一组语句用{}括起来组成一个复合语句。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "分支结构",
+    "explanation": "if 后面直接控制一条语句。把需要同时执行的多条语句放在同一个花括号块内，它们作为一条复合语句共同受条件约束。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A1.2",
+    "group": "测试 1 · 分支",
+    "no": "1-2",
+    "points": 2,
+    "author": "丁珂 · 吉首大学",
+    "type": "判断题",
+    "stem": "在switch语句中，可以根据需要使用或不使用break语句。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "switch",
+    "explanation": "如果需要多个标签共用一个分支，可以省略中间的 break。若各分支要互相独立，则通常在分支的处理逻辑末尾写 break 防止贯穿。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A2.1",
+    "group": "测试 1 · 分支",
+    "no": "2-1",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "有一函数，以下程序段中错误的是（）。\n\nx > 0 时 y = 1\nx = 0 时 y = 0\nx < 0 时 y = −1",
+    "options": [
+      "if(x > 0) y = 1;\nelse if(x == 0) y = 0；\nelse y = -1;",
+      "y = 0;\nif(x > 0) y = 1;\nelse if(x < 0) y = -1;",
+      "y = 0;\nif(x >= 0);\nif(x > 0) y = 1;\nelse y = -1;",
+      "if(x >= 0)\nif(x > 0) y = 1;\nelse y = 0;\nelse y = -1;"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "分支结构",
+    "explanation": "测试 x=0，正确结果应为 0。C 中第一个 if 后面紧跟分号，只控制空语句。随后 x>0 为假，最后的 else 把 y 写成 −1，产生错误。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A2.2",
+    "group": "测试 1 · 分支",
+    "no": "2-2",
+    "points": 2,
+    "author": "颜晖-历年试卷 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "对于变量定义：int a, b = 0;下列叙述中正确的是( )  。",
+    "options": [
+      "a的初始值是0，b的初始值不确定。",
+      "a的初始值不确定，b的初始值是0。",
+      "a和b的初始值都是0。",
+      "a和b的初始值都不确定。"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "初始化",
+    "explanation": "在函数内部普通局部声明 int a,b=0 中，初始化器只属于 b，a 的值不确定。若在文件作用域定义它们则会适用零初始化规则，题目按普通局部变量判断。",
+    "caution": true,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A2.3",
+    "group": "测试 1 · 分支",
+    "no": "2-3",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的输出结果是 （）。   \n\nint main(void)\n{     \n      int x = 1, a = 0, b = 0;      \n      switch(x)        \n      {\n            case 0:   b++;\n            case 1:   a++;\n            case 2:   a++; b++;    \n      }\n      printf(\"a=%d,b=%d\\n\",a,b);        \n      return 0;\n}",
+    "options": [
+      "a=2,b=1",
+      "a=1,b=1",
+      "a=1,b=0",
+      "a=2,b=2"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "switch",
+    "explanation": "x=1 直接跳到 case 1，使 a 变为 1。因为没有 break，继续执行 case 2，再把 a 加到 2，并让 b 变为 1。case 0 从未执行。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A2.4",
+    "group": "测试 1 · 分支",
+    "no": "2-4",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "能正确表示逻辑关系“a ≥ 10 或 a ≤ 0”的 C 语言表达式是（）。",
+    "options": [
+      "a>=10 or a<=0",
+      "a>=0 | a<=10",
+      "a>=10 && a<=0",
+      "a>=10 || a<=0"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "逻辑运算",
+    "explanation": "关系是满足 a>=10 或 a<=0 任一项即可。逻辑或用两个竖线，a 在 0 与 10 之间时两项都假，端点 0、10 则分别满足其中一项。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A2.6",
+    "group": "测试 1 · 分支",
+    "no": "2-6",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "在嵌套使用if语句时，C语言规定else总是（）。",
+    "options": [
+      "和之前与其具有相同缩进位置的if配对",
+      "和之前与其最近的if配对",
+      "和之前与其最近的且不带else的if配对",
+      "和之前的第一个if配对"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "悬空else",
+    "explanation": "语法分析时，else 会找到此前最近且尚未配对、又允许匹配的 if。缩进不能指定配对，必要时用花括号显式限定范围。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "A2.7",
+    "group": "测试 1 · 分支",
+    "no": "2-7",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的输出结果是（）。   \n\nint main(void)\n{   \n      int  a = 2, b = -1, c = 2;      \n      if(a < b)\n            if(b < 0)  \n                  c = 0;\n      else  c++;\n      printf(\"%d\\n\",c);          \n      return 0;\n}",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "悬空else",
+    "explanation": "else 对应内层的 if(b<0)，整个内层结构由 a<b 控制。由于 2<−1 为假，不执行 c=0，也不执行自增，最终 c=2。",
+    "caution": false,
+    "source": "测试 1 · 分支",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.1",
+    "group": "测试 2 · 循环",
+    "no": "2-1",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "C语言中while和do-while循环的主要区别是（）。",
+    "options": [
+      "do-while的循环体至少无条件执行一次",
+      "while的循环控制条件比do-while的循环控制条件严格",
+      "do-while允许从外部转到循环体内",
+      "do-while的循环体不能是复合语句"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环顺序",
+    "explanation": "比较初始条件就是假的情形。while 会直接跳过循环体，do-while 则先执行一轮，再在循环体后判断条件，这正是两种结构的主要差别。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.2",
+    "group": "测试 2 · 循环",
+    "no": "2-2",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列叙述中正确的是（）。",
+    "options": [
+      "break 语句只能用于 switch 语句体中",
+      "continue语句的作用是使程序的执行流程跳出包含它的所有循环",
+      "break 语句只能用在循环体内和 switch 语句体内",
+      "在循环体内使用 break语句和 continue 语句的作用相同"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "循环控制",
+    "explanation": "break 结束最内层的循环或 switch。continue 只跳过本次迭代的余下部分，不能代替 break，更不会自动退出外面的所有循环。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.3",
+    "group": "测试 2 · 循环",
+    "no": "2-3",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "下列程序段的输出结果是（）。   \n\nint main(void) \n{\n      for(int i = 1; i < 6; i ++) {\n            if( i % 2 != 0) { \n                  printf(\"#\");\n                  continue;  \n            }\n      printf(\"*\");     \n      }\n      printf(\"\\n\");         \n      return 0;\n}",
+    "options": [
+      "#*#*#",
+      "#####",
+      "*****",
+      "*#*#*"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环跟踪",
+    "explanation": "依次取 i=1、2、3、4、5。奇数输出 # 后立即进入更新步骤，所以该轮不会再输出星号。偶数仅输出 *，最后统一换行。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.4",
+    "group": "测试 2 · 循环",
+    "no": "2-4",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "执行以下循环语句时，下列说法正确的是（）。\n\nx = -1; \ndo { \n      x = x * x; \n} while (x == 0);",
+    "options": [
+      "循环体将执行一次",
+      "循环体将执行两次",
+      "循环体将执行无限次",
+      "系统将提示有语法错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环跟踪",
+    "explanation": "do 先执行平方运算，x 由 −1 变成 1。末尾 x==0 为假，退出时已经执行过一次循环体。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.5",
+    "group": "测试 2 · 循环",
+    "no": "2-5",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "假设变量s、a、b、c均已定义为整型变量，且a、c均已赋值（c大于0），则与以下程序段功能等价的赋值语句是（）。   \n\ns = a;  \nfor(b = 1; b <= c; b++) \n      s = s + 1;",
+    "options": [
+      "s = a + b;",
+      "s = a + c;",
+      "s = s + c;",
+      "s = b + c;"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "循环计数",
+    "explanation": "b 从 1 开始直至 c，每轮 s 增加 1，总共加了 c 次。先前 s=a，最终 s=a+c，b 退出时已经是 c+1。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.6",
+    "group": "测试 2 · 循环",
+    "no": "2-6",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "下面的这个循环的循环次数是（ ）。\nfor(int i=0,j=10; i=j=10; i++,j--)",
+    "options": [
+      "语法错误，不能执行",
+      "无限次",
+      "10",
+      "1"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "循环条件",
+    "explanation": "条件部分 i=j=10 是连续赋值，整式的值为 10，每次检查都为真。更新部分改变 i 和 j 后，下一轮检查又会重置它们。假定循环体不主动退出。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.7",
+    "group": "测试 2 · 循环",
+    "no": "2-7",
+    "points": 2,
+    "author": "C课程组 · 湖南工程学院计算机与通信学院",
+    "type": "单选题",
+    "stem": "要求通过 while 循环不断输出字符，当读入字母 N 时结束循环。若变量已正确定义，下列程序段正确的是（  ）。",
+    "options": [
+      "while ((ch = getchar()) == 'N')  \n     printf(\"%c\", ch);",
+      "while (ch = getchar() == 'N')\n   printf(\"%c\", ch);",
+      "while ( (ch = getchar( )) != 'N')\n\nprintf(\"%c\", ch);",
+      "while (ch = getchar() != 'N')\n\n  printf(\"%c\", ch);"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "运算符优先级",
+    "explanation": "先用括号让 ch 接收 getchar() 的返回值，再比较是否不等于 'N'。D 会让 ch 接收比较所得的 0 或 1。实际程序还应使用 int 保存返回值并判断 EOF。",
+    "caution": false,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "C2.8",
+    "group": "测试 2 · 循环",
+    "no": "2-8",
+    "points": 2,
+    "author": "C课程组 · 湖南工程学院计算机与通信学院",
+    "type": "单选题",
+    "stem": "下列程序段中，非死循环的是（  ）。",
+    "options": [
+      "int i=100;\n while(1)\n { i=i%100+1;\n   if(i>=100)\n       break;    \n}",
+      "int k=0;\n do{\n     ++k;\n }while(k>=0);",
+      "int s=10; \nwhile(s)    \ns++;",
+      "for(   ;   ;    )"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环跟踪",
+    "explanation": "A 第一次将 100 变为 1，之后每次加 1，重回 100 时会执行 break。其余选项没有这样的正常退出路径。不能把有符号整数溢出假定成必然回绕，D 按循环头理解。",
+    "caution": true,
+    "source": "测试 2 · 循环",
+    "origin": "本地推导"
+  },
+  {
+    "id": "D2.1",
+    "group": "测试 3 · 函数",
+    "no": "2-1",
+    "points": 2,
+    "author": "张高燕 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下不正确的说法是（）。",
+    "options": [
+      "实参可以是常量、变量或表达式",
+      "实参可以是任何类型",
+      "形参可以是常量、变量或表达式",
+      "形参应与对应的实参类型一致"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "函数参数",
+    "explanation": "形参在函数定义处是接收实参值的参数对象，必须按参数声明语法书写，不能放一个常量或任意表达式。实参的值应能按相应规则转换成形参要求的类型。",
+    "caution": true,
+    "source": "测试 3 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "D2.2",
+    "group": "测试 3 · 函数",
+    "no": "2-2",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "在函数调用Func(exp1 , exp2+exp3 , exp4*exp5)中，实参的数量是 （）。",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "语法错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "函数参数",
+    "explanation": "函数名后的最外层括号中有两个参数分隔逗号，故有三个实参。第二个为和，第三个为乘积，各自只产生一个传入值。",
+    "caution": false,
+    "source": "测试 3 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "D2.3",
+    "group": "测试 3 · 函数",
+    "no": "2-3",
+    "points": 2,
+    "author": "张高燕 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序的输出结果是（）。\n\nfun(int a, int b, int c)\n{   c = a * b;  }\nint main(void)\n{\n      int c;\n      fun(2, 3, c);\n      printf(“%d\\n”, c);\n      return 0;\n}",
+    "options": [
+      "0",
+      "1",
+      "6",
+      "无法确定"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "值传递",
+    "explanation": "main 的局部 c 在传给 fun 前未初始化，读取其值没有可靠结果。fun 里的 c 只是形参，给它赋 6 无法初始化调用者的 c。原题还使用了旧式省略类型和排版引号。",
+    "caution": true,
+    "source": "测试 3 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "D2.4",
+    "group": "测试 3 · 函数",
+    "no": "2-4",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下程序的运行结果是（ ）。   \n\nint x = 5, y = 6;\nvoid incxy( )\n{   \n    x++;\n    y++;\n}\nint main(void )\n{   \n    int x = 3;        \n    incxy( );\n    printf(\"%d, %d\\n\", x, y);        \n    return 0;\n}",
+    "options": [
+      "3, 6",
+      "4, 7",
+      "3, 7",
+      "6, 7"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "作用域",
+    "explanation": "incxy 修改的是它能看到的全局变量，调用后全局 x=6、y=7。main 的 printf 看见本地 x=3 和全局 y=7，输出 3, 7。",
+    "caution": false,
+    "source": "测试 3 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "D2.5",
+    "group": "测试 3 · 函数",
+    "no": "2-5",
+    "points": 2,
+    "author": "张高燕 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下正确的函数定义形式是（）。",
+    "options": [
+      "double fun(int x, int y)",
+      "double fun(int x ; int y)",
+      "double fun(int x, int y);",
+      "double fun(int x, y)"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "函数定义",
+    "explanation": "题目考查的是可以直接接函数体的定义头。A 的返回类型、函数名和两个带类型形参都齐全。C 尾随分号，写成的是原型声明。B 的分隔符不对，D 的 y 缺少类型。",
+    "caution": false,
+    "source": "测试 3 · 函数",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.1",
+    "group": "测试 4 · 数组",
+    "no": "2-1",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "假定int类型变量占用两个字节，其有定义：int  x[10]={0, 2, 4}; 则数组x在内存中所占字节数是（）。",
+    "options": [
+      "3",
+      "6",
+      "10",
+      "20"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "数组大小",
+    "explanation": "数组元素个数由方括号里的 10 决定，未列出的七个元素仍保留空间并初始化为零。按每个 int 两字节计算，结果是 20 字节。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.2",
+    "group": "测试 4 · 数组",
+    "no": "2-2",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "以下程序的输出结果是（）。\n\nint main(void)\n{\n      int aa[4][4]={ {1, 2, 3, 4}, {5, 6, 7, 8}, {3, 9, 10, 2}, {4, 2, 9, 6} };\n      int i, s=0;\n      for(i=0; i<4; i++)\n            s += aa[i][1];\n      printf(\"%d\\n\", s);\n     return 0;\n}",
+    "options": [
+      "11",
+      "19",
+      "13",
+      "20"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "二维数组",
+    "explanation": "循环中变化的是行下标 i，列下标始终是 1。因此每行取第二个元素，依次为 2、6、9、2，四项求和等于 19。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.3",
+    "group": "测试 4 · 数组",
+    "no": "2-3",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "设有数组定义：char array [ ]=\"China\"; 则数组 array所占的空间为（）。",
+    "options": [
+      "4个字节",
+      "5个字节",
+      "6个字节",
+      "7个字节"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符串结尾",
+    "explanation": "用 \"China\" 初始化未指定长度的字符数组，会在五个字母后存入空字符。数组总共需要六个 char，故大小是 6 字节。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.4",
+    "group": "测试 4 · 数组",
+    "no": "2-4",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下述对C语言字符数组的描述中错误的是（）。",
+    "options": [
+      "字符数组可以存放字符串",
+      "字符数组中的字符串可以整体输入、输出",
+      "可以在赋值语句中通过赋值运算符\"=\"对字符数组整体赋值",
+      "不可以用关系运算符对字符数组中的字符串进行比较"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符数组",
+    "explanation": "赋值符的左侧必须是可修改的左值，普通数组不能用等号整体赋值。初始化、逐项赋值或调用字符串复制函数都可以用来设置字符内容。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.5",
+    "group": "测试 4 · 数组",
+    "no": "2-5",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "有以下定义：char x[ ]=\"abcdefg\"; char y[ ]={'a', 'b', 'c', 'd', 'e', 'f', 'g'}; 则正确的叙述为（）。",
+    "options": [
+      "数组x和数组y等价",
+      "数组x和数组y的长度相同",
+      "数组x的长度大于数组y的长度",
+      "数组x的长度小于数组y的长度"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "字符串结尾",
+    "explanation": "x 由字符串字面量初始化，多保存了一个空字符，长度为 8。y 用花括号只列出 7 个字符，编译器据此推得长度为 7。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.6",
+    "group": "测试 4 · 数组",
+    "no": "2-6",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列程序段的功能是：计算数组x中相邻两个元素的和，依次存放到 a 数组中，然后输出a数组。程序段中待填空的（1）和（2）的正确选项是（ ）。\n\nint i;\nint a[9], x[10];\nfor(i = 0; i < 10; i++){\n   scanf(\"%d\", &x[i]);\n}\nfor(    (1)    ; i < 10; i++ ) { /* 此处待填空（1） */\n    a[i-1] = x[i] +    (2)    ;  /* 此处待填空（2） */\n}\nfor(i = 0; i < 9; i++){\n   printf(\"%d \",a[i]);\n}\nprintf(\"\\n\");",
+    "options": [
+      "(1) i = 1\n(2) x[i+1]",
+      "(1) i = 0\n(2) x[i-1]",
+      "(1)  i = 1\n(2) x[i-1]",
+      "(1) i = 0\n(2) x[i+1]"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "数组下标",
+    "explanation": "i=1 时写 a[0]，内容是 x[1]+x[0]。i=9 时写 a[8]，内容是 x[9]+x[8]。九次循环正好覆盖十个数构成的九组相邻对。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.7",
+    "group": "测试 4 · 数组",
+    "no": "2-7",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "以下能正确定义数组并正确赋初值的语句是（）。",
+    "options": [
+      "int N=5, b[N][N];",
+      "int a[1][2]={{1}, {3}};",
+      "int c[2][ ]={{1, 2}, {3, 4}};",
+      "int d[3][2]={{1, 2}, {34}};"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "二维数组",
+    "explanation": "D 的三行分别是 {1,2}、{34,0}、{0,0}。未给出的元素补零。A 没有给数组初始化，B 给了一行以外的初值，C 缺少第二维大小。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.8",
+    "group": "测试 4 · 数组",
+    "no": "2-8",
+    "points": 2,
+    "author": "颜晖 · 浙江大学",
+    "type": "单选题",
+    "stem": "以下程序的输出结果是（）。\n\nint main(void)\n{\n      int  m[ ][3] = { 1, 4, 7, 2, 5, 8, 3, 6, 9 };\n      int  i, j, k=2;\n      for (i=0; i<3; i++)\n            printf (\"%d \", m[k][i]);\n      return 0;\n}",
+    "options": [
+      "4 5 6",
+      "2 5 8",
+      "3 6 9",
+      "7 8 9"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "二维数组",
+    "explanation": "一维初值按每行 3 个数填入。k=2 选中第三行，i 从 0 到 2 横向读取，输出 3 6 9。注意这里改变的是列下标。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.9",
+    "group": "测试 4 · 数组",
+    "no": "2-9",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "数组定义为 int a[3][2]={1, 2, 3, 4, 5, 6}，数组元素（ ）的值为6。",
+    "options": [
+      "a[3][2]",
+      "a[2][1]",
+      "a[1][2]",
+      "a[2][3]"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "二维数组",
+    "explanation": "三行两列按行存储，最后一行依次为 5、6。下标由 0 起算，数值 6 位于 a[2][1]，写 a[3][2] 会同时越过两个维度的边界。",
+    "caution": false,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "F2.10",
+    "group": "测试 4 · 数组",
+    "no": "2-10",
+    "points": 2,
+    "author": "张德望 · 海南师范大学",
+    "type": "单选题",
+    "stem": "下列定义数组正确的是",
+    "options": [
+      "double  a[6] = (1,2,3,4,5,6);",
+      "int  b[5] = {0};",
+      "float  c[5] = {1,2,3,4,5,6};",
+      "char  d[5] = {\"China\"};"
+    ],
+    "discussion": false,
+    "accept": [
+      "B",
+      "D"
+    ],
+    "answer": "B",
+    "topic": "数组初始化",
+    "explanation": "B 的五项均为 0，是页面判对的答案。严格按 C，D 也能初始化一个五元素字符数组，只是没有空间容纳字符串终止符，不能直接作 C 字符串。A 使用圆括号，C 提供过多初值。",
+    "caution": true,
+    "source": "测试 4 · 数组",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.1",
+    "group": "阶段测试 1",
+    "no": "1-1",
+    "points": 2,
+    "author": "黄荣锋 · 石家庄铁道大学",
+    "type": "判断题",
+    "stem": "C程序使用switch语句实现多分支选择结构时，必须包含default标号。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "switch",
+    "explanation": "default 可省略。如果控制表达式的值找不到匹配的 case，同时也没有 default，控制流会直接跳过整个 switch 的分支部分。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.2",
+    "group": "阶段测试 1",
+    "no": "1-2",
+    "points": 2,
+    "author": "郝星星 · 西北大学",
+    "type": "判断题",
+    "stem": "下列的while语句会陷入死循环。\n\nint a=0;\nwhile(a)\n{\n    a++;\n}",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环条件",
+    "explanation": "a 初值为 0。while 在进入循环体之前就检查 a，结果为假，所以 a++ 根本不会执行，循环体执行次数是 0。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.3",
+    "group": "阶段测试 1",
+    "no": "1-3",
+    "points": 2,
+    "author": "gcf · 广东东软学院",
+    "type": "判断题",
+    "stem": "在嵌套循环语句中，里层的循环语句里有break语句，那执行该语句时，是跳出全部循环。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "循环控制",
+    "explanation": "break 只退出最近的一层循环或 switch。若它直接位于内层循环里，外层循环后面的语句仍可执行，也仍有机会进入下一轮。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.4",
+    "group": "阶段测试 1",
+    "no": "1-4",
+    "points": 2,
+    "author": "杨军 · 四川师范大学",
+    "type": "判断题",
+    "stem": "do while循环会至少执行一次。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "循环顺序",
+    "explanation": "do-while 先进入循环体，之后才做第一次条件判断。只要控制流正常进入这条循环语句，循环体就至少执行一次。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.5",
+    "group": "阶段测试 1",
+    "no": "1-5",
+    "points": 2,
+    "author": "鲁爱英 · 广东东软学院",
+    "type": "判断题",
+    "stem": "函数内部定义了一个与全局变量同名的局部变量，该局部变量会变更全局变量的值。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "作用域",
+    "explanation": "局部声明遮蔽了同名全局变量，两个对象各有自己的存储位置。直接改局部对象不会自动改变全局对象，离开这个块后才重新按外层名字查找。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.6",
+    "group": "阶段测试 1",
+    "no": "1-6",
+    "points": 2,
+    "author": "黄荣锋 · 石家庄铁道大学",
+    "type": "判断题",
+    "stem": "C程序在调用有参数函数时，既可以将实参的值传递给形参，也可以反过来将形参的值传递给实参。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "函数参数",
+    "explanation": "形参在调用时取得实参值的副本，函数返回时没有自动复制回去的步骤。要把结果传回，可使用返回值或通过指针写入调用者的对象。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.7",
+    "group": "阶段测试 1",
+    "no": "1-7",
+    "points": 2,
+    "author": "c课程组 · 武汉理工大学",
+    "type": "判断题",
+    "stem": "函数的形参都属于全局变量。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "作用域",
+    "explanation": "函数定义的参数名在对应函数体中可见，形参对象只在该次调用期间存在。其他函数不能直接以这个名字访问当前函数的形参。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.8",
+    "group": "阶段测试 1",
+    "no": "1-8",
+    "points": 2,
+    "author": "杨军 · 四川师范大学",
+    "type": "判断题",
+    "stem": "C语言中，一个程序文件中只能有一个main函数",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "T"
+    ],
+    "answer": "T",
+    "topic": "程序入口",
+    "explanation": "一份正常的宿主环境可执行程序只允许一个 main 定义。程序可拆成多份源文件，不含入口的源文件可以只定义其他函数。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.9",
+    "group": "阶段测试 1",
+    "no": "1-9",
+    "points": 2,
+    "author": "吴光生 · 新余学院",
+    "type": "判断题",
+    "stem": "C语言标识符中，大小写字母没有区别。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "标识符",
+    "explanation": "C 按大小写区分名字。sum、Sum 和 SUM 可以表示三个不同标识符，声明和使用时必须保持一致。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E1.10",
+    "group": "阶段测试 1",
+    "no": "1-10",
+    "points": 2,
+    "author": "BZY · 内蒙古师范大学",
+    "type": "判断题",
+    "stem": "如果变量已经正确定义，表达式ch=getchar()!='\\n' 和 (ch=getchar() )!='\\n' 相同。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "F"
+    ],
+    "answer": "F",
+    "topic": "运算符优先级",
+    "explanation": "!= 比赋值优先，第一式把比较后的 0 或 1 存入 ch。第二式先让 ch 接收读到的字符，再做比较。若读到 A，两个 ch 的值通常分别是 1 和 65。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.1",
+    "group": "阶段测试 1",
+    "no": "2-1",
+    "points": 2,
+    "author": "李祥 · 湖北经济学院",
+    "type": "单选题",
+    "stem": "复合语句(代码块)是以 ▁▁▁ 开始、以 ▁▁▁ 结束的一组语句，在语法上被视为一条语句。",
+    "options": [
+      "/* 和 */",
+      "{ 和 }",
+      "[ 和 ]",
+      "( 和 )"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "复合语句",
+    "explanation": "成对的花括号可以把多条语句组织成一个块，作为一条语句放在 if、while 等结构后。圆括号用于分组表达式，方括号常用于下标。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.2",
+    "group": "阶段测试 1",
+    "no": "2-2",
+    "points": 2,
+    "author": "吴光生 · 新余学院",
+    "type": "单选题",
+    "stem": "若有变量定义：char c; int i; double x;则表达式c+5*i-x的最终计算结果为（    ）类型。",
+    "options": [
+      "char",
+      "int",
+      "float",
+      "double"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "类型转换",
+    "explanation": "先计算整型乘积 5*i，再与经整数提升的 c 相加。最后减去 double 类型的 x，前面的计算结果也会转成 double，所以整式为 double。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.3",
+    "group": "阶段测试 1",
+    "no": "2-3",
+    "points": 2,
+    "author": "cuit · 成都信息工程大学",
+    "type": "单选题",
+    "stem": "设有定义“int a=1, b=2, c=3, d=4, m=2, n=2;”, 则执行表达式“(m=a>b)&&(n=c>d)”后,n的值为()。",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "0"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "短路求值",
+    "explanation": "a>b 即 1>2 为假，先把 0 赋给 m。逻辑与左侧已为假，右侧对 n 的赋值不会执行，n 因此保持原值 2。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.4",
+    "group": "阶段测试 1",
+    "no": "2-4",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "下列叙述中正确的是（）。",
+    "options": [
+      "break语句只能用于switch语句",
+      "在switch语句中必须使用default",
+      "break语句必须与switch语句中的case配对使用",
+      "在switch语句中，不一定使用break语句"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "switch",
+    "explanation": "break 可用于循环或 switch。分支要贯穿执行时可以故意不写 break，最后一个分支到达右花括号后也会自然离开。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.5",
+    "group": "阶段测试 1",
+    "no": "2-5",
+    "points": 2,
+    "author": "唐艳琴 · 中国人民解放军陆军工程大学",
+    "type": "单选题",
+    "stem": "当字符型变量ch 取何值（或何范围）时输出“YES”\n\nchar ch;\nscanf(\"%c\",&ch);\nif(ch>='A'&&ch<='Z')\nif(ch!='I'&&ch!='K')printf(\"NO\");\nelse printf(\"YES\");",
+    "options": [
+      "I和K",
+      "除I和K以外的大写字母",
+      "除大写字母外的其他字符",
+      "大写字母"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "悬空else",
+    "explanation": "首先必须是大写字母才能进入外层 if。else 与判断 ch!='I' && ch!='K' 的内层 if 结合，只有 ch 是 I 或 K 时内层条件为假，才打印 YES。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.6",
+    "group": "阶段测试 1",
+    "no": "2-6",
+    "points": 2,
+    "author": "赖晓燕 · 福建农林大学金山学院",
+    "type": "单选题",
+    "stem": "在嵌套使用if语句时，C语言规定else总是",
+    "options": [
+      "和之前与其具有相同缩进位置的if配对",
+      "和之前与其最近的if配对",
+      "和之前与其最近的且不带else的if配对",
+      "和之前的第一个if配对"
+    ],
+    "discussion": false,
+    "accept": [
+      "C"
+    ],
+    "answer": "C",
+    "topic": "悬空else",
+    "explanation": "从 else 向前找最近的、语法上仍允许与它结合且尚未配对的 if。缩进只能帮助阅读，不能替代花括号来决定结合关系。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.7",
+    "group": "阶段测试 1",
+    "no": "2-7",
+    "points": 2,
+    "author": "C课程组 · 湖南工程学院计算机与通信学院",
+    "type": "单选题",
+    "stem": "下列程序段中，非死循环的是（  ）。",
+    "options": [
+      "int i=100;\n while(1)\n { i=i%100+1;\n   if(i>=100)\n       break;    \n}",
+      "int k=0;\n do{\n     ++k;\n }while(k>=0);",
+      "int s=10; \nwhile(s)    \ns++;",
+      "for(   ;   ;    )"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "循环跟踪",
+    "explanation": "A 从 100 经取余更新到 1，此后逐步回到 100，满足条件时明确 break。B 和 C 最终可能发生有符号溢出，不能把这种情况当作可预期的退出机制。D 按循环头理解。",
+    "caution": true,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.8",
+    "group": "阶段测试 1",
+    "no": "2-8",
+    "points": 2,
+    "author": "gllypx · 桂林学院",
+    "type": "单选题",
+    "stem": "若i,j已定义为int类型,则以下程序段中内循环体的总的执行次数是？\n\nfor (i=5;i;i--)\n   for (j=0;j<4;j++) \n      {......} //内循环体",
+    "options": [
+      "25",
+      "20",
+      "24",
+      "30"
+    ],
+    "discussion": false,
+    "accept": [
+      "B"
+    ],
+    "answer": "B",
+    "topic": "嵌套循环",
+    "explanation": "外层 i 依次为 5、4、3、2、1，共五轮，减到 0 时退出。每轮将 j 重新置 0，取 0 到 3 共四次，因此内循环执行 5×4=20 次。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.9",
+    "group": "阶段测试 1",
+    "no": "2-9",
+    "points": 2,
+    "author": "王秀 · 福州大学",
+    "type": "单选题",
+    "stem": "在一个被调用函数中，关于 return 语句使用的描述，错误的是（ ）。",
+    "options": [
+      "被调用函数中可以不用 return 语句",
+      "被调用函数中可以使用多个 return 语句",
+      "被调用函数中，如果有返回值，就一定要有 return 语句",
+      "被调用函数中，一个 return 语句可以返回多个值给调用函数"
+    ],
+    "discussion": false,
+    "accept": [
+      "D"
+    ],
+    "answer": "D",
+    "topic": "函数返回",
+    "explanation": "return 至多交回一个表达式的值。若要一次交回相互关联的多个字段，可以把它们组合到一个结构体中返回，也可利用指针参数写回多个对象。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  },
+  {
+    "id": "E2.10",
+    "group": "阶段测试 1",
+    "no": "2-10",
+    "points": 2,
+    "author": "颜晖 · 浙大城市学院",
+    "type": "单选题",
+    "stem": "在函数调用Func(exp1 , exp2+exp3 , exp4*exp5)中，实参的数量是 （）。",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "语法错误"
+    ],
+    "discussion": false,
+    "accept": [
+      "A"
+    ],
+    "answer": "A",
+    "topic": "函数参数",
+    "explanation": "Func 的实参以两个最外层逗号分开。exp1、exp2+exp3、exp4*exp5 分别是第一、第二、第三个实参，内部运算不会增加参数个数。",
+    "caution": false,
+    "source": "阶段测试 1",
+    "origin": "本地推导"
+  }
+]

@@ -106,7 +106,7 @@ function editBankAndProgress(db,schema,fn){
 }
 
 export class Desk {
-  constructor(folder){
+  constructor(folder,{skipAutomatic=false}={}){
     mkdirSync(folder,{recursive:true});
     this.libraryRoot=join(folder,'libraries');
     this.libraryDb=null;
@@ -149,7 +149,7 @@ export class Desk {
       }
     }
     this.attempts=0; this.nextTry=0;
-    this.owner=this.setting('automatic')||null;
+    this.owner=skipAutomatic?null:this.setting('automatic')||null;
     if(this.owner&&!this.one('SELECT id FROM profile WHERE id=?',this.owner)) this.owner=null;
     if(this.owner){
       try{this.libraryDb=this.openLibrary(this.owner)}

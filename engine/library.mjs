@@ -1,4 +1,5 @@
-// The app ships without study material. Parse only explicitly supported JSON fields.
+// Explicitly selected files only. The fixed course bank is never user input.
+import {createHash} from 'node:crypto';
 export const theory = ['choice', 'multiple', 'boolean', 'fill'];
 export const coding = ['program', 'function'];
 export const kinds = [...theory, ...coding, 'lesson'];
@@ -109,3 +110,30 @@ export function shuffle(values) {
   }
   return result;
 }
+
+// Convert legacy c-study/v1 items without trusting any imported internal flags.
+export function courseItem(q){
+  const {id:foreign,kind,title,group,prompt,explanation}=q;
+  const id='u-v1-'+createHash('sha256').update(foreign).digest('hex').slice(0,24);
+  const base={id, no:foreign, group:'补充 · '+group, topic:title, points:1,
+    explanation, origin:'个人导入', author:'个人资料',source:'补充 · '+group, imported:true, portable:q};
+  if(theory.includes(kind)){
+    const options=kind==='boolean'?['正确','错误']:q.choices||[];
+    const type={choice:'单选题',multiple:'多选题',boolean:'判断题',fill:'填空题'}[kind];
+    const values=q.answers.map(i=>kind==='boolean'?(i?'T':'F'):kind==='fill'?i:String.fromCharCode(65+i));
+    const answer=['choice','boolean'].includes(kind)?values[0]:values;
+    return {...base,type,options,answer,stem:prompt};
+  }
+  const lesson=kind==='lesson',fn=kind==='function';
+  return {...base,lab:lesson?16:15,lesson,title,type:lesson?'课程':fn?'函数题':'编程题',task:prompt,
+    starter:lesson?q.example:q.starter,exampleInput:lesson?q.input:'',hints:lesson?q.steps:q.hints,
+    input:'',output:'',reference:q.solution||'',samples:q.samples||[],tests:q.tests||[],
+    strictEnd:q.strictEnd||false,driver:q.driver,localDriver:q.driver,prototype:fn?'function':'',pageLimit:''};
+}
+export function storedCourseItem(value){
+ const q=structuredClone(value);
+ for(const name of ['samples','tests'])if(Array.isArray(q[name]))for(const row of q[name])delete row.source;
+ return courseItem(parseItem(q));
+}
+export const scratchpad=Object.freeze({id:'@scratch',lab:99,scratch:true,group:'',no:'',topic:'C17',
+  title:'自由编程',samples:[],tests:[],starter:'#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n'});

@@ -3,7 +3,7 @@ import {createCipheriv,createDecipheriv,randomBytes,randomUUID,scrypt} from 'nod
 import {promisify} from 'node:util';
 import {gzipSync,gunzipSync} from 'node:zlib';
 
-export const releaseVersion='3.0.0-rc.1';
+export const releaseVersion='3.0.0-rc.2';
 export const maxArchive=64*1024*1024;
 export const maxRequest=Math.ceil(maxArchive/3)*4+8192;
 const maxContent=192*1024*1024;
@@ -199,7 +199,11 @@ export function services(edition,get){
         clear();
         const pack=await unpack(input.file,input.secret);
         if(!live())fail('session');
-        if(pack?.edition!==edition)fail('edition');
+        if(pack?.edition!==edition){
+          if(!owner.convert||pack?.format!==1||!semver(pack.version)||compareVersions(pack.version,releaseVersion)>0)fail('edition');
+          try{pack.data=owner.convert(pack.edition,pack.data)}catch{fail('invalid')}
+          if(!pack.data)fail('edition');
+        }
         if(pack.format!==1||!Number.isSafeInteger(pack.at)||pack.at<0||!isText(pack.version)||!semver(pack.version)||!isText(pack.profile)||pack.profile.length>128)fail('invalid');
         if(compareVersions(pack.version,releaseVersion)>0)fail('future');
         let info;
