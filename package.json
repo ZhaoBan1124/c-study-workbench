@@ -1,8 +1,8 @@
 {
   "license": "Apache-2.0",
   "name": "c-study-workbench",
-  "version": "3.0.0-rc.1",
-  "description": "A local C17 study desk for Windows",
+  "version": "3.0.0-rc.2",
+  "description": "An offline C17 course, question bank and programming workbench for Windows",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,12 +24,15 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/theme-one-dark": "6.1.3",
     "@codemirror/view": "6.44.5",
+    "@fontsource-variable/jetbrains-mono": "6.0.0",
+    "@lezer/highlight": "1.2.5",
     "@yowasp/clang": "22.0.0-git20695-13",
     "codemirror": "6.0.2",
     "lucide": "1.96.0",
     "pinyin-pro": "3.29.5"
   },
   "devDependencies": {
+    "acorn": "8.19.2",
     "esbuild": "0.28.2",
     "playwright-core": "1.66.1"
   }

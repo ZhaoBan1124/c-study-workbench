@@ -9,7 +9,8 @@ These components are distributed under their own terms. Keep the applicable noti
 - [CodeMirror](https://codemirror.net/), Lezer, @marijn/find-cluster-break, crelt, style-mod and w3c-keyname are MIT-licensed. The release includes the license text for each bundled package.
 - [Lucide](https://lucide.dev/license) includes ISC-licensed material and icons based on Feather under MIT. Both attributions are preserved in its license.
 - [pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5 is distributed under MIT. Search is performed locally.
-- The public UI uses installed system fonts. It does not redistribute system font files.
+- The editor uses the unmodified JetBrains Mono Latin variable WOFF2 from @fontsource-variable/jetbrains-mono 6.0.0. Its SIL Open Font License 1.1 and copyright notice are included in notices/frontend.txt. System fonts are not bundled.
+- The course, question bank, explanations, translations and practice tests have separate terms. See [Study materials](CONTENT_NOTICE.md).
 - [Node.js](https://github.com/nodejs/node/blob/v24.22.3/LICENSE) 24.22.3 is distributed with its complete license and third-party notices, including its embedded SQLite implementation.
 
 ## Compiler and execution

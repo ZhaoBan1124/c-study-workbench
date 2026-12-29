@@ -30,3 +30,15 @@
 !/NOTICE
 !/THIRD_PARTY_NOTICES.md
 !/ui/*.mjs
+# Reviewed course resources only. No additional JSON, images or local data.
+!/engine/problems.json
+!/engine/theory.json
+!/ui/en-chapters.json
+!/ui/en-course.json
+!/ui/en-errors.json
+!/ui/en-labels.json
+!/ui/en-problems.json
+!/ui/en-terms.json
+!/ui/en-theory.json
+!/ui/mark.svg
+!/CONTENT_NOTICE.md
