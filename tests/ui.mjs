@@ -78,11 +78,15 @@ async function run(lang){
   const theory=JSON.parse(readFileSync(new URL('../engine/theory.json',import.meta.url),'utf8'));
   const chapter=theory.filter(q=>q.group.startsWith('第 2 '));
   stage='Return to a corrected chapter';
-  await nav('wrong');await wait('.collection .blank');
+  await nav('wrong');await wait('#pastWrong');await wait('.collection .blank');
   assert.doesNotMatch(await item('.collection .blank').innerText(),/star|星标/i);
   await page.selectOption('#pastWrong','1');
+  assert.match(await item('.collection .blank').innerText(),lang==='en'?/No past mistakes yet/:/还没有答错过的理论题/);
   assert.doesNotMatch(await item('.collection .blank').innerText(),/star|星标/i);
-  await nav('stars');await wait('.collection .blank');
+  // Both shelves have the same empty panel. Wait for the Saved-only
+  // filter before reading it on a slow route transition.
+  await nav('stars');await wait('.shelfBar [data-act=shelfKind]');
+  await wait('.collection .blank');
   assert.match(await item('.collection .blank').innerText(),/star|星标/i);
   await nav('theory');await wait('.qNo');
   await item('[data-act=group][data-group^="第 2 "]').click();
@@ -90,7 +94,7 @@ async function run(lang){
   await answer(chapter[0].answer);await act('next');await answer('A');
   await nav('wrong');await wait('[data-act=practiceShelf]');await act('practiceShelf');await wait('.qNo');
   assert.equal(await item('.qNo').innerText(),'2-2');
-  await answer('D');await nav('wrong');await wait('.collection .blank');
+  await answer('D');await nav('wrong');await wait('#pastWrong');await wait('.collection .blank');
   assert.match(await item('.collection .blank').innerText(),lang==='en'?/All past mistakes/:/曾经出错/);
   await page.selectOption('#pastWrong','1');await wait('.collection .combinedRow');
   assert.equal(await page.locator('.collection .combinedRow').count(),1);
