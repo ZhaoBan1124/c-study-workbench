@@ -15,6 +15,12 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "区分模考未答与答错，保留历史成绩和实际作答进度": "Separate unanswered exam items from mistakes and preserve earlier results",
+  "显示每题权重和整卷换算，单独查看未答记录": "Show exam weights and score calculations with separate unanswered history",
+  "回归验证模考计分、超时交卷与双语学习记录": "Test exam scoring, timeouts and bilingual history",
+  "同步 Windows 桌面与安装器候选版本号": "Update Windows application and setup version metadata",
+  "同步本次修复的中英文提交说明": "Localize the exam scoring revision history",
+  "准备 C Study Workbench v3.0.0-rc.3 本地测试": "Prepare C Study Workbench v3.0.0-rc.3 for local testing",
   "补充安装目录和数据迁移的双语提交记录": "Localize installer and migration history",
   "调整安装按钮和账号数据范围说明": "Clarify installer controls and account data scope",
   "在 test 上手动签署和发布 RC 预发布包": "Sign and publish release candidates on request from test",
