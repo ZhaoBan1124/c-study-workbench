@@ -200,7 +200,83 @@ async function run(lang){
    throw e;
  }finally{await page.close();app.close()}
 }
-try{for(const lang of ['zh','en'])await run(lang)}
+
+// The app creates and streams a real encrypted backup. Only the native file
+// picker's result is simulated so a headless runner can test each outcome.
+async function backupPicker(lang){
+ const app=await start(join(root,'backup-'+lang));
+ const page=await browser.newPage({acceptDownloads:true,serviceWorkers:'block'});
+ page.setDefaultTimeout(10000);
+ const button=name=>page.locator('#modal [data-cs="'+name+'"]');
+ const secret=randomUUID();
+ const fields=page.locator('.csPage input[type=password]');
+ const error=page.locator('#archiveError');
+ async function fill(){
+   await page.fill('#archiveSecret',secret);
+   await page.fill('#archiveRepeat',secret);
+ }
+ async function send(key,status){
+   await page.evaluate(data=>window.chrome.webview.dispatchEvent(new MessageEvent('message',{data})),
+     'backupResult|'+key+'|'+status);
+ }
+ async function save(){
+   const [file]=await Promise.all([page.waitForEvent('download'),button('save').click()]);
+   assert((await file.suggestedFilename()).endsWith('.cstudy'));
+   assert.equal(readFileSync(await file.path()).subarray(0,8).toString(),'CSTUDY01');
+   const key=new URL(file.url()).pathname.split('/').at(-1);
+   assert(await button('save').isDisabled());
+   return key;
+ }
+ try{
+   await page.route('**/*',r=>r.request().url().startsWith(app.url)?r.continue():r.abort());
+   await page.addInitScript(()=>{
+     const bridge=new EventTarget();
+     window.chrome=window.chrome||{};
+     Object.defineProperty(window.chrome,'webview',{value:bridge});
+     bridge.postMessage=message=>{
+       if(message==='studyTools')bridge.dispatchEvent(new MessageEvent('message',{data:'studyToolsReady'}));
+     };
+   });
+   await page.goto(app.url);
+   if(lang==='zh'){await page.selectOption('#loginLanguage','zh-CN');await page.waitForSelector('html[lang=zh-CN] #automatic')}
+   const password=randomUUID();
+   await page.fill('#username','Backup check');
+   await page.fill('#password',password);await page.fill('#repeat',password);
+   await page.click('#authSubmit');await page.waitForSelector('.suiteHome');
+   await page.click('[data-act=settings]');await button('vault').click();await button('export').click();
+   await fill();
+   let previousKey='';
+   for(const status of ['cancelled','cancelled','cancel']){
+     const key=await save();
+     assert.notEqual(previousKey,key);
+     await send(previousKey||randomUUID(),'failed');
+     assert(await button('save').isDisabled());
+     await send(key,status);
+     await page.waitForSelector('.csPage[data-view=export]:not([aria-busy])');
+     assert(await error.isHidden(),'Cancelling the picker must not show a storage error');
+     assert.equal(await page.locator('#archiveStatus').innerText(),lang==='zh'?'已取消保存。':'Save cancelled.');
+     assert(await fields.evaluateAll((list,v)=>list.length===2&&list.every(f=>!f.disabled&&f.value===v),secret));
+     assert(await button('save').isEnabled());
+     previousKey=key;
+   }
+   await send(await save(),'failed');
+   await error.waitFor({state:'visible'});
+   assert.match(await error.innerText(),lang==='zh'?/磁盘空间/:/free space/i);
+   assert(await page.locator('#archiveStatus').isHidden());
+   assert(await fields.evaluateAll(list=>list.every(f=>!f.value)));
+   await fill();await send(await save(),'cancelled');
+   await page.waitForSelector('#archiveStatus:not([hidden])');
+   await page.keyboard.press('Escape');
+   await page.waitForSelector('#modal[open]',{state:'hidden'});
+   await page.click('[data-act=settings]');await button('vault').click();await button('export').click();
+   assert(await fields.evaluateAll(list=>list.length===2&&list.every(f=>!f.value)));
+   await fill();await send(await save(),'saved');
+   await page.waitForSelector('.csPage[data-view=saved]');
+   assert.equal(await fields.count(),0);
+   console.log('PASS backup picker',lang,'cancel, retry, stale result, failure, dismissal and success');
+ }finally{await page.close();app.close()}
+}
+try{for(const lang of ['zh','en']){await backupPicker(lang);await run(lang)}}
 finally{
  if(previous===undefined)delete process.env.LOCALAPPDATA;else process.env.LOCALAPPDATA=previous;
  await browser.close();
