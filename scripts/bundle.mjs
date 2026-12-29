@@ -15,6 +15,8 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "补全中英文界面测试的提交说明": "Document the bilingual interface test changes",
+  "等待收藏页切换完成再核对空白提示": "Wait for Saved to finish loading before checking its empty state",
   "按最近一次有效作答恢复原章节，保留未提交的答案": "Restore the latest grade per question without replacing unfinished work",
   "区分章节进度和累计统计，修复错题提示和长标题": "Clarify practice and overall results, fix review guidance and wrap chapter titles",
   "验证订正、重启、批改、题库隔离和双语窄窗口显示": "Test corrections, restarts, batch grading, library isolation and narrow windows",
