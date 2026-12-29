@@ -8,6 +8,9 @@ import {randomUUID} from 'node:crypto';
 import {start,profileDirectory} from '../engine/server.mjs';
 import {services,compareVersions,latestRelease} from '../engine/companion.mjs';
 import {Desk} from '../engine/store.mjs';
+import {Study} from '../engine/storage.mjs';
+import {convertWorkbench} from '../engine/transition.mjs';
+import {examScore,examTotals} from '../engine/exam-pool.mjs';
 import {Judge,compare} from '../engine/judge.mjs';
 import {parseLibrary,grade} from '../engine/library.mjs';
 import {FrameClock} from '../ui/frame.js';
@@ -661,4 +664,103 @@ test('first sign-in preserves the right RC learning data, including active exams
  assert.equal(valid.info.questions,7);
  assert((await api('workspace/restore',{ticket:valid.ticket,confirmed:true})).ok);
  assert.equal((await api('state')).bank.length,440);
+});
+
+const theoryBank=JSON.parse(readFileSync(new URL('../engine/theory.json',import.meta.url),'utf8'));
+const chapter=theoryBank.filter(q=>q.group.startsWith('第 2 '));
+test('mixed and chapter scores use one denominator, independently of source points',t=>{
+  const programs=JSON.parse(readFileSync(new URL('../engine/problems.json',import.meta.url),'utf8'));
+  const source=theoryBank.find(q=>q.points===2&&q.no==='2-10'&&!q.discussion&&!q.caution);
+  const group=[source,...chapter,...theoryBank.filter(q=>q!==source&&!chapter.includes(q)&&!q.discussion&&!q.caution)];
+  const seen=new Set(),pool=group.filter(q=>!seen.has(q.stem)&&seen.add(q.stem)).slice(0,30);
+  const db=new Study(':memory:',[...pool,...programs],'suite');t.after(()=>db.close());
+  const mixed=db.startExam({includeCode:true,count:30,codeCount:2});
+  assert.equal(mixed.ids.length,32);assert.equal(source.points,2);
+  const result=db.saveExam({id:mixed.id,qid:source.id,value:source.answer},true);
+  assert.equal(result.score,3.1);
+  assert.deepEqual(examTotals(result),{total:32,answered:1,right:1,wrong:0,skips:31});
+  const paper=db.startExam({group:chapter[0].group,count:30}),q=chapter.find(q=>q.no==='2-9');
+  assert.equal(paper.ids.length,13);assert.equal(q.points,1);
+  const second=db.saveExam({id:paper.id,qid:q.id,value:q.answer},true);
+  assert.equal(second.score,7.7);
+  assert.deepEqual(examTotals(second),{total:13,answered:1,right:1,wrong:0,skips:12});
+  assert.equal(db.history({}).count,45);
+  assert.equal(db.history({mode:'exam'}).count,2);
+  assert.equal(db.history({mode:'unanswered'}).count,43);
+  assert.equal(db.history({excludeSkipped:true}).count,2);
+  assert.equal(db.detail(db.history({mode:'exam'}).items[0].id).examCount,13);
+  assert.equal(db.one("SELECT count(*) n FROM attempts WHERE verdict='SKIP' AND ok IS NOT NULL").n,0);
+  assert.deepEqual(db.progress().days.map(r=>[r.n,r.pass,r.programs]),[[2,2,0]]);
+  for(const report of db.examList())assert.equal(examTotals(report).answered,1);
+  // A second finish, a legacy backup and a reset must not inflate the totals.
+  assert.equal(db.saveExam({id:paper.id},true).score,7.7);
+  db.run("UPDATE attempts SET ok=0 WHERE verdict='SKIP'");
+  const {stats,days}=db.progress();
+  assert.equal(stats.length,2);assert(stats.every(r=>r.tries===1&&r.ok===1));
+  assert.equal(db.activity(days[0].day).rows.length,2);
+  assert.equal(db.detail(db.history({mode:'unanswered'}).items[0].id).ok,null);
+  db.resetQuestion(q.id);
+  assert.equal(db.progress().stats.length,1);assert.equal(db.exam(paper.id).score,7.7);
+  assert.equal(db.history({}).count,45);
+});
+test('a skipped item never overwrites an earlier right or wrong answer, even on timeout',t=>{
+  const db=new Study(':memory:',chapter,'suite');t.after(()=>db.close());
+  const [a,b,c]=chapter;
+  const wrong=q=>['A','B','C','D'].find(x=>!(q.accept||[q.answer]).includes(x));
+  assert(db.answer({id:a.id,value:a.answer}).pass);
+  assert(!db.answer({id:b.id,value:wrong(b)}).pass);
+  const before=db.progress();
+  const paper=db.startExam({count:13});
+  db.run('UPDATE exams SET info=? WHERE id=?',JSON.stringify({...paper,end:Date.now()-1}),paper.id);
+  assert.equal(db.active(),null);
+  const finished=db.exam(paper.id);
+  assert(finished.timeout);assert.equal(finished.skips,13);assert.equal(finished.score,0);
+  assert.equal(db.pendingResult(),paper.id);assert.deepEqual(db.progress(),before);
+  const next=db.startExam({count:13});
+  db.saveExam({id:next.id,qid:a.id,value:a.answer});
+  const submitted=db.saveExam({id:next.id,qid:c.id,value:wrong(c)},true);
+  assert.deepEqual(examTotals(submitted),{total:13,answered:2,right:1,wrong:1,skips:11});
+  assert.equal(db.progress().stats.find(r=>r.qid===b.id).tries,1);
+  assert.equal(db.progress().stats.find(r=>r.qid===b.id).ok,0);
+  assert.equal(db.progress().days[0].n,4);
+});
+test('partial blanks, multiple choices, deleted libraries and single final rounding',t=>{
+  const db=new Study(':memory:',chapter.slice(0,1),'suite');t.after(()=>db.close());
+  db.supplement([{type:'fill',stem:'Two blanks',answer:[['1'],['2']]},
+    {type:'multiple',stem:'Pick two',options:['a','b','c'],answer:['A','C']}]);
+  const [shelf]=db.libraryGroups(),fill=db.bank.find(x=>x.type==='填空题'),multi=db.bank.find(x=>x.type==='多选题');
+  const p=db.startExam({count:3}),request={id:shelf.id,exclusive:2,confirmed:true};
+  assert.throws(()=>db.removeLibrary(request));
+  db.saveExam({id:p.id,qid:fill.id,value:['1',' ']});
+  db.saveExam({id:p.id,qid:multi.id,value:['C','A']});
+  const f=db.saveExam({id:p.id,qid:chapter[0].id,value:chapter[0].answer},true);
+  assert.equal(f.score,66.7);assert.equal(f.keys[fill.id],'SKIP');
+  assert.equal(db.progress().stats.length,2);
+  db.removeLibrary(request);
+  const saved=db.exam(p.id);
+  assert.equal(saved.ids.length,1);assert.equal(saved.score,66.7);
+  assert.deepEqual(examTotals(saved),{total:3,answered:2,right:2,wrong:0,skips:1});
+  assert.equal(db.detail(db.history({}).items[0].id).examCount,3);
+  for(let total=1;total<=230;total++)for(let right=0;right<=total;right++){
+    assert.equal(examScore(right,total),Number((100*right/total).toFixed(1)));
+  }
+});
+
+test('legacy theory answers distinguish false and option zero from no answer',t=>{
+  let legacy;
+  const db=new Study(':memory:',[],'suite');
+  const root=temp(t,()=>{legacy?.close();db.close()});
+  legacy=new Desk(root);
+  legacy.sign({name:'Old profile',password:randomUUID(),create:true});
+  legacy.import(library());
+  const paper=legacy.startExam({minutes:5,count:4,groups:['Workshop','Studio'],types:['choice','multiple','boolean','fill']});
+  const {key,ids}=paper;
+  legacy.examAction({key,index:ids.indexOf('stamp'),answer:[false]});
+  legacy.examAction({key,index:ids.indexOf('ink'),answer:[0]});
+  const saved=legacy.examAction({key,finish:true});
+  const {history,papers}=convertWorkbench(legacy.snapshot(),db).rows;
+  const result=JSON.parse(papers[0][1]);
+  assert.equal(result.score,saved.score);
+  assert.deepEqual(examTotals(result),{total:4,answered:2,right:1,wrong:1,skips:2});
+  assert.deepEqual(history.filter(row=>row[6]==='SKIP').map(row=>row[5]),[null,null]);
 });
