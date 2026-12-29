@@ -4,7 +4,7 @@
 
 ## 简体中文
 
-**C 语言复习 v3.0.0-rc.2** 是一款离线 C17 学习工具。可以按章节学习，在本机编译代码、做练习、整理错题或参加计时模考。这是候选版本，升级前建议为每个账号分别导出备份。
+**C 语言复习** 是一款离线 C17 学习工具。可以按章节学习，在本机编译代码、做练习、整理错题或参加计时模考。这是候选版本，升级前建议为每个账号分别导出备份。
 
 | 内容 | 使用方法 |
 | --- | --- |
@@ -16,6 +16,10 @@
 | 全局搜索 | Ctrl+K 查找课程、题目或设置，支持拼音和首字母。 |
 
 内置题目共 **433 道**，课程、自测和个人导入的题目单独计算。随附 967 组编程样例及本地测试，本地结果仅作学习参考。
+
+**版本说明**　`test` 分支的源码为 v3.0.0-rc.3，下载链接仍指向已公开的 v3.0.0-rc.2。下列计分显示与统计修正在 RC 3 源码中。
+
+**如何看模考成绩**　满分 100 分，每题等权。答对题数除以整卷题数，再乘以 100，最后保留一位小数。例如 32 题中答对 1 题，得 3.1 分。题库中的原题分值仅供练习参考。未答不得分，在“学习记录 → 模考未答”中单独查看，不计作答错、已练或待订正。更新后保留原有考试成绩。
 
 ### 在 Windows 上安装
 
@@ -43,7 +47,11 @@
 
 ## English
 
-**C Study Workbench v3.0.0-rc.2** is an offline C17 learning environment for Windows x64. Its 72 lessons include runnable examples and self-checks. The built-in library has 319 theory questions, 78 complete programs and 36 function exercises, with a total of 967 sample and local test cases. Lessons and personal imports are counted separately. Local grading is for practice only.
+**C Study Workbench** is an offline C17 learning environment for Windows x64. Its 72 lessons include runnable examples and self-checks. The built-in library has 319 theory questions, 78 complete programs and 36 function exercises, with a total of 967 sample and local test cases. Lessons and personal imports are counted separately. Local grading is for practice only.
+
+**Version information**　The `test` branch contains source for v3.0.0-rc.3. Download links still point to the published v3.0.0-rc.2. The scoring display and practice history changes below are in the RC 3 source.
+
+**Reading an exam score**　Each question has equal weight. Divide the number correct by the total, multiply by 100 and round the final result to one decimal place. One correct answer out of 32 gives 3.1 points. Original question values apply only to the source material. Unanswered items earn no points. Open History and choose **Unanswered on exams** to see them. They do not count as attempts or mistakes. Previous scores stay unchanged.
 
 ### Install and start
 
