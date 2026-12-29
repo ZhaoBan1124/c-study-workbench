@@ -15,6 +15,13 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "更新 Windows 主程序和安装程序的正式版本信息": "Update Windows application and installer versions for the stable release",
+  "首次使用正式便携版时保留原账号和学习记录": "Keep existing profiles and study records on the first stable portable launch",
+  "更新中英文版本记录、退出提示和备份说明": "Update bilingual release notes, exit and backup guidance",
+  "验证正式版界面、便携版升级和账号隔离": "Verify the stable interface, portable upgrades and account isolation",
+  "核验正式版本、来源分支和两份校验清单": "Check the stable version, source branches and both manifests",
+  "分离候选构建和正式签名，按核验值发布同一份安装包": "Separate validation from signing and publish the exact verified packages",
+  "准备 C Study Workbench v3.0.0 正式版": "Prepare C Study Workbench v3.0.0 for release",
   "补充关闭窗口确认功能的中英文提交记录": "Add bilingual history entries for the exit confirmation",
   "统一处理关闭按钮和 Alt+F4，确认后再等待保存": "Handle the close button and Alt+F4 together and wait for saving after confirmation",
   "验证退出确认、取消、账号偏好和关闭前保存": "Test exit confirmation, cancellation, profile preferences and saving before close",
@@ -140,7 +147,12 @@ function publicChanges(){
   const refs=new Set(git('for-each-ref','--format=%(refname)','refs/heads','refs/remotes/origin').trim().split('\n'));
   const current=git('branch','--show-current').trim();
   for(const name of ['main','test']){
-    const ref=current===name||!current&&process.env.GITHUB_REF==='refs/heads/'+name?'HEAD':
+    // Freeze the stable timeline at the reviewed tree. The test tab retains
+    // the history through the final RC, independent of subsequent branch moves.
+    const cutoff='bae2d08b1a413c4fb33ceb7ec5dd8e03e9c727dc';
+    const stable=settings.version==='3.0.0'&&git('rev-list','HEAD').split('\n').includes(cutoff);
+    const ref=stable?(name==='main'?'HEAD':cutoff):
+      current===name||!current&&process.env.GITHUB_REF==='refs/heads/'+name?'HEAD':
       ['refs/heads/'+name,'refs/remotes/origin/'+name].find(x=>refs.has(x));
     // A branch absent from this public checkout has no bundled entries.
     if(!ref)continue;

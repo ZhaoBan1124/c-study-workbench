@@ -164,9 +164,9 @@ function tree(rev){
 }
 valid(git('rev-parse','--is-shallow-repository').trim()==='false','Use a full checkout.');
 const branch=git('branch','--show-current').trim();
-valid(branch==='test'||(!branch&&process.env.GITHUB_REF==='refs/heads/test'),'Review branch only.');
+valid(['test','main'].includes(branch)||(!branch&&/^refs\/heads\/(?:test|main)$/.test(process.env.GITHUB_REF)),'Review or release branch only.');
 for(const ref of list('for-each-ref','--format=%(refname)','refs/heads','refs/remotes','refs/tags')){
-  valid(/^refs\/(?:heads\/test|remotes\/origin\/(?:HEAD|test)|tags\/v[0-9]+\.[0-9]+\.[0-9]+-(?:Demo|rc\.[1-9][0-9]*))$/.test(ref),'Unexpected branch or tag.');
+  valid(/^refs\/(?:heads\/(?:test|main)|remotes\/origin\/(?:HEAD|test|main)|tags\/v[0-9]+\.[0-9]+\.[0-9]+(?:-(?:Demo|rc\.[1-9][0-9]*))?)$/.test(ref),'Unexpected branch or tag.');
 }
 tree(null);
 const commits=list('rev-list','--all');
@@ -174,7 +174,11 @@ if(!process.argv.includes('--initial'))valid(commits.length,'Expected a committe
 for(const rev of commits){
   const [author,committer,parents,...message]=git('show','-s','--format=%an%x09%ae%n%cn%x09%ce%n%P%n%B',rev).trim().split('\n');
   valid(identity.test(author)&&identity.test(committer),'Use the approved GitHub identity and a no-reply address.');
-  valid(!parents.includes(' '),'Only reviewed linear history is allowed.');
+  if(parents.includes(' ')){
+    const pair=parents.split(' ');
+    valid(pair.length===2&&git('rev-parse',rev+'^{tree}').trim()===git('rev-parse',pair[1]+'^{tree}').trim(),
+      'A release merge must exactly match the reviewed source tree.');
+  }
   inspect(Buffer.from(message.join('\n')));
   tree(rev);
 }
@@ -188,16 +192,19 @@ valid(readFileSync('NOTICE','utf8').includes('© 2026 ZhaoBan · C Study Workben
 const workflow=readFileSync('.github/workflows/release.yml','utf8');
 const actions=[...workflow.matchAll(/^\s*(?:-\s*)?uses:\s+([^\s]+)\s*/gm)].map(m=>m[1]);
 valid(actions.length===6&&actions.every(s=>/^(actions\/(?:checkout|setup-node|upload-artifact|download-artifact|attest)|sigstore\/cosign-installer)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');
-valid(!/pull_request_target|workflow_run|self-hosted|actions\/cache|secrets\.|refs\/heads\/main/.test(workflow),'Unexpected trigger, cache or credential.');
-valid(workflow.includes('branches: [test]')&&workflow.includes('--prerelease --latest=false')&&workflow.includes('persist-credentials: false')&&
-  workflow.includes("github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0-rc.2'"),'Prereleases need an explicit request.');
+valid(!/pull_request_target|workflow_run|self-hosted|actions\/cache|secrets\./.test(workflow),'Unexpected trigger, cache or credential.');
+valid(workflow.includes('branches: [test, main]')&&workflow.includes('--latest --title')&&workflow.includes('persist-credentials: false')&&
+  workflow.includes("github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0' && github.ref == 'refs/heads/main'")&&
+  workflow.includes('run-id: ${{ inputs.candidate }}')&&workflow.includes('echo "$REVIEW_DIGEST  SHA256SUMS.txt" | sha256sum --check --strict')&&
+  workflow.includes('--source-ref refs/heads/main --source-digest "$GITHUB_SHA"')&&!workflow.includes('--prerelease'),
+  'Stable releases require a verified candidate, explicit approval and main.');
 const theory=JSON.parse(readFileSync('engine/theory.json'));
 const programs=JSON.parse(readFileSync('engine/problems.json'));
 const fixed=[...theory,...programs];
 valid(theory.length===319&&programs.length===114&&new Set(fixed.map(q=>q.id)).size===433,'Unexpected number of questions.');
 valid(fixed.every(q=>q.author&&q.explanation&&!q.url&&!q.imported&&!q.batch&&!q.portable&&!q.id.startsWith('u-')),'Only built-in questions are permitted.');
 valid(programs.reduce((sum,q)=>sum+q.samples.length+q.tests.length,0)===967,'Check the test inventory.');
-valid(/^\d+\.\d+\.\d+-rc\.[1-9]\d*$/.test(lock.version)&&lock.version===JSON.parse(readFileSync('package.json')).version,'Expected synchronized release candidate versions.');
+valid(lock.version==='3.0.0'&&lock.version===lock.packages[''].version&&lock.version===JSON.parse(readFileSync('package.json')).version,'Expected synchronized release versions.');
 valid(readFileSync('engine/companion.mjs','utf8').includes("releaseVersion='"+lock.version+"'"),'Mismatch between update checks and package version.');
 const manifest=files.map(file=>createHash('sha256').update(readFileSync(file)).digest('hex')+'  '+file);
 console.log('Reviewed '+files.length+' files and '+commits.length+' commits.');
