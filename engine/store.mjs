@@ -1,8 +1,9 @@
+import {table,capture,replaceTables,plain,requireData,isRow,isText,validateTables,profileSession} from './companion.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,lstatSync,readdirSync,rmdirSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 import {randomUUID, randomBytes, scryptSync, timingSafeEqual} from 'node:crypto';
-import {check, text, parseLibrary, newScratch, grade, theory, coding, shuffle} from './library.mjs';
+import {check, text, parseItem, parseLibrary, newScratch, grade, theory, coding, shuffle} from './library.mjs';
 
 const stringify = JSON.stringify;
 const parse = JSON.parse;
@@ -277,6 +278,7 @@ export class Desk {
     this.libraryDb=lib;
     this.attempts=this.nextTry=0;
     this.owner=id;this.session=randomUUID();
+    if(create===true)this.life.created();
     return this.home();
   }
   checkExam(removing,keep){
@@ -309,6 +311,7 @@ export class Desk {
       for(const table of ['daily_lesson','event','exam','draft']){
         this.write('DELETE FROM '+table+' WHERE owner=?',owner);
       }
+      this.write("DELETE FROM local WHERE key=?",'releaseState:'+owner);
       this.write("DELETE FROM local WHERE key='automatic' AND value=?",owner);
       check(this.write('DELETE FROM profile WHERE id=?',owner).changes===1,'Sign in first.');
     });
@@ -319,13 +322,18 @@ export class Desk {
   }
   signOut(keepExam){
     this.checkExam(false,keepExam);
-    this.setting('automatic','');this.libraryDb?.close();this.libraryDb=null;this.owner=null;this.session=randomUUID();
+    this.life.leave();this.setting('automatic','');this.libraryDb?.close();this.libraryDb=null;this.owner=null;this.session=randomUUID();
     return this.home();
   }
   preferences(prefs){
     check(this.owner,'Sign in first.');
     const current=this.one('SELECT prefs FROM profile WHERE id=?',this.owner);
-    const p={...defaults,...parse(current.prefs),...prefs};
+    const saved=this.cleanPrefs({...parse(current.prefs),...prefs});
+    this.write('UPDATE profile SET prefs=? WHERE id=?',stringify(saved),this.owner);
+    return saved;
+  }
+  cleanPrefs(prefs){
+    const p={...defaults,...prefs};
     const [width,height]=String(p.window).split('x').map(Number);
     check(['en','zh'].includes(p.language)&&['system','light','dark'].includes(p.theme)
       && ['blue','teal','violet','rose','amber','slate','sky','leaf'].includes(p.accent)
@@ -334,9 +342,72 @@ export class Desk {
       && Number.isInteger(p.hz)&&(p.hz===0||p.hz>=30&&p.hz<=320)
       && typeof p.wrap==='boolean'&&['instant','set'].includes(p.grading)
       && typeof p.smooth==='boolean'&&[0,1,2].includes(p.assist),'Choose values from the settings panel.');
-    const saved=Object.fromEntries(Object.keys(defaults).map(k=>[k,p[k]]));
-    this.write('UPDATE profile SET prefs=? WHERE id=?',stringify(saved),this.owner);
-    return saved;
+    return Object.fromEntries(Object.keys(defaults).map(k=>[k,p[k]]));
+  }
+  get life(){
+    const key='releaseState:'+this.owner;
+    return profileSession(()=>this.setting(key),text=>this.setting(key,text));
+  }
+  transferSpec(){
+    const current={scoped:true};
+    return {
+      drafts:table('draft','item body','sj',current),
+      history:table('event','item time kind verdict body','sissj',current),
+      days:table('daily_lesson','item day time','ssi',current),
+      papers:table('exam','body','j',current),
+      items:table('imported.library','item body batch','sjs'),
+      banks:table('imported.bank_catalog','seq id filename created','issi'),
+      members:table('imported.bank_members','bank item','ss')
+    };
+  }
+  withLibrary(work){
+    const source=this.libraryLocation(this.owner);
+    requireData(source&&this.owner&&this.libraryDb);
+    this.write('ATTACH DATABASE ? AS imported',source.file);
+    try{
+      requireData(this.one('SELECT owner FROM imported.identity')?.owner===this.owner);
+      return work();
+    }finally{this.db.exec('DETACH DATABASE imported')}
+  }
+  snapshot(){
+    const prefs=this.one('SELECT prefs FROM profile WHERE id=?',this.owner);
+    return {prefs:parse(prefs.prefs),rows:this.withLibrary(()=>capture(this.db,this.transferSpec(),this.owner))};
+  }
+  validateSnapshot(data){
+    requireData(isRow(data?.prefs));
+    this.cleanPrefs(data.prefs);
+    const r=data.rows;
+    validateTables(this.transferSpec(),r);
+    const ids=new Set(['@scratch']);
+    for(const row of r.items){
+      const q=plain(row[1]);
+      requireData(isRow(q)&&q.id===row[0]&&!ids.has(q.id));
+      for(const key of ['samples','tests'])if(Array.isArray(q[key])){
+        for(const sample of q[key])delete sample.source;
+      }
+      const item=parseItem(q);
+      requireData(item.id===row[0]);
+      row[1]=stringify(item);ids.add(q.id);
+    }
+    for(const [id,body]of r.drafts)requireData(ids.has(id)&&isRow(plain(body)));
+    for(const [,stamp,kind,,body]of r.history)requireData(stamp>=0&&kind.length<40&&isRow(plain(body)));
+    requireData(r.papers.length<=1);
+    if(r.papers.length){
+      const e=plain(r.papers[0][0]);
+      requireData(isRow(e)&&isText(e.key)&&!e.sealed&&Number.isSafeInteger(e.until)&&Array.isArray(e.ids)&&e.ids.length>0&&
+        e.ids.every(id=>id!=='@scratch'&&ids.has(id))&&Array.isArray(e.answers)&&e.answers.length===e.ids.length&&Array.isArray(e.flags)&&e.flags.length===e.ids.length);
+    }
+    return {questions:r.items.length,libraries:r.banks.length,history:r.history.length,exams:r.history.filter(t=>t[2]==='exam').length+r.papers.length,active:!!r.papers.length};
+  }
+  restoreSnapshot(data){
+    this.validateSnapshot(data);
+    const prefs=this.cleanPrefs(data.prefs);
+    this.withLibrary(()=>editBankAndProgress(this.db,'imported',()=>{
+      requireData(this.write('UPDATE profile SET prefs=? WHERE id=?',stringify(prefs),this.owner).changes===1);
+      replaceTables(this.db,this.transferSpec(),data.rows,this.owner);
+      this.life.record({page:'home'});
+      this.life.handled();this.life.seen();
+    }));
   }
   libraryGroups(){
     check(this.owner&&this.libraryDb,'Sign in first.');

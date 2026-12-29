@@ -32,7 +32,7 @@ function cases(data,source) {
       alternatives:array(item.alternatives??[],0,8,s=>text(s,131072))};
   });
 }
-function parseItem(item) {
+export function parseItem(item) {
   const basic=['id','kind','group','title','prompt','explanation','analysis','解析','题目解析','hints'];
   const kind=item?.kind;
   check(kinds.includes(kind),'Unsupported item type.');
