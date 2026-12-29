@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,realpathSync,existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
-import {DatabaseSync} from 'node:sqlite';
+import {mkdirSync,readdirSync,mkdtempSync,rmSync,realpathSync,existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {start,profileDirectory} from '../engine/server.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {start,profileDirectory,portableProfile} from '../engine/server.mjs';
 import {services,compareVersions,latestRelease} from '../engine/companion.mjs';
 import {Desk} from '../engine/store.mjs';
 import {Study} from '../engine/storage.mjs';
@@ -553,6 +553,56 @@ test('stable, development and preview profiles stay separate, including a previe
   new Desk(preview).close();
   assert.equal(profileDirectory(root,'preview'),preview);
   assert.notEqual(profileDirectory(root,'development'),preview);
+});
+test('portable release keeps accounts, backups and per-account libraries without sharing writes with previews',t=>{
+  const root=temp(t,()=>{});
+  const prior=profileDirectory(root,'preview'),stable=profileDirectory(root,'stable');
+  assert.equal(portableProfile(root),stable);
+  assert(!existsSync(stable));
+  const owners=[randomUUID(),randomUUID()];
+  const create=(name,value)=>{
+    const f=join(prior,name);mkdirSync(dirname(f),{recursive:true});
+    const db=new DatabaseSync(f);
+    db.exec('CREATE TABLE data(v TEXT)');
+    db.prepare('INSERT INTO data VALUES(?)').run(value);
+    db.close();
+  };
+  create('账号.sqlite3','catalog');
+  create('workbench.sqlite3','legacy');
+  create('libraries/'+owners[0]+'/library.sqlite3','original');
+  for(const id of owners){
+    for(const name of ['进度','导入题库','学习记录-20261201150000-abcd'])create('用户/'+id+'/'+name+'.sqlite3',id);
+  }
+  writeFileSync(join(prior,'用户',owners[0],'other.txt'),'not a database');
+  writeFileSync(join(prior,'local.json'),JSON.stringify({pid:process.pid}));
+  assert.throws(()=>portableProfile(root),/Close the previous/);
+  unlinkSync(join(prior,'local.json'));
+  assert.equal(portableProfile(root),stable);
+  const check=(name,value)=>{
+    const f=join(stable,name);assert(existsSync(f));
+    const db=new DatabaseSync(f,{readOnly:true});
+    try{assert.equal(db.prepare('SELECT v FROM data').get().v,value)}finally{db.close()}
+  };
+  check('账号.sqlite3','catalog');check('workbench.sqlite3','legacy');
+  check('libraries/'+owners[0]+'/library.sqlite3','original');
+  assert(!existsSync(join(stable,'用户',owners[0],'other.txt')));
+  for(const id of owners){
+    for(const name of ['进度','导入题库','学习记录-20261201150000-abcd'])check('用户/'+id+'/'+name+'.sqlite3',id);
+  }
+  const preview=new DatabaseSync(join(prior,'账号.sqlite3'));preview.exec("UPDATE data SET v='changed'");preview.close();
+  assert.equal(portableProfile(root),stable);
+  check('账号.sqlite3','catalog');
+});
+test('invalid portable source never commits an incomplete upgrade or replaces an existing profile',t=>{
+  const root=temp(t,()=>{}),prior=join(root,'CStudyWorkbenchDemo','profiles');
+  const stable=profileDirectory(root,'stable');
+  mkdirSync(prior,{recursive:true});writeFileSync(join(prior,'workbench.sqlite3'),'not a database');
+  assert.throws(()=>portableProfile(root));
+  assert.equal(readFileSync(join(prior,'workbench.sqlite3'),'utf8'),'not a database');
+  assert(!existsSync(stable));assert.deepEqual(readdirSync(dirname(stable)),[]);
+  mkdirSync(stable);writeFileSync(join(stable,'keep.txt'),'keep');
+  assert.equal(portableProfile(root),stable);
+  assert.equal(readFileSync(join(stable,'keep.txt'),'utf8'),'keep');
 });
 test('release selection uses numeric versions and rejects drafts and unrelated tags',async()=>{
   assert.equal(compareVersions('3.0.0-rc.2','3.0.0-rc.10'),-1);
