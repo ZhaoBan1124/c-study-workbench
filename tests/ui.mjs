@@ -276,7 +276,88 @@ async function backupPicker(lang){
    console.log('PASS backup picker',lang,'cancel, retry, stale result, failure, dismissal and success');
  }finally{await page.close();app.close()}
 }
-try{for(const lang of ['zh','en']){await backupPicker(lang);await run(lang)}}
+
+// Exercise only the native close protocol. Login, editing, persistence and
+// ordinary navigation use the same local service as the desktop application.
+async function exitConfirmation(lang){
+ const profile=join(root,'exit-'+lang);
+ let app=await start(profile,lang==='zh'?'zh-CN':'en');
+ const page=await browser.newPage({viewport:{width:1366,height:820},serviceWorkers:'block'});
+ page.setDefaultTimeout(10000);
+ const active=page.locator('#appExit[open]');
+ const request=token=>page.evaluate(n=>window.sendClose('requestExit|'+n),token);
+ const received=msg=>page.waitForFunction(m=>window.closeReplies.includes(m),msg);
+ const wait=selector=>page.locator(selector).first().waitFor({state:'visible'});
+ const settings=()=>page.click('[data-act=settings]');
+ const exit=()=>page.click('#appExit [data-quit=confirm]');
+ const shot=async name=>{if(shots)await page.screenshot({path:join('test-output',lang+'-exit-'+name+'.png'),animations:'disabled'})};
+ const pw=randomUUID();
+ const boot=async()=>{
+   await page.goto(app.url);
+   await wait('.suiteHome');
+ };
+ try{
+   await page.route('**/*',r=>r.request().url().startsWith(app.url)?r.continue():r.abort());
+   await page.addInitScript(()=>{
+     const bridge=new EventTarget();
+     window.chrome=window.chrome||{};
+     Object.defineProperty(window.chrome,'webview',{value:bridge});
+     window.closeReplies=[];
+     window.sendClose=data=>bridge.dispatchEvent(new MessageEvent('message',{data}));
+     bridge.postMessage=message=>{
+       window.closeReplies.push(message);
+       if(message.startsWith('exitReady|'))queueMicrotask(()=>window.sendClose('flush|'+message.split('|')[1]));
+     };
+   });
+   await page.goto(app.url);
+   await wait('#automatic');
+   await request(1);await active.waitFor();
+   assert.equal(await page.locator('#skipExitPrompt').count(),0);
+   await page.keyboard.press('Escape');await received('keepOpen|1');
+   await page.fill('#username','Exit test');await page.fill('#password',pw);await page.fill('#repeat',pw);
+   await page.check('#automatic');await page.click('#authSubmit');await wait('.suiteHome');
+   await settings();await wait('#confirmAppExit');
+   assert(await page.isChecked('#confirmAppExit'));await shot('settings');
+   await request(2);await active.waitFor();await request(3);
+   assert.equal(await active.count(),1);
+   assert.equal(await page.locator('#appExitTitle').innerText(),lang==='zh'?'确认退出':'Confirm exit');
+   assert.equal(await page.locator('#appExitQuestion').innerText(),lang==='zh'?'确定要退出吗？':'Are you sure you want to exit?');
+   assert.equal(await page.locator('#appExit .appExitRemember').innerText(),lang==='zh'?'不再询问':'Don’t ask again');
+   await page.check('#skipExitPrompt');await page.click('#appExit [data-quit=cancel]');
+   await received('keepOpen|2');assert(await page.isChecked('#confirmAppExit'));
+   await page.click('#modal [data-act=close]');await page.waitForSelector('#modal[open]',{state:'hidden'});
+   await request(4);await active.waitFor();await shot('light');
+   assert(!await page.isChecked('#skipExitPrompt'));await page.click('#appExit [data-quit=dismiss]');
+   await received('keepOpen|4');await settings();await page.selectOption('#theme','dark');
+   await page.click('#modal [data-act=close]');await page.waitForSelector('#modal[open]',{state:'hidden'});
+   await request(5);await active.waitFor();await shot('dark');
+   for(const width of [819,390,320]){
+      await page.setViewportSize({width,height:520});
+      assert(await active.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth));
+   }
+   await page.setViewportSize({width:1366,height:820});await page.keyboard.press('Escape');await received('keepOpen|5');
+   await page.click('[data-act=scratchpad]');await wait('#stdin');
+   await page.fill('#stdin','saved before exiting');
+   await request(6);await active.waitFor();await page.check('#skipExitPrompt');await exit();await received('saved|6');
+   app.close();app=await start(profile);await boot();
+   await settings();await wait('#confirmAppExit');assert(!await page.isChecked('#confirmAppExit'));
+   await page.click('#modal [data-act=close]');await page.click('[data-act=scratchpad]');await wait('#stdin');
+   assert.equal(await page.inputValue('#stdin'),'saved before exiting');
+   await request(7);await received('saved|7');
+   assert.equal(await active.count(),0);
+   assert(!await page.evaluate(()=>window.closeReplies.includes('exitPrompt|7')));
+   app.close();app=await start(profile);await boot();
+   await settings();await page.check('#confirmAppExit');await page.click('#modal [data-act=close]');
+   await request(8);await active.waitFor();await exit();await received('saved|8');
+   app.close();app=await start(profile);await boot();
+   await request(9);await active.waitFor();await page.keyboard.press('Escape');await received('keepOpen|9');
+   await page.click('[data-act=account]');await page.click('[data-act=logout]');await wait('#confirmExit');
+   assert.equal(await active.count(),0);
+   assert.equal(await page.locator('#skipExitPrompt').count(),0);
+   console.log('PASS exit confirmation',lang,'cancel, Esc, dismiss, settings, saved input, opt-out, relaunch, re-enable and original sign-out');
+ }finally{await page.close();app.close()}
+}
+try{for(const lang of ['zh','en']){await exitConfirmation(lang);await backupPicker(lang);await run(lang)}}
 finally{
  if(previous===undefined)delete process.env.LOCALAPPDATA;else process.env.LOCALAPPDATA=previous;
  await browser.close();
