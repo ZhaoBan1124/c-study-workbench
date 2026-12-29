@@ -139,7 +139,9 @@ export function connectCompanion(ctx){
  }
  function news(){
     body(t('本版更新','What’s new'),section(product()+' · v'+version,'Tag',
-      t('订正错题后，原章节的答案和答题卡会一起更新。','After a correction, the original chapter and its answer sheet reflect the new answer.'))+
+      t('离线学习 72 课，练习 433 道题，也可以在自由编程中运行自己的 C 程序。','Study 72 lessons and 433 exercises offline, or run your own C programs in the scratchpad.'))+
+      section(t('退出前确认','Confirm before exiting'),'Power',t('点击窗口 × 或按 Alt+F4 时可取消退出。在设置中可以为当前账号重新开启提示。','Cancel closing the app after pressing × or Alt+F4. You can turn the prompt back on in Settings for this profile.'))+
+      section(t('重试保存备份','Retry a backup'),'DatabaseBackup',t('取消选择保存位置后，可在当前导出窗口直接重试。关闭导出窗口后需要重新输入备份密码。','If you cancel the file picker, retry in the same export window. Closing that window clears both password fields.'))+
       section(t('按题看进度','Progress by question'),'ListChecks',t('章节页按每题最近一次判分显示结果，尚未提交的答案保留原样。','The chapter shows the most recent grade for each question. Work you have not submitted stays as you left it.'))+
       section(t('按次看统计','Stats by attempt'),'History',t('答错再订正会留下两次作答记录。统计页会同时显示累计作答和答对次数。','An incorrect answer followed by a correction counts as two attempts. Stats shows both the total and the number correct.'))+
       section(t('完整章节名','Full chapter titles'),'BookOpen',t('课程目录中的长标题会自动换行。错题本清空后也能找到以前订正过的题。','Long titles wrap in the course list. Once you finish reviewing, you can still find corrected questions in All past mistakes.'))+
