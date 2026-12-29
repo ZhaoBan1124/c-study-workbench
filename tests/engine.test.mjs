@@ -764,3 +764,81 @@ test('legacy theory answers distinguish false and option zero from no answer',t=
   assert.deepEqual(examTotals(result),{total:4,answered:2,right:1,wrong:1,skips:2});
   assert.deepEqual(history.filter(row=>row[6]==='SKIP').map(row=>row[5]),[null,null]);
 });
+
+function chapterSession(q,answer,verdict){
+ const ids=chapter.map(item=>item.id);
+ return {scope:'practice',ids,pos:ids.indexOf(q.id),group:q.group,type:'',random:false,
+   shown:verdict?{[q.id]:verdict}:{},values:{[q.id]:answer},peek:{}};
+}
+test('resume corrects a stale chapter on reopen, including a different answer with the same verdict',t=>{
+ let db;
+ const file=join(temp(t,()=>db?.close()),'chapter.sqlite3');
+ db=new Study(file,chapter,'suite');
+ const q=chapter[1],id=q.id;
+ assert.equal(q.answer,'D');
+ db.answer({id:chapter[0].id,value:chapter[0].answer});
+ const first=db.answer({id,value:'A'});
+ const prior=chapterSession(q,'A','WA');
+ db.set('session',prior);
+ db.answer({id,value:'B'});
+ assert.equal(db.practiceSession().values[id],'B');
+ assert.equal(db.practiceSession().shown[id],'WA');
+ db.answer({id,value:q.answer});
+ db.close();db=new Study(file,chapter,'suite');
+ const before=db.history({});
+ const {prefs,progress}=db.state();
+ assert.equal(prefs.session.pos,1);
+ assert.deepEqual(prefs.session.ids,prior.ids);
+ assert.equal(prefs.session.shown[id],'AC');
+ assert.equal(prefs.session.values[id],q.answer);
+ assert.equal(progress.stats.find(row=>row.qid===id).tries,3);
+ assert.equal(progress.stats.find(row=>row.qid===id).wins,1);
+ assert.equal(db.detail(first.attempt).answer,'A');
+ assert.deepEqual(db.history({}),before);
+ assert.equal(db.detail(first.attempt).verdict,'WA');
+ db.resetQuestion(id);
+ assert(!Object.hasOwn(db.practiceSession().shown,id));
+ assert(!Object.hasOwn(db.practiceSession().values,id));
+ assert.equal(db.detail(first.attempt).beforeReset,true);
+});
+test('targeted grading preserves unfinished answers, restarts, previews and retries',t=>{
+ const db=new Study(':memory:',chapter,'suite');t.after(()=>db.close());
+ const q=chapter[1],id=q.id;
+ db.answer({id,value:'A'});
+ for(const scope of ['wrong','stars']){
+   for(const extra of [{},{peek:{[id]:true}},{retry:{[id]:true}},{fresh:true,values:{}}]){
+     const session={...chapterSession(q,'B'),...extra};
+     db.set('session',session);
+     db.checkSet({scope,rows:[{id,value:q.answer}]});
+     assert.deepEqual(db.state().prefs.session,session);
+   }
+ }
+ db.set('session',chapterSession(q,'A','WA'));
+ db.checkSet({scope:'wrong',rows:[{id,value:'D'}]});
+ assert.equal(db.practiceSession().values[id],'D');
+ db.set('session',chapterSession(q,'A'));
+ db.checkSet({scope:'practice',rows:[{id,value:'A'}]});
+ assert.equal(db.practiceSession().shown[id],'WA');
+ const exam=db.startExam({count:13});
+ const complete=db.saveExam({id:exam.id,qid:id,value:'D'},true);
+ assert.equal(db.practiceSession().shown[id],'AC');
+ const blank=db.startExam({count:13});db.saveExam({id:blank.id},true);
+ assert.equal(db.practiceSession().values[id],'D');
+ assert.deepEqual(db.exam(exam.id),complete);
+});
+test('reconciliation follows the item ID and keeps ordered arrays and pending blanks',t=>{
+ const db=new Study(':memory:',[],'suite');t.after(()=>db.close());
+ db.supplement(library());
+ const multi=db.bank.find(q=>q.no==='thread'),fill=db.bank.find(q=>q.no==='glaze');
+ const a=multi.id,b=fill.id;
+ db.set('session',{scope:'practice',ids:[a,b],pos:0,values:{[a]:['B'],[b]:['first','']},shown:{[a]:'WA'},peek:{}});
+ db.checkSet({scope:'stars',rows:[{id:a,value:['C','A']},{id:b,value:['satin','dusk']}]});
+ assert.deepEqual(db.practiceSession().values,{[a]:['A','C'],[b]:['first','']});
+ assert.deepEqual(db.practiceSession().shown,{[a]:'AC'});
+ db.set('session',{scope:'practice',ids:[a,b],pos:1,values:{[b]:['old','wrong']},shown:{[b]:'WA'},peek:{}});
+ assert.deepEqual(db.practiceSession().values[b],['satin','dusk']);
+ const first=db.libraryGroups()[0];
+ db.removeLibrary({id:first.id,exclusive:first.items.length,confirmed:true});
+ assert.equal(db.practiceSession(),null);
+ assert.equal(db.history({}).count,0);
+});

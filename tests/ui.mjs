@@ -38,7 +38,7 @@ async function run(lang){
   await nav('developers');await wait('.devPanels');
   assert.deepEqual(await b.allTextContents(),['test','main']);
   assert.equal(await b.last().getAttribute('aria-pressed'),'true');
-  assert.equal((await item('.releaseStage').innerText()).trim(),'RC 3');
+  assert.equal((await item('.releaseStage').innerText()).trim(),'RC 4');
   assert.match(await item('.projectNumbers').innerText(),/72[\s\S]*319[\s\S]*114/);
   for(const width of [1536,1024,890,390,320]){
      await page.setViewportSize({width,height:width>1024?890:734});
@@ -75,9 +75,53 @@ async function run(lang){
   await act('theoryNote');await page.fill('#theoryNotes','Note for local practice');await act('confirmNote');
   await act('theoryNote');await wait('#theoryNotes');assert.equal(await page.inputValue('#theoryNotes'),'Note for local practice');await close();
   await nav('exam');await wait('.examChoice');await shot('exam');
-  stage='Chapter exam and item weight';
   const theory=JSON.parse(readFileSync(new URL('../engine/theory.json',import.meta.url),'utf8'));
   const chapter=theory.filter(q=>q.group.startsWith('第 2 '));
+  stage='Return to a corrected chapter';
+  await nav('wrong');await wait('.collection .blank');
+  assert.doesNotMatch(await item('.collection .blank').innerText(),/star|星标/i);
+  await page.selectOption('#pastWrong','1');
+  assert.doesNotMatch(await item('.collection .blank').innerText(),/star|星标/i);
+  await nav('stars');await wait('.collection .blank');
+  assert.match(await item('.collection .blank').innerText(),/star|星标/i);
+  await nav('theory');await wait('.qNo');
+  await item('[data-act=group][data-group^="第 2 "]').click();
+  const answer=async val=>{await page.click('.option[data-ans="'+val+'"]');await wait('.analysis')};
+  await answer(chapter[0].answer);await act('next');await answer('A');
+  await nav('wrong');await wait('[data-act=practiceShelf]');await act('practiceShelf');await wait('.qNo');
+  assert.equal(await item('.qNo').innerText(),'2-2');
+  await answer('D');await nav('wrong');await wait('.collection .blank');
+  assert.match(await item('.collection .blank').innerText(),lang==='en'?/All past mistakes/:/曾经出错/);
+  await page.selectOption('#pastWrong','1');await wait('.collection .combinedRow');
+  assert.equal(await page.locator('.collection .combinedRow').count(),1);
+  await nav('theory');await wait('.analysis');
+  assert.equal(await item('.qNo').innerText(),'2-2');
+  assert.equal(await item('.option.selected').getAttribute('data-ans'),'D');
+  assert.match(await item('.practiceBasis').innerText(),/2\s*\/\s*2/);
+  await nav('stats');await wait('.statBlock');
+  assert.match(await item('.statBlock .numbers').innerText(),/67%/);
+  await nav('theory');await wait('.analysis');
+  await act('redo');await nav('stats');await wait('.statBlock');
+  await nav('theory');await wait('.qNo');assert.equal(await page.locator('.analysis').count(),0);
+  assert.equal(await page.locator('.option.selected').count(),0);
+  stage='Long course headings';
+  await nav('learn');await wait('#courseList .learnGroupName');
+  for(const [width,height]of [[1024,640],[819,512],[390,680],[320,600]]){
+    await page.setViewportSize({width,height});
+    if(!await item('.learnRail').isVisible())await item('.reader [data-act=courseDrawer]').click();
+    await wait('.learnRail');
+    const titles=page.locator('#courseList .learnGroupName');
+    assert(await titles.count()>5);
+    assert(await titles.evaluateAll(rows=>rows.every(el=>{
+      const title=el.querySelector('b');
+      return title.innerText===el.title&&title.clientWidth>0&&title.scrollWidth<=title.clientWidth+1&&
+        title.scrollHeight<=title.clientHeight+1&&el.scrollWidth<=el.clientWidth+1;
+    })));
+    if(await item('.reader [data-act=courseDrawer]').isVisible())await page.keyboard.press('Escape');
+  }
+  await page.setViewportSize({width:1536,height:890});
+  await nav('exam');await wait('.examChoice');
+  stage='Chapter exam and item weight';
   await page.uncheck('#examGroupAll');
   await page.check('#examGroup input[value="'+chapter[0].group+'"]');
   await page.fill('#examCount','30');
@@ -108,7 +152,7 @@ async function run(lang){
   await item('#sheet [data-act=examHome]').click();await wait('.scoreDetails');
   stage='Unanswered in history';
   await nav('home');await wait('.suiteHome');
-  assert.equal(await page.locator('.recent .verdict').count(),2);
+  assert.equal(await page.locator('.recent .verdict').count(),4);
   await nav('records');await wait('#recordMode');
   await page.selectOption('#recordMode','unanswered');
   await page.waitForFunction(()=>document.querySelectorAll('#attemptList .verdict').length===12);
@@ -145,7 +189,7 @@ async function run(lang){
   await act('doImport');await wait('.workTitle');assert.match(await item('.workTitle').innerText(),/Ink & paper/);
   await shot('own');
   assert.deepEqual(issues,[]);
-  console.log('PASS offline interface',lang,'course, scratchpad, branch order, exam weights, separate history, skipped code, dialogs and imports');
+  console.log('PASS offline interface',lang,'course, scratchpad, branch order, exam weights, separate history, skipped code, corrections, long headings, dialogs and imports');
  }catch(e){
    console.error('Stage',stage,'issue',e.message.slice(0,320),JSON.stringify(issues).slice(0,420));
    if(shots)await shot('failed');
