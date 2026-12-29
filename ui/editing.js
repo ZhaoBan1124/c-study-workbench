@@ -5,7 +5,7 @@ import {attachShortcuts,releaseShortcuts} from './shortcuts.js';
 import {EditorState} from '@codemirror/state';
 import {EditorView} from '@codemirror/view';
 import {historyField,undo,redo,undoDepth,redoDepth} from '@codemirror/commands';
-import {A,ic,esc,copyText,catchUI,toast,modal,L} from './ui.js';
+import {A,ic,esc,copyText,catchUI,toast,modal} from './ui.js';
 
 const bindings=new WeakMap(),recent=new Map();
 const fields={history:historyField};
@@ -31,21 +31,20 @@ function scope(){
  const name=A.user?.name;
  if(owner!==name){active=null;units=0;recent.clear();owner=name}
 }
-export function forgetEdits(prefix,exact=false){
- const match=key=>exact?key===prefix:key?.startsWith(prefix);
- if(match(active?.key))active=null;
- for(const key of recent.keys())if(match(key))forget(key);
+export function forgetEdits(prefix){
+ if(active?.key?.startsWith(prefix))active=null;
+ for(const key of recent.keys())if(key.startsWith(prefix))forget(key);
 }
 
-const commands=()=>({
- undo:['Undo2',L('Undo','撤销'),'Ctrl+Z'],
- redo:['Redo2',L('Redo','重做'),'Ctrl+Y / Ctrl+Shift+Z'],
- copy:['Copy',L('Copy','复制'),'Ctrl+C'],
- clear:['X',L('Clear','清空'),'']
-});
+const commands={
+ undo:['Undo2','撤销','Ctrl+Z'],
+ redo:['Redo2','重做','Ctrl+Y / Ctrl+Shift+Z'],
+ copy:['Copy','复制','Ctrl+C'],
+ clear:['X','清空','']
+};
 export function editTools(id,items='undo redo copy clear'){
- return `<span class="editBar" data-edit-for="${esc(id)}" role="group" aria-label="${L('Edit text','文本编辑')}">${items.split(' ').map(cmd=>{
-   const [icon,name,hint]=commands()[cmd];
+ return `<span class="editBar" data-edit-for="${esc(id)}" role="group" aria-label="文本编辑">${items.split(' ').map(cmd=>{
+   const [icon,name,hint]=commands[cmd];
    const title=name+(hint?' · '+hint:'');
    return `<button type="button" class="iconBtn" data-edit="${cmd}" title="${esc(title)}" aria-label="${esc(name)}" aria-controls="${esc(id)}" disabled>${ic(icon,15)}</button>`;
  }).join('')}</span>`;
@@ -263,7 +262,7 @@ function targetFor(e){
  // Never redirect a keyboard operation out of a dialog or from a different input.
  if(modal.open||e.target.closest?.('input,textarea,select,[contenteditable]'))return null;
  if(!active?.el?.isConnected||!active.el.getClientRects().length)return null;
- const panel=active.el.closest('.editPanel,.textPad,.notebook');
+ const panel=active.el.closest('.editPanel,.bench,.coursePlan');
  if(panel&&(panel.contains(e.target)||e.target===document.body))return active;
  return null;
 }
@@ -279,9 +278,9 @@ export function installEditing(){
     if(e.defaultPrevented||(!e.ctrlKey&&!e.metaKey)||e.altKey||e.isComposing||e.keyCode===229)return;
     let key=e.key?.toLowerCase();
     if(!['z','y','s'].includes(key)&&/^Key[ZY]$/.test(e.code))key=e.code[3].toLowerCase();
-    if(key==='s'&&!e.shiftKey&&e.target.matches?.('#stdin,#notes')){
+    if(key==='s'&&!e.shiftKey&&e.target.matches?.('#stdin,#benchIn,#lessonPlan,#codePlan')){
        e.preventDefault();
-       if(!modal.open&&!A.leaving&&!A.closing)Promise.resolve(A.saveTarget?A.saveTarget(e.target):A.flush?.()).then(()=>toast(L('Draft saved on this device','草稿已保存在本机'))).catch(catchUI);
+       if(!modal.open&&!A.leaving&&!A.closing)Promise.resolve(A.saveFocused?A.saveFocused(e.target):A.flush?.()).then(()=>toast('草稿已保存在本地')).catch(catchUI);
        return;
     }
     if(key!=='z'&&(key!=='y'||e.shiftKey))return;
