@@ -95,34 +95,44 @@ internal static class ProfileData {
             if((attributes&(FileAttributes.Directory|FileAttributes.ReadOnly|FileAttributes.ReparsePoint))!=0)throw new IOException();
             Files.Add(path);
         }
-        internal void Read(){
-            string marker=Checked(Path.Combine(installation,MarkerName));
-            if(File.ReadAllText(marker).Trim()!=MarkerValue)throw new IOException();
-            folder=Checked(ProfileFolder());
-            catalog=Checked(Path.Combine(folder,CatalogName));
-            using(var file=File.Open(catalog,FileMode.Open,FileAccess.Read,FileShare.None)){
+        void Scan(string database,string members,string names){
+            string source=Checked(Path.Combine(folder,database));
+            if(!File.Exists(source))return;
+            using(var file=File.Open(source,FileMode.Open,FileAccess.Read,FileShare.None)){
                 var header=new byte[16];
                 if(file.Read(header,0,16)!=16||Encoding.ASCII.GetString(header)!="SQLite format 3\0")throw new IOException();
             }
             foreach(string f in Directory.GetFiles(folder)){
-                if(Matches(f,Regex.Escape(CatalogName)))Add(f);
+                if(Matches(f,Regex.Escape(database)))Add(f);
             }
-            string groups=Checked(Path.Combine(folder,GroupName));
-            if(Directory.Exists(groups)){
-                foreach(string dir in Directory.GetDirectories(groups)){
-                    Guid owner;
-                    if(!Guid.TryParseExact(Path.GetFileName(dir),"D",out owner))continue;
-                    Checked(dir);
-                    foreach(string f in Directory.GetFiles(dir))if(Matches(f,AccountFile))Add(f);
-                    EmptyIfUnused.Add(dir);
-                }
-                EmptyIfUnused.Add(groups);
+            string groups=Checked(Path.Combine(folder,members));
+            if(!Directory.Exists(groups))return;
+            foreach(string dir in Directory.GetDirectories(groups)){
+                Guid owner;
+                if(!Guid.TryParseExact(Path.GetFileName(dir),"D",out owner))continue;
+                Checked(dir);
+                foreach(string f in Directory.GetFiles(dir))if(Matches(f,names))Add(f);
+                EmptyIfUnused.Add(dir);
             }
+            EmptyIfUnused.Add(groups);
+        }
+        internal void Read(){
+            bool personal=HasEarlierMarker();
+            string marker=Checked(Path.Combine(installation,personal?LegacyMarker:MarkerName));
+            if(File.ReadAllText(marker).Trim()!=(personal?LegacyValue:MarkerValue))throw new IOException();
+            folder=Checked(ProfileFolder());
+            catalog=Checked(Path.Combine(folder,"账号.sqlite3"));
+            if(!File.Exists(catalog)){
+                if(personal)throw new IOException();
+                catalog=Checked(Path.Combine(folder,"workbench.sqlite3"));
+            }
+            Scan("账号.sqlite3","用户",@"(?:进度|导入题库|学习记录-\d{14}-[a-f\d]{4})\.sqlite3");
+            if(!personal)Scan("workbench.sqlite3","libraries",@"library\.sqlite3");
             AddLoginState(this);
             // Keep the empty root so a reset cannot fall back to an older profile.
             if(!Files.Contains(catalog,Names))throw new IOException();
             Files.Sort(Names);
-            var metadata=new StringBuilder(installation).Append('\n').Append(MarkerValue);
+            var metadata=new StringBuilder(installation).Append('\n').Append(personal?LegacyValue:MarkerValue);
             foreach(string p in Files){
                 var info=new FileInfo(p);
                 metadata.Append('\n').Append(p).Append('|').Append(info.Length).Append('|').Append(info.LastWriteTimeUtc.Ticks).Append('|').Append(info.CreationTimeUtc.Ticks);
@@ -202,20 +212,36 @@ internal static class ProfileData {
 
     // Installation-specific paths and text follow.
     const string MarkerName="Workbench.install", MarkerValue="CStudyWorkbench-Demo-x64-v1";
-    const string CatalogName="workbench.sqlite3", GroupName="libraries", ProductTitle="C Study Workbench";
-    const string AccountFile=@"library\.sqlite3";
+    const string LegacyMarker="CStudy.install",LegacyValue="CStudy.Demo.Desktop.x64";
+    static string ProductTitle{get{return T("C 语言复习","C Study Workbench");}}
+    static bool LocalFolder(){
+        string file=Checked(Path.Combine(installation,"Workbench.profile"));
+        return HasEarlierMarker()||File.Exists(file)&&File.ReadAllText(file)=="CStudyProfiles-v1";
+    }
+    static bool HasEarlierMarker(){
+        string file=Checked(Path.Combine(installation,LegacyMarker));
+        return File.Exists(file)&&File.ReadAllText(file).Trim()==LegacyValue&&
+            File.Exists(Checked(Path.Combine(installation,"C语言复习.exe")))&&
+            Directory.Exists(Checked(Path.Combine(installation,"程序")));
+    }
     static string ProfileFolder(){
+        if(LocalFolder())return Path.Combine(installation,"学习数据");
         string current=Path.Combine(local,"CStudyWorkbenchPreview","profiles");
         string old=Path.Combine(local,"CStudyWorkbenchDemo","profiles");
-        return !Directory.Exists(current)&&File.Exists(Path.Combine(old,CatalogName))?old:current;
+        return !Directory.Exists(current)&&(File.Exists(Path.Combine(old,"workbench.sqlite3"))||File.Exists(Path.Combine(old,"账号.sqlite3")))?old:current;
     }
     static void AddLoginState(Scope scope){
+        string path=Checked(Path.Combine(local,"CStudyOffline","remember",Hash(folder.ToLowerInvariant())+".dat"));
+        if(File.Exists(path))scope.Add(path);
+        if(File.Exists(Checked(Path.Combine(folder,"local.json"))))throw new IOException();
         System.Threading.EventWaitHandle active;
         if(System.Threading.EventWaitHandle.TryOpenExisting(@"Local\CStudyWorkbenchDemo.Window",out active)){
             active.Dispose();throw new IOException();
         }
     }
     static string ScopeText(){
+        if(LocalFolder())return T("仅影响所选目录中的全部账号、登录信息、个人题库、学习记录、代码与账号内备份。内置题库和另存的文件不受影响。",
+          "All accounts, sign-ins, imports, activity, code and in-app backups in the selected installation will be removed. Built-in materials and exported files stay.");
         return T("影响当前 Windows 用户下本测试通道共用的全部账号。登录信息、收藏、错题、练习与考试记录、代码与输入都会删除。导入源文件和另存的副本不受影响。",
                  "All preview copies for this Windows user share these accounts. Sign-in data, favorites, mistakes, exercises, exams, code and input will be deleted. Source files and separate copies stay.");
     }
