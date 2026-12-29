@@ -154,9 +154,10 @@ try{
     assert.equal(await page.locator('.whatsRow').count(),0);
     assert.match(await text('.memberCols'),en?/Project progress/:/项目进度/);
     assert.match(await text('.memberCols'),en?/Commits/:/提交记录/);
-    assert.match(await text('#road'),/2\.9\.6-Demo/);assert.match(await text('#road'),/2\.9\.5-Demo/);assert.match(await text('#road'),/2\.9\.4-Demo/);
+    assert.match(await text('#road'),/2\.9\.6-Demo/);assert.match(await text('#road'),/2\.9\.5-Demo/);assert.match(await text('#road'),/3\.0\.0-rc\.1/);
+    assert.doesNotMatch(await text('#road'),/rc\.1-Demo/);
     await snap(en?'project':'project-zh');
-    assert.equal((await text('.memberCols .releaseStage')).trim(),'Demo');
+    assert.equal((await text('.memberCols .releaseStage')).trim(),'RC 1');
     assert.equal((await text('.memberCols .mainBranch')).trim(),'test');
     const toggle=async (host,name)=>{
       await click(host+' [data-act=chooseBranch][data-branch='+name+']');
@@ -171,7 +172,7 @@ try{
     assert.equal(dims.length,2);
     assert(Math.abs(dims[0][0]-dims[1][0])<=1&&Math.abs(dims[0][1]-dims[1][1])<=1);
     if(dims[1][2])assert(Math.abs(dims[0][2]-dims[1][2])<=1);
-    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),13);await hot('Escape');
+    await act('roadLog');assert.equal(await page.locator('#modal .update').count(),14);await hot('Escape');
     const base=await page.locator('.memberCols [data-sha]').evaluateAll(nodes=>nodes.map(x=>x.dataset.sha));
     await toggle('.memberCols','main');
     const mainCount=Number(await text('#branchCount'));
@@ -212,6 +213,16 @@ try{
   await act('togglePass');assert.equal(await $('#pass').getAttribute('type'),'password');await snap('sign-in');
   stage='delete the only local profile in English';
   const firstPass=await register('Temporary account');
+  await click('.csWelcome [data-cs=guide]');await wait('.csTour');
+  await click('[data-cs=tour1]');await click('[data-cs=tour2]');
+  await hot('Escape');await wait('.intro');
+  await page.reload();await wait('.intro');assert.equal(await page.locator('.csWelcome').count(),0);
+  await act('settings');await click('.csLinks [data-cs=about]');
+  await wait('[data-view=about]');assert.match(await text('#modal'),/v3\.0\.0-rc\.1/);
+  await click('[data-cs=feedback]');await wait('[data-view=feedback]');
+  assert.match(await text('#modal'),/GitHub/);await hot('Escape');
+  await act('settings');await click('.csLinks [data-cs=vault]');await wait('[data-view=vault]');
+  await click('[data-cs=export]');await wait('#archiveSecret');await hot('Escape');
   await act('profile');await act('deleteAccount');await wait('#verifyPassword');
   assert.match(await text('#removeImpact'),/permanently deletes the account and its data/);
   assert.doesNotMatch(await text('.removal'),/\p{Script=Han}/u);

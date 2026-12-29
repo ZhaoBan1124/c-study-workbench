@@ -5,7 +5,8 @@ import {DatabaseSync} from 'node:sqlite';
 import {tmpdir} from 'node:os';
 import {join,dirname,basename} from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {start} from '../engine/server.mjs';
+import {start,profileDirectory} from '../engine/server.mjs';
+import {services,compareVersions,latestRelease} from '../engine/companion.mjs';
 import {Desk} from '../engine/store.mjs';
 import {Judge,compare} from '../engine/judge.mjs';
 import {parseLibrary,grade} from '../engine/library.mjs';
@@ -499,6 +500,7 @@ test('upgrade recovers older batch boundaries and handles a fully shared library
 test('release stage is independent of the checked out branch',()=>{
   assert.equal(releaseStage('v2.9.6-Demo').label,'Demo');
   assert.equal(releaseStage('2.9.5-demo').label,'Demo');
+  assert.equal(releaseStage('v3.0.0-rc.1').label,'RC 1');
   assert.equal(releaseStage('v3.0.0').label,'Main');
 });
 
@@ -523,4 +525,65 @@ test('setup languages and display settings stay with the selected account',t=>{
   db.deleteCurrent({current:b.password,confirmed:true});
   assert.deepEqual(db.sign({...b,create:true}).prefs,initial);
   db.signOut();assert.deepEqual(db.sign(a).prefs,before);
+});
+
+test('stable, development and preview profiles stay separate, including a preview upgrade',t=>{
+  const root=temp(t,()=>{});
+  const legacy=join(root,'CStudyWorkbenchDemo','profiles');
+  const preview=join(root,'CStudyWorkbenchPreview','profiles');
+  const stable=profileDirectory(root,'stable');
+  assert.equal(profileDirectory(root,'preview'),preview);
+  new Desk(legacy).close();
+  assert.equal(profileDirectory(root,'preview'),legacy);
+  assert.notEqual(stable,legacy);assert.notEqual(stable,preview);
+  new Desk(preview).close();
+  assert.equal(profileDirectory(root,'preview'),preview);
+  assert.notEqual(profileDirectory(root,'development'),preview);
+});
+test('release selection uses numeric versions and rejects drafts and unrelated tags',async()=>{
+  assert.equal(compareVersions('3.0.0-rc.2','3.0.0-rc.10'),-1);
+  assert.equal(compareVersions('3.0.0','3.0.0-rc.10'),1);
+  let requests=0;
+  const get=async url=>{
+    assert.equal(url,'https://api.github.com/repos/ZhaoBan1124/c-study-workbench/releases?per_page=50');
+    requests++;
+    return {ok:true,json:async()=>[
+      {draft:true,tag_name:'v9.0.0',prerelease:false},{draft:false,tag_name:'wrong',prerelease:false},
+      {draft:false,tag_name:'v3.0.0',prerelease:false},{draft:false,tag_name:'v3.1.0-rc.1',prerelease:true}]};
+  };
+  assert.deepEqual(await latestRelease(get,'3.0.0'),{latest:'3.0.0',newer:false});
+  assert.deepEqual(await latestRelease(get,'3.0.0-rc.1'),{latest:'3.1.0-rc.1',newer:true});
+  assert.equal(requests,2);
+});
+test('transfer requires the backup password, the preview ticket and a clean transaction',async t=>{
+  let db;
+  const root=temp(t,()=>db?.close());
+  db=new Desk(root);
+  const session=services('workbench',()=>({life:db.life,session:db.session,name:'Sample',
+    busy:()=>false,exam:()=>db.currentExam(),read:()=>db.snapshot(),
+    validate:data=>db.validateSnapshot(data),replace:data=>db.restoreSnapshot(data)}));
+  t.after(()=>session.clear());
+  const a={name:'One',password:randomUUID()},b={name:'Two',password:randomUUID()};
+  const secret=randomUUID();
+  db.sign({...a,create:true});db.import(library(),'Sample.json');
+  db.edit('ribbon',{source,notes:'Keep my note',star:true});db.preferences({zoom:110});
+  const previous=db.snapshot();
+  const {file}=await session.call('export',{secret});assert(file);
+  assert.equal((await session.call('preview',{secret:randomUUID(),file})).issue,'unlock');
+  const pending=await session.call('preview',{secret,file});
+  assert(pending.ticket);assert.equal(pending.info.libraries,1);
+  db.signOut();db.sign({...b,create:true});
+  const empty=db.snapshot();
+  assert.equal((await session.call('restore',{confirmed:true,ticket:pending.ticket})).issue,'expired');
+  assert.deepEqual(db.snapshot(),empty);
+  db.signOut();db.sign(a);db.edit('ribbon',{notes:'After export'});
+  db.preferences({zoom:130});const edited=db.snapshot();
+  const preview=()=>session.call('preview',{file,secret});
+  const restore=async()=>session.call('restore',{ticket:(await preview()).ticket,confirmed:true});
+  db.db.exec("CREATE TEMP TRIGGER refused BEFORE INSERT ON draft BEGIN SELECT RAISE(ABORT,'stop'); END");
+  assert.equal((await restore()).issue,'storage');assert.deepEqual(db.snapshot(),edited);
+  db.db.exec('DROP TRIGGER temp.refused');
+  assert.deepEqual(await restore(),{ok:true});
+  assert.deepEqual(db.snapshot(),previous);
+  db.signOut();db.sign(b);assert.deepEqual(db.snapshot(),empty);
 });

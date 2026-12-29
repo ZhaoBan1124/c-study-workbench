@@ -30,7 +30,7 @@ function Test-Manifest([string]$folder,[hashtable]$files){
 }
 $outer=Read-FileList (Join-Path $release 'SHA256SUMS.txt')
 $inner=Read-FileList (Join-Path $release 'APP-SHA256SUMS.txt')
-if($outer.Count -ne 3 -or $inner.Count -ne 33){throw 'Release inventory changed.'}
+if($outer.Count -ne 3 -or $inner.Count -ne 34){throw 'Release inventory changed.'}
 Test-Manifest $release $outer
 Test-Manifest $app $inner
 foreach ($required in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','notices/toolchain.txt','notices/frontend.txt')) {

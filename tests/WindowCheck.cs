@@ -74,6 +74,17 @@ class WindowCheck {
                 if(destination.Scheme!="https"||destination.Host!="www.bing.com"||destination.AbsolutePath!="/search"||
                    destination.Query!="?q="+Uri.EscapeDataString(phrase)||destination.Fragment!="")
                     throw new Exception("Web search should encode the user's words as one term");
+        var projectMethod=type.GetMethod("ProjectAddress",BindingFlags.Static|BindingFlags.NonPublic);
+        var archiveMethod=type.GetMethod("ArchiveKey",BindingFlags.Static|BindingFlags.NonPublic);
+        Func<string,Uri> projectUrl=key=>(Uri)projectMethod.Invoke(null,new object[]{key});
+        Func<string,string,string> archiveKey=(prefix,value)=>(string)archiveMethod.Invoke(null,new object[]{prefix,value});
+            if(projectUrl("issue").AbsoluteUri!="https://github.com/ZhaoBan1124/c-study-workbench/issues/new"
+               ||projectUrl("other")!=null||projectUrl("project").Host!="github.com")
+                throw new Exception("Project destinations should be fixed");
+            string archiveSite="http://127.0.0.1:13000/local/";
+            var archiveId=Guid.NewGuid().ToString("D");
+            if(archiveKey(archiveSite,archiveSite+"archive/"+archiveId)!=archiveId||archiveKey(archiveSite,"https://example.org/"+archiveId)!=null||
+               archiveKey(archiveSite,archiveSite+"archive/"+archiveId+"/x")!=null)throw new Exception("Archive target must be local and exact");
                 foreach(var empty in new[]{"", "   ", "a\nb",new string('x',513)}){
                     if(method.Invoke(null,new object[]{empty})!=null)throw new Exception("Only one short search term is supported");
                 }
