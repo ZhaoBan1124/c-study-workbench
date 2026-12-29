@@ -81,15 +81,18 @@ function Invoke-Compile([string]$Path,[string[]]$Options) {
 }
 & node scripts/bundle.mjs
 if ($LASTEXITCODE) { throw 'UI build failed.' }
-foreach ($name in @('library','store','server','judge','compiler','runner','companion')) {
+foreach ($name in @('library','store','server','judge','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition')) {
     Copy-Checked "engine/$name.mjs" (Join-Path $App "engine/$name.mjs")
 }
-foreach ($name in @('app.js','index.html','style.css')) {
+foreach ($name in @('problems.json','theory.json')) {
+    Copy-Checked "engine/$name" (Join-Path $App "engine/$name")
+}
+foreach ($name in @('app.js','index.html','style.css','english.js','english.html','mark.svg','mono.woff2')) {
     Copy-Checked "web/$name" (Join-Path $App "web/$name")
 }
 # Keep the three project documents separate from unmodified upstream licensing
 # texts. Related WASI / LLVM notices share a single indexed file in the image.
-foreach ($name in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md')) {
+foreach ($name in @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md')) {
     Copy-Checked $name (Join-Path $App $name)
 }
 $NoticeFolder=Join-Path $App 'notices'

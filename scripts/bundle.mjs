@@ -2,7 +2,9 @@ import {build} from 'esbuild';
 import {execFileSync} from "node:child_process";
 import {existsSync,mkdirSync, readFileSync, writeFileSync, renameSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {relative} from 'node:path';
+import {unitByKey} from '../engine/course-data.mjs';
+import {englishPlugin} from './localize.mjs';
+import {englishCourse} from '../ui/en-workbook.mjs';
 const folder='web/';
 mkdirSync(folder,{recursive:true});
 const put=(name,bytes)=>{
@@ -13,6 +15,15 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "在 test 上手动签署和发布 RC 预发布包": "Sign and publish release candidates on request from test",
+  "支持自选安装位置、目录预览和原目录更新": "Choose a parent folder, preview the destination and support in-place updates",
+  "加入 433 道内置练习、配套课程与账号兼容": "Add 433 exercises, course materials and profile compatibility",
+  "完善课程、编程构思和离线学习界面": "Connect course navigation, programming plans and offline study",
+  "同步中英文教材、题意、提示与解析": "Provide bilingual lessons, problem statements, hints and explanations",
+  "加入自由编程、题目笔记和两种题库导入格式": "Add a scratchpad, question notes and both import formats",
+  "核对内置资料清单及离线安装文件": "Validate the fixed library and the offline installation files",
+  "验证课程、账号升级和中文安装路径": "Check lessons, profile upgrades and localized installation paths",
+  "准备 C Study Workbench v3.0.0-rc.2": "Prepare C Study Workbench v3.0.0-rc.2",
   "同步候选版桌面窗口、安装兼容和外部链接": "Update the candidate window, installer compatibility and external links",
   "加入账号加密备份、恢复校验和手动版本检查": "Add encrypted account backups, verified restore and manual update checks",
   "验证引导、账号恢复、更新和窗口行为": "Test onboarding, account recovery, updates and window behavior",
@@ -127,21 +138,39 @@ function publicChanges(){
   }
   return byBranch;
 }
-const result=await build({
-  define:{__STUDY_VERSION__:JSON.stringify(JSON.parse(readFileSync('package.json','utf8')).version),__REVIEW_LOG__:JSON.stringify(publicChanges()),__PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))},
-  entryPoints:['ui/main.js','ui/style.css'],outdir:folder,bundle:true,platform:'browser',format:'iife',
-  target:'edge110',treeShaking:true,minify:true,legalComments:'inline',charset:'utf8',sourcemap:false,
-  write:false,metafile:true
-});
-for(const f of result.outputFiles){
-  const name=relative(folder,f.path);
-  if(!['style.css','main.js'].includes(name))throw Error('Unexpected web asset');
-  put(name==='main.js'?'app.js':name,f.contents);
+const settings=JSON.parse(readFileSync('package.json','utf8'));
+const labels=JSON.parse(readFileSync('ui/en-labels.json','utf8'));
+const en=englishCourse();
+for(const lesson of en.curriculum.lessons){
+  const original=unitByKey.get(lesson.key);
+  lesson.searchTerms=[original.title,original.goal,original.task,original.body.map(row=>row[0]).join(' ')].join(' ');
 }
-put('index.html',readFileSync('ui/index.html'));
-const libraries=new Set();
-for(const k of Object.keys(result.metafile.inputs)){
-  if(k.startsWith('ui/')||k==='<define:__REVIEW_LOG__>'||k==='<define:__STUDY_VERSION__>')continue;
+const fromMap=(key,map)=>'export const '+key+'=new Map('+JSON.stringify([...map])+');';
+const language=englishPlugin({
+  'locale.mjs':"export * from './en-locale.mjs';",
+  'course-data.mjs':'export const curriculum='+JSON.stringify(en.curriculum)+';export const unitByKey=new Map(curriculum.lessons.map(u=>[u.key,u]));',
+  'trace-data.mjs':fromMap('traceData',en.traceData),
+  'lessons.mjs':fromMap('lessons',en.lessons),
+  'course-paths.mjs':fromMap('plans',en.plans)
+},labels);
+const define={__STUDY_VERSION__:JSON.stringify(settings.version),__REVIEW_LOG__:JSON.stringify(publicChanges()),
+ __PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))};
+const base={define,entryPoints:['ui/main.js'],bundle:true,platform:'browser',format:'iife',target:'edge110',
+ treeShaking:true,minify:true,legalComments:'inline',charset:'utf8',sourcemap:false,write:false,metafile:true};
+const result=await build(base);
+const translated=await build({...base,plugins:[language]});
+put('app.js',result.outputFiles[0].contents);
+put('english.js',translated.outputFiles[0].contents);
+const html=readFileSync('ui/index.html','utf8');
+put('index.html',html);
+put('english.html',html.replace('lang="zh-CN"','lang="en"').replace('C 语言复习','C Study Workbench')
+ .replace('正在读取本地题库…','Loading your offline library…').replace('src="app.js"','src="english.js"'));
+put('style.css',['style','learn','navigation','locale','release-tools','workbench'].map(n=>readFileSync('ui/'+n+'.css','utf8')).join('\n'));
+put('mark.svg',readFileSync('ui/mark.svg'));
+put('mono.woff2',readFileSync('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'));
+const libraries=new Set(['node_modules/@fontsource-variable/jetbrains-mono']);
+for(const k of new Set([...Object.keys(result.metafile.inputs),...Object.keys(translated.metafile.inputs)])){
+  if(['engine/course-data.mjs','engine/exam-pool.mjs'].includes(k)||k.startsWith('ui/')||k==='<define:__REVIEW_LOG__>'||k==='<define:__STUDY_VERSION__>')continue;
   if(!k.startsWith('node_modules/'))throw Error('Unexpected module');
   const pieces=k.split('/');
   libraries.add(pieces.slice(0,pieces[1].startsWith('@')?3:2).join('/'));

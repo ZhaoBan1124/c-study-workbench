@@ -4,22 +4,131 @@ import {lstatSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const files=[
-  '.gitattributes','.gitignore','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','.github/workflows/release.yml','README.md','package.json','package-lock.json',
-  ...['Desktop.manifest','Host.cs','IconBuild.cs','Install.cs','ProfileData.cs','MonitorTiming.cs','RuntimeInstall.cs',
-    'StudyWindow.cs','WindowFit.cs','Workbench.nsi'].map(x=>'desktop/'+x),
-  ...['companion','compiler','judge','library','runner','server','store'].map(x=>'engine/'+x+'.mjs'),
-  ...['audit.mjs','build.ps1','bundle.mjs','payload.mjs','runtime-pins.json'].map(x=>'scripts/'+x),
-  ...['WindowCheck.cs','desktop.ps1','engine.test.mjs','fixtures.mjs','packaged.mjs','ui.mjs'].map(x=>'tests/'+x),
-  ...['coding.js','release-tools.js','release-tools.css','display.js','editing.js','frame.js','index.html','main.js','quiz.js','shortcuts.js','style.css','study-tools.js','intent.mjs','ui.js'].map(x=>'ui/'+x)
-].sort();
+  ".gitattributes",
+  ".github/workflows/release.yml",
+  ".gitignore",
+  "CONTENT_NOTICE.md",
+  "LICENSE",
+  "NOTICE",
+  "README.md",
+  "THIRD_PARTY_NOTICES.md",
+  "desktop/Desktop.manifest",
+  "desktop/Host.cs",
+  "desktop/IconBuild.cs",
+  "desktop/Install.cs",
+  "desktop/MonitorTiming.cs",
+  "desktop/ProfileData.cs",
+  "desktop/RuntimeInstall.cs",
+  "desktop/StudyWindow.cs",
+  "desktop/WindowFit.cs",
+  "desktop/Workbench.nsi",
+  "engine/accounts.mjs",
+  "engine/companion.mjs",
+  "engine/compiler.mjs",
+  "engine/course-data.mjs",
+  "engine/course.mjs",
+  "engine/exam-pool.mjs",
+  "engine/judge.mjs",
+  "engine/library.mjs",
+  "engine/problems.json",
+  "engine/runner.mjs",
+  "engine/server.mjs",
+  "engine/storage.mjs",
+  "engine/store.mjs",
+  "engine/theory.json",
+  "engine/transition.mjs",
+  "package-lock.json",
+  "package.json",
+  "scripts/audit.mjs",
+  "scripts/build.ps1",
+  "scripts/bundle.mjs",
+  "scripts/localize.mjs",
+  "scripts/payload.mjs",
+  "scripts/runtime-pins.json",
+  "tests/WindowCheck.cs",
+  "tests/course.mjs",
+  "tests/desktop.ps1",
+  "tests/engine.test.mjs",
+  "tests/fixtures.mjs",
+  "tests/packaged.mjs",
+  "tests/ui.mjs",
+  "ui/assist.js",
+  "ui/assumptions.mjs",
+  "ui/c-library.mjs",
+  "ui/c-steps.mjs",
+  "ui/coach.mjs",
+  "ui/coding.js",
+  "ui/collections.mjs",
+  "ui/colors.mjs",
+  "ui/course-paths.mjs",
+  "ui/desk.js",
+  "ui/developers.js",
+  "ui/display.js",
+  "ui/editing.js",
+  "ui/en-chapters.json",
+  "ui/en-course.json",
+  "ui/en-errors.json",
+  "ui/en-labels.json",
+  "ui/en-local-data.mjs",
+  "ui/en-locale.mjs",
+  "ui/en-messages.mjs",
+  "ui/en-problems.json",
+  "ui/en-terms.json",
+  "ui/en-theory.json",
+  "ui/en-workbook.mjs",
+  "ui/frame.js",
+  "ui/help.js",
+  "ui/hints.mjs",
+  "ui/import-formats.js",
+  "ui/index.html",
+  "ui/intent.mjs",
+  "ui/learn.css",
+  "ui/learn.js",
+  "ui/lessons.mjs",
+  "ui/locale.css",
+  "ui/locale.mjs",
+  "ui/login.js",
+  "ui/main.js",
+  "ui/mark.svg",
+  "ui/motion.js",
+  "ui/navigation.css",
+  "ui/paper.js",
+  "ui/quiz.js",
+  "ui/release-tools.css",
+  "ui/release-tools.js",
+  "ui/reports.js",
+  "ui/shortcuts.js",
+  "ui/study-tools.js",
+  "ui/style.css",
+  "ui/suite.js",
+  "ui/trace-data.mjs",
+  "ui/ui.js",
+  "ui/walkthrough.js",
+  "ui/workbench.css",
+  "ui/workbook.js"
+];
+const course=new Map(Object.entries({
+  "engine/theory.json": "630942b178872da1a1c047a53284a7e80e35f8e472c653403c945c4f1f5c2f98",
+  "engine/problems.json": "88a3f725d68983d2ec9d8ba2b8051bdbb21fd750fe7803e478738fdcb4bb5d09",
+  "ui/en-theory.json": "14465ed648ac4130d26a857b0aff712c00035e1f51c56ea67e541a44e6cfef8d",
+  "ui/en-problems.json": "04a34d22c4b0f5d1fa9b376d5fc62d13ab8f27fb13429fecb0076ecbd6a8e18f",
+  "ui/en-course.json": "15d8f291320abffa30bc4fc2db8316799eb2044c59199535cada881f35d7a0f6",
+  "ui/en-chapters.json": "cc7d66498d5fe89d4962aca9347ada2efe27f6d737a207736ad5f43cc200ac63",
+  "ui/en-terms.json": "4b2ce2a5279e5d8ecf4ffe691484c24ffe024c8be3dfa634d2505c8e8d405e46",
+  "engine/course-data.mjs": "9eda17dd7f5e388a4080cf021e7d89da0922bb791cd150ede97921d1bf286900",
+  "ui/trace-data.mjs": "5298d76b9edeba548036db35123cade4afa4d1a6f95d0eecca85691fcf28c7d7",
+  "ui/lessons.mjs": "1049fff6c8ba1acdf5f39a92c97d0c2dca4596e46422c5b21cb2a9671e5ff75e",
+  "ui/course-paths.mjs": "617ec83075d8b89ce49c8a20c519694d56e4e579bbd30fd24a5babbe8df50125"
+}));
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true,maxBuffer:16*1024*1024});
 const list=(...args)=>git(...args).trimEnd().split('\n').filter(Boolean);
 const valid=(flag,rule)=>{if(!flag)throw Error('Source review failed. '+rule)};
 const identity=/^(?:ZhaoBan1124\t(?:[0-9]+\+)?ZhaoBan1124@users\.noreply\.github\.com|GitHub\tnoreply@github\.com)$/i;
 const reviewed=new Set();
-function inspect(bytes){
+function inspect(bytes,file){
   const value=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-  valid(bytes.length>0&&bytes.length<160000&&!value.includes('\0'),'Unexpected file size or encoding.');
+  valid(bytes.length>0&&bytes.length<(course.has(file)?512000:160000)&&!value.includes('\0'),'Unexpected file size or encoding.');
   valid(!/(?:file:\/\/\/|[a-z]:[\\/]+users[\\/]|\/home\/[^\s/]+\/|\/Users\/[^\s/]+\/|ssh-rsa\s+AAAA|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i.test(value),'A local path or private key was found.');
   valid(!/(?:gh[pousr]_|github_pat_)[a-z0-9_]{20,}/i.test(value),'A private token was found.');
   valid(!/[a-z0-9_.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i.test(value),'A personal email was found.');
@@ -37,13 +146,17 @@ function tree(rev){
     names.push(file);
     if(!reviewed.has(hash)){
       const blob=execFileSync('git',['cat-file','blob',hash],{stdio:['ignore','pipe','pipe'],windowsHide:true});
-      inspect(blob);reviewed.add(hash);
+      inspect(blob,file);reviewed.add(hash);
     }
     if(!rev){
       const info=lstatSync(file);
       valid(info.isFile()&&!info.isSymbolicLink(),'Links are not part of this project.');
       const bytes=readFileSync(file);
-      inspect(bytes);
+      inspect(bytes,file);
+      if(course.has(file)){
+        valid(digest(bytes)===course.get(file),'The reference catalogue needs an explicit review.');
+        valid(!/https?:\/\/|"(?:url|cookie|password|token|importedAt|filename|user_id)"\s*:|"id"\s*:\s*"u-/i.test(bytes.toString('utf8')),'Non-catalogue data in a reference file.');
+      }
       valid(git('hash-object','--',file).trim()===hash,'Unstaged edits must be reviewed first.');
     }
   }
@@ -53,7 +166,7 @@ valid(git('rev-parse','--is-shallow-repository').trim()==='false','Use a full ch
 const branch=git('branch','--show-current').trim();
 valid(branch==='test'||(!branch&&process.env.GITHUB_REF==='refs/heads/test'),'Review branch only.');
 for(const ref of list('for-each-ref','--format=%(refname)','refs/heads','refs/remotes','refs/tags')){
-  valid(/^refs\/(?:heads\/test|remotes\/origin\/(?:HEAD|test)|tags\/v[0-9]+\.[0-9]+\.[0-9]+-Demo)$/.test(ref),'Unexpected branch or tag.');
+  valid(/^refs\/(?:heads\/test|remotes\/origin\/(?:HEAD|test)|tags\/v[0-9]+\.[0-9]+\.[0-9]+-(?:Demo|rc\.[1-9][0-9]*))$/.test(ref),'Unexpected branch or tag.');
 }
 tree(null);
 const commits=list('rev-list','--all');
@@ -74,10 +187,16 @@ valid(createHash('sha256').update(readFileSync('LICENSE')).digest('hex')==='cfc7
 valid(readFileSync('NOTICE','utf8').includes('© 2026 ZhaoBan · C Study Workbench')&&lock.packages[''].license==='Apache-2.0','Check the license notice and package.');
 const workflow=readFileSync('.github/workflows/release.yml','utf8');
 const actions=[...workflow.matchAll(/^\s*(?:-\s*)?uses:\s+([^\s]+)\s*/gm)].map(m=>m[1]);
-valid(actions.length===2&&actions.every(s=>/^actions\/(?:checkout|setup-node)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');
-valid(!/pull_request_target|workflow_run|self-hosted|actions\/cache|secrets\./.test(workflow),'Unexpected trigger, cache or credential.');
-valid(workflow.includes('branches: [test]')&&workflow.includes('contents: read')&&workflow.includes('persist-credentials: false')&&
-  !/(?:\bwrite\b|gh\s+release|git\s+(?:tag|push)|upload-artifact|GITHUB_TOKEN)/.test(workflow),'Candidate workflows must be read-only.');
+valid(actions.length===6&&actions.every(s=>/^(actions\/(?:checkout|setup-node|upload-artifact|download-artifact|attest)|sigstore\/cosign-installer)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');
+valid(!/pull_request_target|workflow_run|self-hosted|actions\/cache|secrets\.|refs\/heads\/main/.test(workflow),'Unexpected trigger, cache or credential.');
+valid(workflow.includes('branches: [test]')&&workflow.includes('--prerelease --latest=false')&&workflow.includes('persist-credentials: false')&&
+  workflow.includes("github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0-rc.2'"),'Prereleases need an explicit request.');
+const theory=JSON.parse(readFileSync('engine/theory.json'));
+const programs=JSON.parse(readFileSync('engine/problems.json'));
+const fixed=[...theory,...programs];
+valid(theory.length===319&&programs.length===114&&new Set(fixed.map(q=>q.id)).size===433,'Unexpected number of questions.');
+valid(fixed.every(q=>q.author&&q.explanation&&!q.url&&!q.imported&&!q.batch&&!q.portable&&!q.id.startsWith('u-')),'Only built-in questions are permitted.');
+valid(programs.reduce((sum,q)=>sum+q.samples.length+q.tests.length,0)===967,'Check the test inventory.');
 valid(/^\d+\.\d+\.\d+-rc\.[1-9]\d*$/.test(lock.version)&&lock.version===JSON.parse(readFileSync('package.json')).version,'Expected synchronized release candidate versions.');
 valid(readFileSync('engine/companion.mjs','utf8').includes("releaseVersion='"+lock.version+"'"),'Mismatch between update checks and package version.');
 const manifest=files.map(file=>createHash('sha256').update(readFileSync(file)).digest('hex')+'  '+file);

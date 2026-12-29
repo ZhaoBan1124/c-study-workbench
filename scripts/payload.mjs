@@ -10,10 +10,10 @@ const bin='node_modules/@yowasp/clang/';
 const expected=[
   'CStudyWorkbench.exe','CStudyWorkbench.exe.config','node.exe',
   'WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
-  ...['library','store','server','judge','compiler','runner','companion'].map(name=>'engine/'+name+'.mjs'),
-  'web/app.js','web/style.css','web/index.html',
+  ...['library','store','server','judge','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition'].map(name=>'engine/'+name+'.mjs'),
+  'engine/theory.json','engine/problems.json','web/app.js','web/english.js','web/style.css','web/index.html','web/english.html','web/mono.woff2','web/mark.svg',
   'notices/frontend.txt','notices/WebView2-License.txt','notices/WebView2-Notice.txt',
-  'LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
+  'LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md',
   ...['llvm.txt','node.txt','yowasp.txt','yowasp-runtime.txt','toolchain.txt'].map(name=>'notices/'+name),
   ...['package.json','gen/bundle.js','gen/llvm-resources.tar','gen/llvm.core.wasm','gen/llvm.core2.wasm','gen/llvm.core3.wasm','gen/llvm.core4.wasm'].map(f=>bin+f)
 ].sort();
@@ -35,7 +35,7 @@ for(const [file,entry] of Object.entries(inputs)){
 }
 const ui=readFileSync(join(root,'notices/frontend.txt'));
 if(!ui.includes(readFileSync('web/NOTICES.txt'))||!ui.includes(readFileSync(join(base,'vendor/nsis/nsis-3.13/COPYING'))))throw Error('Missing UI or NSIS notices');
-for(const name of ['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md']){
+for(const name of ['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md']){
   if(sha(readFileSync(name))!==sha(readFileSync(join(root,name))))throw Error('Changed license document');
 }
 
