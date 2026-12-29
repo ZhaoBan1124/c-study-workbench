@@ -14,24 +14,24 @@ AutoCloseWindow true
 !include "x64.nsh"
 !include "WinVer.nsh"
 !include "FileFunc.nsh"
-!define PRODUCT "C Study Workbench Demo"
+!define PRODUCT "C Study Workbench"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CStudyWorkbenchDemo"
 Name "${PRODUCT}"
 BrandingText "v${VERSION} · x64"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\CStudyWorkbenchDemo"
+InstallDir "$LOCALAPPDATA\Programs\CStudyWorkbenchPreview"
 Icon "${BUILD}\Workbench.ico"
 UninstallIcon "${BUILD}\Workbench.ico"
-VIProductVersion "2.9.6.0"
+VIProductVersion "3.0.0.1"
 VIAddVersionKey /LANG=1033 "ProductName" "${PRODUCT}"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=1033 "FileDescription" "C Study Workbench Demo offline installer"
+VIAddVersionKey /LANG=1033 "FileDescription" "C Study Workbench offline installer"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "© 2026 ZhaoBan · C Study Workbench"
 VIAddVersionKey /LANG=2052 "ProductName" "${PRODUCT}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=2052 "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=2052 "FileDescription" "C Study Workbench Demo 离线安装程序"
+VIAddVersionKey /LANG=2052 "FileDescription" "C Study Workbench 离线安装程序"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "© 2026 ZhaoBan · C Study Workbench"
 VIAddVersionKey /LANG=2052 "Comments" "Apache-2.0 · 项目自有软件"
 VIAddVersionKey /LANG=1033 "Comments" "Apache-2.0 · original software"
@@ -67,6 +67,8 @@ Var testOnly
 Var needsNet
 Var needsWeb
 Var restart
+Var profileDir
+Var earlierShortcut
 Var makeShortcut
 Var createdShortcut
 Var shortcutBox
@@ -92,8 +94,8 @@ LangString dataSave ${LANG_SIMPCHINESE} "更新并保留"
 LangString dataSave ${LANG_ENGLISH} "Keep data"
 LangString dataDetails ${LANG_SIMPCHINESE} "• 全部账号、登录信息及各账号的语言、显示、编辑和判分设置$\r$\n• 导入题库与解析、学习进度、练习记录、错题、收藏和笔记$\r$\n• 代码草稿、测试输入、考试记录和未交卷的答案"
 LangString dataDetails ${LANG_ENGLISH} "• All accounts, sign-ins, language, display and editor preferences$\r$\n• Imports, explanations, progress, attempts, mistakes, favorites and notes$\r$\n• Code, test input, exam history and unsubmitted answers"
-LangString dataScope ${LANG_SIMPCHINESE} "影响当前 Windows 用户下所有 Workbench Demo 副本共用的数据。"
-LangString dataScope ${LANG_ENGLISH} "All Workbench Demo copies for this Windows user share this data."
+LangString dataScope ${LANG_SIMPCHINESE} "仅影响当前 Windows 用户下测试通道共用的账号和数据。"
+LangString dataScope ${LANG_ENGLISH} "All preview copies for this Windows user share this data."
 LangString dataSeparate ${LANG_SIMPCHINESE} "原始导入文件和另存的备份不受影响。"
 LangString dataSeparate ${LANG_ENGLISH} "Original files and separate backups are not affected."
 LangString dataSafe ${LANG_SIMPCHINESE} "默认保留。取消勾选需要输入确认文字。"
@@ -109,7 +111,7 @@ LangString dataCheck ${LANG_ENGLISH} "The app was updated, but setup could not v
 
 Function ShowDataNext
     ${If} ${FileExists} "$INSTDIR\Workbench.install"
-    ${AndIf} ${FileExists} "$LOCALAPPDATA\CStudyWorkbenchDemo\profiles\workbench.sqlite3"
+    ${AndIf} ${FileExists} "$profileDir\workbench.sqlite3"
         GetDlgItem $0 $HWNDPARENT 1
         SendMessage $0 ${WM_SETTEXT} 0 "STR:$(dataNext)"
     ${EndIf}
@@ -150,7 +152,7 @@ Function DataOptions
     StrCpy $clearData 0
     IfSilent nodata
     IfFileExists "$INSTDIR\Workbench.install" 0 nodata
-    IfFileExists "$LOCALAPPDATA\CStudyWorkbenchDemo\profiles\workbench.sqlite3" 0 nodata
+    IfFileExists "$profileDir\workbench.sqlite3" 0 nodata
     InitPluginsDir
     SetOutPath "$PLUGINSDIR"
     File "/oname=ProfileData.exe" "${BUILD}\ProfileData.exe"
@@ -211,6 +213,12 @@ Function .onInit
   ${EndIf}
   SetRegView 64
   SetShellVarContext current
+  StrCpy $profileDir "$LOCALAPPDATA\CStudyWorkbenchPreview\profiles"
+  ${IfNot} ${FileExists} "$profileDir\."
+  ${AndIf} ${FileExists} "$LOCALAPPDATA\CStudyWorkbenchDemo\profiles\workbench.sqlite3"
+    StrCpy $profileDir "$LOCALAPPDATA\CStudyWorkbenchDemo\profiles"
+  ${EndIf}
+  StrCpy $earlierShortcut "${PRODUCT}"
   StrCpy $makeShortcut 1
   StrCpy $testOnly 0
   StrCpy $restart 0
@@ -237,10 +245,20 @@ Function .onInit
   StrCpy $createdShortcut 0
   ${If} $testOnly = 0
     ReadRegStr $1 HKCU "${REGKEY}" "InstallLocation"
+    ; Follow an existing registration only for the previous default folder.
+    ${If} $INSTDIR == "$LOCALAPPDATA\Programs\CStudyWorkbenchPreview"
+    ${AndIf} $1 == "$LOCALAPPDATA\Programs\CStudyWorkbenchDemo"
+    ${AndIf} ${FileExists} "$1\Workbench.install"
+       StrCpy $INSTDIR "$1"
+    ${EndIf}
     ${If} $1 == "$INSTDIR"
     ${AndIf} ${FileExists} "$INSTDIR\Workbench.install"
       StrCpy $makeShortcut 0
-      ${If} ${FileExists} "$DESKTOP\${PRODUCT}.lnk"
+      ReadRegStr $2 HKCU "${REGKEY}" "DisplayName"
+      ${If} $2 == "C Study Workbench Demo"
+        StrCpy $earlierShortcut "C Study Workbench Demo"
+      ${EndIf}
+      ${If} ${FileExists} "$DESKTOP\$earlierShortcut.lnk"
         ClearErrors
         ReadRegDWORD $2 HKCU "${REGKEY}" "DesktopShortcutCreated"
         ${If} ${Errors}
@@ -281,7 +299,7 @@ Function Welcome
   ${NSD_CreateIcon} 5u 5u 26u 26u ""
   Pop $1
   ${NSD_SetIconFromInstaller} $1 $logoHandle
-  ${NSD_CreateLabel} 34u 2u 256u 17u "C Study Workbench Demo"
+  ${NSD_CreateLabel} 34u 2u 256u 17u "C Study Workbench"
   Pop $1
   CreateFont $headingFace "Microsoft YaHei UI" 14 700
   SendMessage $1 ${WM_SETFONT} $headingFace 1
@@ -375,6 +393,19 @@ Section "$(content)"
   ${If} $testOnly = 0
     SetOutPath "$INSTDIR"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
+    ${If} $earlierShortcut != "${PRODUCT}"
+      ${If} $createdShortcut = 1
+      ${AndIf} ${FileExists} "$DESKTOP\$earlierShortcut.lnk"
+      ${AndIfNot} ${FileExists} "$DESKTOP\${PRODUCT}.lnk"
+        Rename "$DESKTOP\$earlierShortcut.lnk" "$DESKTOP\${PRODUCT}.lnk"
+      ${ElseIf} ${FileExists} "$DESKTOP\${PRODUCT}.lnk"
+        StrCpy $createdShortcut 0
+      ${EndIf}
+      ${If} ${FileExists} "$SMPROGRAMS\$earlierShortcut.lnk"
+      ${AndIfNot} ${FileExists} "$SMPROGRAMS\${PRODUCT}.lnk"
+        Rename "$SMPROGRAMS\$earlierShortcut.lnk" "$SMPROGRAMS\${PRODUCT}.lnk"
+      ${EndIf}
+    ${EndIf}
     WriteRegStr HKCU "${REGKEY}" "DisplayName" "${PRODUCT}"
     WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\app\CStudyWorkbench.exe"
     WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "${VERSION}"

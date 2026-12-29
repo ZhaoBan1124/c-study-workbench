@@ -9,13 +9,13 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("C Study Workbench Demo")]
-[assembly: AssemblyInformationalVersion("2.9.6-Demo")]
-[assembly: AssemblyProduct("C Study Workbench Demo")]
+[assembly: AssemblyTitle("C Study Workbench")]
+[assembly: AssemblyInformationalVersion("3.0.0-rc.1")]
+[assembly: AssemblyProduct("C Study Workbench")]
 [assembly: AssemblyCopyright("© 2026 ZhaoBan · C Study Workbench")]
 [assembly: AssemblyDescription("C Study Workbench · Apache-2.0 · original software")]
-[assembly: AssemblyFileVersion("2.9.6.0")]
-[assembly: AssemblyVersion("2.9.6.0")]
+[assembly: AssemblyFileVersion("3.0.0.1")]
+[assembly: AssemblyVersion("3.0.0.1")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 sealed class StudyWindow : Form
 {
@@ -25,16 +25,66 @@ sealed class StudyWindow : Form
         if(String.IsNullOrWhiteSpace(term) || term.Length>512 || Regex.IsMatch(term,@"[\x00-\x1f\x7f]"))return null;
         return new Uri("https://www.bing.com/search?q="+Uri.EscapeDataString(term.Trim()),UriKind.Absolute);
     }
-    void OpenWebSearch(string term) {
+    internal static string ArchiveKey(string address,string uri){
+        string prefix=address+"archive/";
+        if(uri==null||!uri.StartsWith(prefix,StringComparison.Ordinal))return null;
+        string key=uri.Substring(prefix.Length);
+        Guid id;
+        return Guid.TryParseExact(key,"D",out id)&&key==id.ToString("D")?key:null;
+    }
+    void ReportArchive(string key,string status){
+        if(!IsDisposed && view.CoreWebView2!=null)view.CoreWebView2.PostWebMessageAsString("backupResult|"+key+"|"+status);
+    }
+    void ChooseBackup(object sender,CoreWebView2DownloadStartingEventArgs e){
+        var job=e.DownloadOperation;
+        string key=ArchiveKey(origin,job.Uri);
+        if(key==null){e.Cancel=true;return;}
+        var wait=e.GetDeferral();
+        e.Handled=true;
+        // Leave the WebView callback before showing the native file picker.
+        BeginInvoke(new Action(delegate{
+            try{
+                using(var pick=new SaveFileDialog()){
+                    pick.Title=english?"Export encrypted backup":"导出加密备份";
+                    pick.Filter=english?"C Study backup (*.cstudy)|*.cstudy":"C 语言学习备份 (*.cstudy)|*.cstudy";
+                    pick.DefaultExt="cstudy";pick.AddExtension=true;pick.OverwritePrompt=true;pick.RestoreDirectory=true;
+                    pick.FileName="C-Study-"+DateTime.Now.ToString("yyyy-MM-dd-HHmmss")+".cstudy";
+                    if(pick.ShowDialog(this)!=DialogResult.OK){e.Cancel=true;ReportArchive(key,"cancelled");return;}
+                    if(!String.Equals(Path.GetExtension(pick.FileName),".cstudy",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException();
+                    e.ResultFilePath=pick.FileName;
+                }
+                EventHandler<object> done=null;
+                done=delegate{
+                    if(job.State==CoreWebView2DownloadState.InProgress)return;
+                    job.StateChanged-=done;
+                    ReportArchive(key,job.State==CoreWebView2DownloadState.Completed?"saved":"failed");
+                };
+                job.StateChanged+=done;
+            }catch(Exception){e.Cancel=true;ReportArchive(key,"failed");}
+            finally{wait.Complete();}
+        }));
+    }
+    internal static Uri ProjectAddress(string key){
+        const string site="https://github.com/ZhaoBan1124/c-study-workbench";
+        switch(key){
+            case "project":return new Uri(site);
+            case "releases":return new Uri(site+"/releases");
+            case "issue":return new Uri(site+"/issues/new");
+            case "issues":return new Uri(site+"/issues");
+            default:return null;
+        }
+    }
+    void OpenExternal(string value,bool project){
         try {
-            Uri url=SearchAddress(term);
-            if(url==null||url.Scheme!=Uri.UriSchemeHttps||url.Host!="www.bing.com"||url.AbsolutePath!="/search")
+            Uri url=project?ProjectAddress(value):SearchAddress(value);
+            if(url==null||url.Scheme!=Uri.UriSchemeHttps||
+                (project ? url.Host!="github.com" : (url.Host!="www.bing.com"||url.AbsolutePath!="/search")))
                 throw new ArgumentException();
             var link=new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri);
             link.UseShellExecute=true;
             using(var browser=System.Diagnostics.Process.Start(link)){}
         } catch {
-            if(!IsDisposed && view.CoreWebView2!=null)view.CoreWebView2.PostWebMessageAsString("webSearchFailed");
+            if(!IsDisposed && view.CoreWebView2!=null)view.CoreWebView2.PostWebMessageAsString(project?"projectLinkFailed":"webSearchFailed");
         }
     }
     readonly WebView2 view = new WebView2();
@@ -49,7 +99,7 @@ sealed class StudyWindow : Form
         english=en&&kind=="suite";
         origin = address;
         mode = kind;
-        Text = "C Study Workbench · v2.9.6-Demo";
+        Text = "C Study Workbench · v3.0.0-rc.1";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Color.FromArgb(243,246,251);
         StartPosition = FormStartPosition.CenterScreen;
@@ -236,7 +286,7 @@ sealed class StudyWindow : Form
             var bytes=sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(root));
             id=BitConverter.ToString(bytes,0,12).Replace("-","");
         }
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CStudyWorkbenchDemo","WebView2",mode+"-"+id);
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CStudyWorkbenchPreview","WebView2",mode+"-"+id);
     }
     async void OpenStudy(object sender, EventArgs e) {
         try {
@@ -259,7 +309,7 @@ sealed class StudyWindow : Form
                     a.Response=env.CreateWebResourceResponse(null,403,"Local content only","");
             };
             core.PermissionRequested += (s,a) => { a.State=CoreWebView2PermissionState.Deny; };
-            core.DownloadStarting += (s,a) => { a.Cancel=true; };
+            core.DownloadStarting += ChooseBackup;
             core.Settings.IsGeneralAutofillEnabled=false;
             core.NavigationStarting += (s,a) => {
                 if(!a.Uri.StartsWith(origin,StringComparison.Ordinal)) a.Cancel = true;
@@ -271,11 +321,15 @@ sealed class StudyWindow : Form
                 try{ msg=a.TryGetWebMessageAsString(); }catch{return;}
                 if(mode=="suite"&&(msg=="language|en"||msg=="language|zh-CN")){
                     english=msg=="language|en";
-                    Text="C Study Workbench · v2.9.6-Demo";
+                    Text="C Study Workbench · v3.0.0-rc.1";
                     return;
                 }
+                if(msg=="studyTools"){core.PostWebMessageAsString("studyToolsReady");return;}
+                if(msg!=null&&msg.StartsWith("projectLink|",StringComparison.Ordinal)){
+                    OpenExternal(msg.Substring("projectLink|".Length),true);return;
+                }
                 if(msg!=null && msg.StartsWith("webSearch|",StringComparison.Ordinal)){
-                    OpenWebSearch(msg.Substring("webSearch|".Length));return;
+                    OpenExternal(msg.Substring("webSearch|".Length),false);return;
                 }
                 if(msg=="fieldKeys|1"||msg=="fieldKeys|0"){
                     // Browser shortcuts can reload the page or open a second find UI.

@@ -119,7 +119,7 @@ internal static class ProfileData {
                 EmptyIfUnused.Add(groups);
             }
             AddLoginState(this);
-            EmptyIfUnused.Add(folder);
+            // Keep the empty root so a reset cannot fall back to an older profile.
             if(!Files.Contains(catalog,Names))throw new IOException();
             Files.Sort(Names);
             var metadata=new StringBuilder(installation).Append('\n').Append(MarkerValue);
@@ -202,9 +202,13 @@ internal static class ProfileData {
 
     // Installation-specific paths and text follow.
     const string MarkerName="Workbench.install", MarkerValue="CStudyWorkbench-Demo-x64-v1";
-    const string CatalogName="workbench.sqlite3", GroupName="libraries", ProductTitle="C Study Workbench Demo";
+    const string CatalogName="workbench.sqlite3", GroupName="libraries", ProductTitle="C Study Workbench";
     const string AccountFile=@"library\.sqlite3";
-    static string ProfileFolder(){return Path.Combine(local,"CStudyWorkbenchDemo","profiles");}
+    static string ProfileFolder(){
+        string current=Path.Combine(local,"CStudyWorkbenchPreview","profiles");
+        string old=Path.Combine(local,"CStudyWorkbenchDemo","profiles");
+        return !Directory.Exists(current)&&File.Exists(Path.Combine(old,CatalogName))?old:current;
+    }
     static void AddLoginState(Scope scope){
         System.Threading.EventWaitHandle active;
         if(System.Threading.EventWaitHandle.TryOpenExisting(@"Local\CStudyWorkbenchDemo.Window",out active)){
@@ -212,7 +216,7 @@ internal static class ProfileData {
         }
     }
     static string ScopeText(){
-        return T("影响当前 Windows 用户下所有 Workbench Demo 副本共用的全部账号。登录信息、收藏、错题、练习与考试记录、代码与输入都会删除。导入源文件和另存的副本不受影响。",
-                 "All Workbench Demo copies for this Windows user share these accounts. Sign-in data, favorites, mistakes, exercises, exams, code and input will be deleted. Source files and separate copies stay.");
+        return T("影响当前 Windows 用户下本测试通道共用的全部账号。登录信息、收藏、错题、练习与考试记录、代码与输入都会删除。导入源文件和另存的副本不受影响。",
+                 "All preview copies for this Windows user share these accounts. Sign-in data, favorites, mistakes, exercises, exams, code and input will be deleted. Source files and separate copies stay.");
     }
 }
