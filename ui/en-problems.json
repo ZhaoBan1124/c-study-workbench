@@ -1,0 +1,2414 @@
+{
+  "1_7_1": {
+    "title": "Hello World!",
+    "task": "Write a C program that prints a greeting.",
+    "input": "No input.",
+    "output": "Print exactly one line. Match the capitalization, space and punctuation shown below.\nHello World!",
+    "explanation": "Put the text between straight double quotes in the source. A call to puts writes the text followed by a newline, so the program needs no keyboard input.",
+    "pitfall": "Capitalize H and W, use exactly one space and finish with an ASCII exclamation point.",
+    "coach": {
+      "ask": "Which two letters have to be uppercase?",
+      "start": "Begin a string output call inside main and place the cursor between the double quotes.",
+      "method": "Use puts to write the entire sentence as one line.",
+      "trace": "Trace the two words, the single space and the final exclamation point from left to right.",
+      "probe": "Check H and W. Make sure the quotation marks never appear in the output."
+    },
+    "plan": [
+      "Include the standard input and output header so the output function is declared.",
+      "Define main with an int result and no parameters, then open its body.",
+      "Write the required sentence with a single output call, keeping case and punctuation.",
+      "Finish the program and compare its output character by character. Exclude the quotes and the exit status."
+    ]
+  },
+  "1_7_2": {
+    "title": "Print a sentence",
+    "task": "Write a program that prints the sentence below. The final period is part of the output.",
+    "input": "No input.",
+    "output": "Print exactly one line.\nThis is a simple problem.",
+    "explanation": "Use one call to puts. The period belongs inside the literal. The surrounding double quotes tell the compiler where the string starts and ends.",
+    "pitfall": "The sentence ends with an ASCII period. Avoid a prompt or an extra blank line.",
+    "coach": {
+      "ask": "What exact text should appear before the newline?",
+      "start": "Find a function that writes one string and finishes its line.",
+      "method": "Place the complete sentence in one puts call, including the final period.",
+      "trace": "Only the sentence should be visible. Indentation before the function call should not become part of the text.",
+      "probe": "Check the first capital letter, word spacing and the final period."
+    },
+    "plan": [
+      "Include stdio.h and write the main function header.",
+      "Send the string to standard output once, ending the line once.",
+      "Return successfully and check that there are no prompts or blank lines."
+    ]
+  },
+  "1_7_3": {
+    "title": "Draw a triangle of asterisks",
+    "task": "Draw a triangle with four rows of asterisks. Start with four asterisks and remove one from each new row.",
+    "input": "No input.",
+    "output": "Print four left-aligned rows exactly as shown.\n****\n***\n**\n*",
+    "explanation": "Let the outer loop choose a row length of 4, 3, 2 and 1 in turn. The inner loop writes that many asterisks. Write a newline once at the end of each row.",
+    "pitfall": "Use no leading spaces or gaps between asterisks. Put the newline outside the inner loop.",
+    "coach": {
+      "ask": "How many asterisks belong in each successive row?",
+      "start": "Write the four desired row lengths beside the pattern.",
+      "method": "Use an outer counter that decreases by one and an inner counter for the characters of the current row.",
+      "trace": "Every row has exactly one newline. Start the next row at the left edge.",
+      "probe": "The last row has a single star. Check there is no fifth row."
+    },
+    "plan": [
+      "Choose four as the starting row length and one as the final positive length.",
+      "Start a fresh character counter for the current row.",
+      "Write one asterisk per inner iteration until the current length is reached.",
+      "Finish the row with a newline and reduce the length for the next row.",
+      "Check the row count and leading spaces. The last line should not be followed by a blank row."
+    ]
+  },
+  "2_7_1": {
+    "title": "Square a number",
+    "task": "Set x to 3 and assign its square to y. Print the calculation in two different orders.",
+    "input": "No input.",
+    "output": "In the first line, keep y as a letter. In the second, print the value of y. Replace each x with its value.\ny = x * x\nx * x = y",
+    "explanation": "Declare x and y as int. Multiplying x by itself gives y = 9. Supply x twice to the first formatted line and pass the value of y as the third number on the second line.",
+    "pitfall": "A star inside a string is just a displayed symbol. Perform the actual multiplication in the calculation. Include spaces around both operators.",
+    "coach": {
+      "ask": "Which parts of the two lines should be literal text and which should be numbers?",
+      "start": "Declare x with the specified value and reserve an int for y.",
+      "method": "Evaluate the square once. Use integer conversions to insert the operands and result into the two formats.",
+      "trace": "Underline the fixed letters and operators. Circle only the numbers that come from variables.",
+      "probe": "The first line begins with y and the second ends in 9. Check every space."
+    },
+    "plan": [
+      "Initialize the integer x to the specified constant.",
+      "Multiply the two copies of x and store the result in y.",
+      "Write the first line with a literal y and the two numerical operands.",
+      "Write the second line with the same operands and the calculated value of y."
+    ]
+  },
+  "2_7_2": {
+    "title": "Break 152 into digits",
+    "task": "Find and display the units, tens and hundreds digits of the integer 152.",
+    "input": "No input.",
+    "output": "Print the place-value expansion of 152. Replace each word with the corresponding digit.\n152 = units + tens*10 + hundreds*100",
+    "explanation": "The remainder n%10 gives 2. Drop the units with n/10 and take the next remainder to obtain 5. Integer division by 100 gives 1. List the digits from the lowest place to the highest.",
+    "pitfall": "There are spaces around each plus sign but none around the multiplication signs. Pass the units, tens and hundreds digits in that order.",
+    "coach": {
+      "ask": "What does dividing by ten remove, and what does the remainder keep?",
+      "start": "Store the original integer before extracting any digit.",
+      "method": "Take the remainder for the units. Discard one digit before taking the tens. Divide by 100 for the hundreds.",
+      "trace": "Multiply each digit by its place value and add the contributions. The sum should be 152.",
+      "probe": "Compare with 152 = 2 + 5*10 + 1*100, including the spaces."
+    },
+    "plan": [
+      "Start with an integer holding 152.",
+      "Find the units digit as the remainder on division by 10.",
+      "Find the tens and hundreds by shifting the decimal positions with integer division.",
+      "Format the digits in increasing order of place value and verify the reconstruction.",
+      "Use the printed digits to reconstruct the number and verify the place values."
+    ]
+  },
+  "2_7_3": {
+    "title": "Convert Fahrenheit to Celsius",
+    "task": "Convert 150°F to an integer Celsius temperature using C = 5 × (F − 32) / 9, where C is Celsius and F is Fahrenheit.",
+    "input": "No input.",
+    "output": "Use this format, replacing <C> with the temperature in whole degrees Celsius.\nfahr = 150, celsius = <C>",
+    "explanation": "Subtract 32 from 150 and multiply by 5 to get 590. Integer division by 9 gives 65, discarding the remainder. Print the two integers with %d conversions.",
+    "pitfall": "Computing 5/9 first gives zero in integer arithmetic.",
+    "coach": {
+      "ask": "Which part of the formula would lose information if evaluated too early?",
+      "start": "Store the Fahrenheit temperature in an integer.",
+      "method": "Subtract the offset first, then multiply before performing the integer division.",
+      "trace": "The temperature difference is 118. The numerator should be 590 before the division.",
+      "probe": "The final integer is 65. Check the lowercase labels, comma and spaces."
+    },
+    "plan": [
+      "Assign the given Fahrenheit value to an integer.",
+      "Subtract 32 and multiply the difference by 5.",
+      "Divide the numerator by 9 using integer arithmetic and store the Celsius temperature.",
+      "Display both temperatures in the required order and format."
+    ]
+  },
+  "2_7_4": {
+    "title": "Sum and average four integers",
+    "task": "Find the sum and arithmetic mean of four integers. All four inputs and their sum fit in an int.",
+    "input": "Four space-separated integers on one line.",
+    "output": "Print both results on one line. Show the average to one decimal place.\nSum = <sum>; Average = <average>",
+    "explanation": "Accumulate the sum in long long so that intermediate additions have room. Divide by 4.0 to perform floating-point division. Use %.1f to format the mean.",
+    "pitfall": "Using sum/4 discards the fractional part before conversion to double. A later cast cannot restore it.",
+    "coach": {
+      "ask": "Which result may have a fractional part?",
+      "start": "Read all four integers and check how many conversions succeeded.",
+      "method": "Use a wide accumulator from the first addition and a floating-point divisor for the average.",
+      "trace": "Try a sum that is not divisible by four. For 10 the required mean is 2.5.",
+      "probe": "Check the exact capitalization, the semicolon and the single digit after the decimal point."
+    },
+    "plan": [
+      "Read the four integers in order.",
+      "Add the values using a sufficiently wide integer type from the start.",
+      "Divide the total by a floating-point four to obtain the average.",
+      "Print both labeled values on one line with one fractional digit for the average.",
+      "Try a sum that is not divisible by four. Check that the fractional part survives."
+    ]
+  },
+  "2_7_5": {
+    "title": "Calculate compound interest",
+    "task": "Find the interest before tax at maturity. Use interest = money × (1 + rate)^year − money, where money is the principal, year the term in years and rate the annual rate.",
+    "input": "Three positive real numbers money, year and rate, in that order on one line, separated by spaces.",
+    "output": "Print the interest earned, rounded to two decimal places.\ninterest = <amount>",
+    "explanation": "The annual growth factor is 1 + rate. Use pow(1 + rate, year) to find the growth factor for the whole term. Multiply by the principal and subtract the principal once. Round only when printing.",
+    "pitfall": "Read the term as a real number too. The sample rate 0.025 is already a fraction. In C the ^ operator means bitwise XOR.",
+    "coach": {
+      "ask": "Does the formula ask for the final balance or just the interest earned?",
+      "start": "Include the math header and choose double variables for all three input fields.",
+      "method": "Use pow for the growth factor. Subtract the original deposit from the balance at maturity.",
+      "trace": "For a term of one year, the answer should equal principal times rate.",
+      "probe": "Check that the sample gives 76.89. Do not divide the input rate by 100."
+    },
+    "plan": [
+      "Include the declarations for formatted I/O and the power function.",
+      "Read the deposit, term and annual rate as three floating-point numbers.",
+      "Raise the annual factor to the term, multiply by the deposit and subtract the original deposit.",
+      "Print the interest with its label and two fractional digits."
+    ]
+  },
+  "2_7_6": {
+    "title": "Four operations on two integers",
+    "task": "Given two positive integers A and B, calculate their sum, difference, product and integer quotient. The inputs and all four results fit in an int.",
+    "input": "Two positive integers A and B on one line.",
+    "output": "Print one calculation per line, in the order shown. Replace A, B and each result with their integer values.\nA + B = <sum>\nA - B = <difference>\nA * B = <product>\nA / B = <quotient>",
+    "explanation": "Evaluate a+b, a-b, a*b and a/b separately and print them with integer conversions. For 3 and 2 the integer quotient is 1.",
+    "pitfall": "Keep A on the left and B on the right in every line. The divisor B is positive.",
+    "coach": {
+      "ask": "Which two operations change their result when the operands are exchanged?",
+      "start": "Read both positive integers and preserve their original order.",
+      "method": "Use four formatted lines. Keep the operator in the displayed text and evaluate the corresponding expression separately.",
+      "trace": "For A smaller than B the difference is negative and the quotient is zero.",
+      "probe": "Try 3 and 2. The four results should be 5, 1, 6 and 1."
+    },
+    "plan": [
+      "Read A and B into integer variables.",
+      "Compute and display their sum and then A minus B.",
+      "Compute and display their product with the same operand order.",
+      "Use integer division for A divided by B and print the last line in the same layout."
+    ]
+  },
+  "2_7_7": {
+    "title": "Piecewise functions I",
+    "task": "Evaluate f(x) by the following rule.\nIf x ≠ 0, f(x) = 1 / x.\nIf x = 0, f(x) = 0.",
+    "input": "One real number x on one line.",
+    "output": "Print both the argument and the result to one decimal place.\nf(<x>) = <result>",
+    "explanation": "Handle zero before evaluating the reciprocal. The conditional operator evaluates only the selected branch, so a zero input can return zero without dividing. For every other value calculate the reciprocal and then format it.",
+    "pitfall": "Negative inputs also need a reciprocal. Decide using the unrounded value of x.",
+    "coach": {
+      "ask": "Which input would make division impossible?",
+      "start": "Read x as a double and identify the special case first.",
+      "method": "Use an if or conditional expression that reaches the division only for nonzero x.",
+      "trace": "For zero the answer is zero. For 2 and −2 the reciprocals have opposite signs.",
+      "probe": "Try zero, a negative number and a small nonzero value. Both displayed numbers need one fractional digit."
+    },
+    "plan": [
+      "Read one floating-point value without rounding it.",
+      "Test whether that value equals zero.",
+      "Choose zero for that case and compute the reciprocal only in the other branch.",
+      "Print the input in parentheses and the selected result with one decimal place each."
+    ]
+  },
+  "2_7_8": {
+    "title": "Piecewise functions II",
+    "task": "Evaluate f(x).\nIf x ≥ 0, f(x) = √x.\nIf x < 0, f(x) = (x + 1)² + 2x + 1/x.\nYou may include math.h and call sqrt and pow.",
+    "input": "One real number x on one line.",
+    "output": "Print both the argument and the result to two decimal places.\nf(<x>) = <result>",
+    "explanation": "For a nonnegative number use sqrt. Otherwise square the entire quantity x+1 and add 2x and the reciprocal. For x = −0.5 these three terms are 0.25, −1 and −2, totaling −2.75.",
+    "pitfall": "Zero belongs to the square-root branch. Parenthesize x+1 before squaring.",
+    "coach": {
+      "ask": "Which branch can accept zero without dividing by zero?",
+      "start": "Include math.h, then read the input as a real number.",
+      "method": "Use a nonnegative test to select sqrt. In the other branch calculate the three separate terms.",
+      "trace": "Substituting −0.5 makes the square 0.25 and the total −2.75.",
+      "probe": "Check zero and a negative number before formatting both values to two decimal places."
+    },
+    "plan": [
+      "Read the real input and prepare the mathematical functions.",
+      "Check whether the input is greater than or equal to zero.",
+      "Take the square root in that case, otherwise combine the square, linear term and reciprocal.",
+      "Use the same two-decimal output layout for both branches."
+    ]
+  },
+  "2_7_9": {
+    "title": "Piecewise functions III",
+    "task": "Use this definition of f(x).\nIf x ≠ 10, f(x) = x.\nIf x = 10, f(x) = 1 / x.",
+    "input": "One real number x on one line.",
+    "output": "Print both the argument and the result to one decimal place.\nf(<x>) = <result>",
+    "explanation": "The only special argument is 10. Compare the input with 10.0, which is exactly representable as a double. Return its reciprocal on equality and preserve x otherwise.",
+    "pitfall": "Do not widen the special case into an interval. A value such as 10.01 displays as 10.0 but still uses the unchanged-value branch.",
+    "coach": {
+      "ask": "At which single point does the output differ from the input?",
+      "start": "Preserve the original double for both comparison and display.",
+      "method": "Compare x to 10.0 before formatting. Only the equality branch performs a division.",
+      "trace": "Trace 9.99, 10 and 10.01. Their printed arguments can look alike even when their selected formulas differ.",
+      "probe": "Check that zero stays zero and the exact input 10 produces 0.1."
+    },
+    "plan": [
+      "Read x as a double and keep the original value.",
+      "Compare it with the specified exceptional argument.",
+      "Choose the reciprocal on equality and the unchanged input otherwise.",
+      "Format the argument and selected result to one decimal place."
+    ]
+  },
+  "2_7_10": {
+    "title": "How long is the train ride?",
+    "task": "Given a train's departure and arrival times on the same day, compute the elapsed time.",
+    "input": "Two space-separated four-digit integers give the departure and arrival times. The first two digits are the hour from 00 to 23 and the last two are the minutes from 00 to 59.",
+    "output": "Print the elapsed time as hh:mm. Use a leading zero for each one-digit hour or minute field.",
+    "explanation": "Convert each time t to minutes using t/100*60 + t%100. Subtract departure from arrival, then divide the difference by 60 for the hours and take the remainder for the minutes. The sample spans 209 minutes, or 03:29.",
+    "pitfall": "A clock has 60 minutes per hour. Read decimal times with %d even when they have leading zeros, and write each field with %02d.",
+    "coach": {
+      "ask": "Can you subtract two four-digit clock readings directly when the arrival minutes are smaller?",
+      "start": "Separate each HHMM value into hours and minutes using 100.",
+      "method": "Convert both to minutes since midnight before taking the difference.",
+      "trace": "Try a case like 0955 to 1005. The difference is ten minutes even though the written numbers differ by 50.",
+      "probe": "Check 00:10 and the padding on the sample 03:29."
+    },
+    "plan": [
+      "Read the two clock values as decimal integers.",
+      "Convert each hour field to minutes and add its minute field.",
+      "Subtract the departure total from the arrival total and split the result by 60.",
+      "Print two zero-padded fields separated by a colon."
+    ]
+  },
+  "2_7_11": {
+    "title": "Sum the reciprocals of odd numbers",
+    "task": "Add the first N terms of the series 1 + 1/3 + 1/5 + …",
+    "input": "One positive integer N.",
+    "output": "Print the sum to six decimal places. The sum fits in a double.\nsum = <value>",
+    "explanation": "The denominator of term i is 2i−1 when counting from 1. Iterate from 1 through N and add each reciprocal to a double sum initialized to zero.",
+    "pitfall": "Use 1.0 or a floating-point denominator. Integer division would make every term after the first equal to zero.",
+    "coach": {
+      "ask": "What changes from one denominator to the next?",
+      "start": "Start with an empty floating-point sum and the first odd denominator.",
+      "method": "Compute the denominator from the term number or add two after each term. Use real division.",
+      "trace": "At N=1 the sum is one. At N=2 it must increase by one third.",
+      "probe": "Use N=2 to catch integer division. Check that six decimal places are printed."
+    },
+    "plan": [
+      "Read N and set the floating-point total to zero.",
+      "Number the terms from 1 through N and construct each positive odd denominator.",
+      "Add its reciprocal with floating-point division on every iteration.",
+      "Print the labeled sum to six decimal places after the loop."
+    ]
+  },
+  "2_7_12": {
+    "title": "Sum an alternating series",
+    "task": "Add the first N terms of the alternating series 1 − 1/4 + 1/7 − 1/10 + …",
+    "input": "One positive integer N.",
+    "output": "Print the sum to three decimal places. The sum fits in a double.\nsum = <value>",
+    "explanation": "Index the terms starting at zero. The denominator is 3i+1. Start a sign variable at +1 and negate it after each addition so the next term has the opposite sign.",
+    "pitfall": "Accumulate exactly N terms. A denominator such as 3.0*i+1 ensures floating-point division.",
+    "coach": {
+      "ask": "How can you track the denominator and sign independently?",
+      "start": "Write down the first two terms and choose whether to start the index at zero or one.",
+      "method": "For a zero-based index, advance the denominator by three and reverse the sign after every term.",
+      "trace": "After two additions the total is 0.75. The third denominator is 7 and its sign is positive.",
+      "probe": "Check a single term and then two terms to expose a sign flip in the wrong place."
+    },
+    "plan": [
+      "Read N and initialize the sum to zero and the first sign to positive.",
+      "Generate each denominator from a zero-based index running through N−1.",
+      "Add the signed reciprocal and reverse the sign for the following term.",
+      "Display the completed sum with three decimal places."
+    ]
+  },
+  "2_7_13": {
+    "title": "Build a temperature conversion table",
+    "task": "For positive integers lower and upper satisfying lower ≤ upper ≤ 100, print a temperature table from lower through upper in steps of 2°F. Use C = 5 × (F − 32) / 9.",
+    "input": "Two space-separated integers lower and upper on one line.",
+    "output": "If the bounds are invalid, print only “Invalid.” including the period. Otherwise print the heading “fahr celsius”. On each following line, print the Fahrenheit integer followed by the Celsius value. Right-align the Celsius value in a six-character field with one decimal place.",
+    "explanation": "Check the entire range before printing anything. Start at lower, increase by two and print while the Fahrenheit value is at most upper. Use floating-point arithmetic and the format %6.1f for the Celsius column.",
+    "pitfall": "Equal valid endpoints still produce one data row. The field width already supplies the padding. Add no extra separator between the two conversions.",
+    "coach": {
+      "ask": "What should appear if the range is invalid?",
+      "start": "Validate the bounds before writing the table heading.",
+      "method": "Use an inclusive upper test with a step of two. Make the conversion floating-point before dividing by nine.",
+      "trace": "Equal endpoints give one row. Starting at 32 and stopping at 35 gives rows for 32 and 34 only.",
+      "probe": "Verify the width of the Celsius field, including its leading spaces. The error message ends in a period."
+    },
+    "plan": [
+      "Read both limits and reject invalid ranges with only the specified error text.",
+      "Print the heading once for a valid range and start at the lower limit.",
+      "Convert each permitted Fahrenheit value and print it beside a width-six Celsius field.",
+      "Advance by two and finish when the next Fahrenheit value would exceed the upper limit."
+    ]
+  },
+  "2_7_14": {
+    "title": "Sum powers of two",
+    "task": "Calculate sum = 2¹ + 2² + 2³ + … + 2ⁿ. You may use pow to compute powers.",
+    "input": "One positive integer n on one line, with n ≤ 10.",
+    "output": "Print the integer sum in this format.\nresult = <sum>",
+    "explanation": "Start with the power 2⁰ = 1. In each iteration double the power before adding it to the total. After iteration i the current power is 2 to the ith power and the sum contains exactly the first i terms.",
+    "pitfall": "The first term is 2. Writing 2^i in C performs XOR. Repeated multiplication avoids that mistake.",
+    "coach": {
+      "ask": "How is a power of two related to the preceding power?",
+      "start": "Store a running power separately from the running sum.",
+      "method": "Start the power at one, double it first and then add it to the total. Repeat n times.",
+      "trace": "The first two totals are 2 and 6. The initial value 1 is never added by itself.",
+      "probe": "Use n=1 to detect an extra zeroth power and n=5 to check the expected 62."
+    },
+    "plan": [
+      "Read the upper exponent and initialize the power to one and the sum to zero.",
+      "Begin one iteration for each exponent from 1 through n.",
+      "Double the previous power and add the new power to the sum.",
+      "Print the final integer after the exact result label."
+    ]
+  },
+  "3_7_1": {
+    "title": "Find the sign of an integer",
+    "task": "For an integer n, sign(n) equals −1 when n < 0, 0 when n = 0 and 1 when n > 0. Compute the sign of the supplied integer.",
+    "input": "One integer n on one line.",
+    "output": "Print the original number in parentheses, then its sign.\nsign(<n>) = <value>",
+    "explanation": "Initialize the result to zero. Set it to 1 for a positive input or −1 for a negative input. These choices cover three mutually exclusive cases. Print the original input and result together.",
+    "pitfall": "Avoid n/abs(n). Direct comparisons handle zero and the most negative int without any division or negation.",
+    "coach": {
+      "ask": "What value is needed when neither a positive nor a negative test succeeds?",
+      "start": "Read an integer and prepare a second variable for its sign.",
+      "method": "Test against zero and select the corresponding constant. Keep the input unchanged for the output label.",
+      "trace": "Trace one negative, zero and one positive number. Each must have a single result.",
+      "probe": "Try the most negative int supported by the runner. No absolute value is needed."
+    },
+    "plan": [
+      "Read and retain the signed integer.",
+      "Start the sign result at zero to cover the equality case.",
+      "Use comparisons to choose one for a positive number or minus one for a negative number.",
+      "Print both the original argument and the computed sign in the required layout."
+    ]
+  },
+  "3_7_2": {
+    "title": "Sort three integers",
+    "task": "Read three integers and arrange them from smallest to largest.",
+    "input": "Three space-separated integers on one line.",
+    "output": "Print the three values on one line with -> between them. Leave out the spaces and keep every repeated value.",
+    "explanation": "Compare a with b and then a with c, swapping when the left value is larger. The minimum now occupies a. Compare b and c once more to finish. Keep all copies of equal values.",
+    "pitfall": "Save one original value in a temporary before overwriting it during a swap.",
+    "coach": {
+      "ask": "Which position can you fix with just two comparisons?",
+      "start": "Read three integers and reserve a temporary for exchanges.",
+      "method": "Move the smaller value to the left in the pairs (a,b), (a,c) and then (b,c).",
+      "trace": "For 4, 2, 8 the first exchange gives 2, 4, 8. The next two comparisons leave it unchanged.",
+      "probe": "Test descending input and a pair of equal values. All three numbers must appear."
+    },
+    "plan": [
+      "Read the three integers and compare the first two, putting the smaller one first.",
+      "Compare the first and third positions so the minimum ends up first.",
+      "Compare the two remaining positions and exchange them if needed.",
+      "Print the three values in their new order with exactly two arrow separators."
+    ]
+  },
+  "3_7_3": {
+    "title": "Classify ten characters",
+    "task": "Read ten characters. Count English letters, spaces or newlines, decimal digits and all remaining characters.",
+    "input": "Read ten characters, counting any spaces and line breaks among them. Do not count the final Enter used to finish the input.",
+    "output": "Print the four counts on one line in the order shown.\nletter = <letters>, blank = <spaces and newlines>, digit = <digits>, other = <other characters>",
+    "explanation": "Use getchar ten times and place each character in exactly one category. Check upper- and lowercase letters, then an ordinary space or newline, then a digit. Count anything left as other. The four counts must total ten.",
+    "pitfall": "A leading space in scanf(\" %c\", …) would skip required input. An internal newline is a blank here, but a tab belongs to other.",
+    "coach": {
+      "ask": "Which input operation preserves an ordinary space and a newline?",
+      "start": "Initialize four counters and choose a read operation that consumes just one character.",
+      "method": "Repeat ten times, using mutually exclusive tests to update one counter for every character.",
+      "trace": "After processing any k characters, the four counters together must add up to k.",
+      "probe": "Check a newline inside the input and the exact spelling and punctuation of all four labels."
+    },
+    "plan": [
+      "Initialize the four category counts to zero.",
+      "Read the next data character without skipping whitespace.",
+      "Classify it once and repeat the read and update until ten characters have been processed.",
+      "Check the sum of the counts and print them in the requested order."
+    ]
+  },
+  "3_7_4": {
+    "title": "Find a triangle’s area and perimeter",
+    "task": "Given side lengths a, b and c, compute the area and perimeter. The sum of any two sides must exceed the third. Use the semiperimeter s = (a+b+c)/2 and area √[s(s−a)(s−b)(s−c)].",
+    "input": "Three positive integers representing the side lengths.",
+    "output": "For a valid triangle, print the area followed by the perimeter, both to two decimal places. Otherwise, print the exact message shown on the second line below, by itself.\narea = <area>; perimeter = <perimeter>\nThese sides do not correspond to a valid triangle",
+    "explanation": "Reject impossible and degenerate triangles with all three strict inequalities before evaluating Heron's formula. Using double for the lengths keeps the half unit when the perimeter is odd.",
+    "pitfall": "Equality of a pair sum with the remaining side is invalid. Print the area first, followed by a semicolon, a space and the perimeter.",
+    "coach": {
+      "ask": "What must hold before you take the square root?",
+      "start": "Read three lengths and include the math functions you need.",
+      "method": "Check every two-side sum. For a valid set, compute the perimeter, halve it in floating point and apply Heron's formula.",
+      "trace": "A 3, 4, 5 triangle has semiperimeter 6, area 6 and perimeter 12.",
+      "probe": "Try 1, 2, 3 for equality at the boundary. An invalid case must have only the prescribed sentence."
+    },
+    "plan": [
+      "Read all three side lengths with a type that supports a fractional semiperimeter.",
+      "Check every triangle inequality and handle the invalid case before any area calculation.",
+      "Compute the perimeter, semiperimeter and square root of the four-factor product.",
+      "Print the area and perimeter to two decimal places for a valid triangle."
+    ]
+  },
+  "3_7_5": {
+    "title": "Calculate the cost of fuel",
+    "task": "A gas station charges 6.95, 7.44 and 7.93 yuan per liter for grades 90, 93 and 97, respectively. Self-service customers get 5% off. Customers who choose assisted service get 3% off. Calculate the customer’s total.",
+    "input": "One line gives integer liters a, grade b (90, 93 or 97) and service character c (m for self-service and e for assisted service), separated by spaces.",
+    "output": "Print the amount due on one line with two decimal places.",
+    "explanation": "Use integer cents for the unit price. Multiply by liters and the percentage actually paid. For a positive amount, adding 50 before dividing by 100 rounds to the nearest cent with half cents upward. The source specifies no tie rule, so the local tests accept either adjacent cent at an exact half-cent tie.",
+    "pitfall": "Skip whitespace before reading %c. A 5% discount means paying 95% of the original price.",
+    "coach": {
+      "ask": "How much of the price remains after each discount?",
+      "start": "Read the two integers, then skip separating whitespace before the service character.",
+      "method": "Map the grade to a unit price and apply the service percentage once. Integer cents can make the rounding step explicit.",
+      "trace": "For 40 liters of grade 97, self-service multiplies 317.20 by 0.95 to get 301.34.",
+      "probe": "Compare the same grade and volume with the two service choices. Self-service should cost less for a positive purchase."
+    },
+    "plan": [
+      "Read the volume, grade and service letter in order.",
+      "Select the matching unit price and the percentage to be paid.",
+      "Multiply the quantities using enough precision and round only the final amount to cents.",
+      "Write the amount with two digits after the decimal point and no extra label."
+    ]
+  },
+  "3_7_6": {
+    "title": "List the leap years",
+    "task": "List every leap year from the beginning of the 21st century through the given year inclusive. A leap year is divisible by 4 but not by 100, or is divisible by 400.",
+    "input": "One ending year on one line.",
+    "output": "Print one leap year per line. For a year outside the 21st century print Invalid year! For a valid interval with no leap years print None.",
+    "explanation": "Validate the inclusive range 2001 to 2100 first. Visit each year in order and print the ones passing the leap-year test. Track whether any year was printed to decide if None is required afterward.",
+    "pitfall": "2000 is outside this century. The year 2100 is in this century but is a century year not divisible by 400.",
+    "coach": {
+      "ask": "What is the first year of the 21st century, and what is its first leap year?",
+      "start": "Separate an invalid ending year from a valid interval that simply has no matches.",
+      "method": "Use an inclusive loop and combine the ordinary four-year rule with the century exception. Remember any successful match.",
+      "trace": "Up to 2003 there are no matches. The first is 2004. The last through 2100 is 2096.",
+      "probe": "Check 2000, 2001, 2004 and 2100, including the punctuation and case of each fallback message."
+    },
+    "plan": [
+      "Read the ending year and reject values outside 2001 through 2100.",
+      "Begin at 2001 with a flag indicating that no leap year has been printed.",
+      "Test each year through the endpoint and print every leap year, updating the flag.",
+      "After the valid search, print None only if the flag still indicates no matches."
+    ]
+  },
+  "3_7_7": {
+    "title": "Calculate a speeding penalty",
+    "task": "Under the rules of this exercise, drivers going at least 10% over the speed limit receive a fine of 200. At 50% or more over the limit, they lose their license instead. Determine which action applies.",
+    "input": "Two positive integers, the actual speed followed by the speed limit, separated by a space.",
+    "output": "Print OK below the penalty threshold. For a ticket print Exceed x%. Ticket 200 and for revocation print Exceed x%. License Revoked. Replace x with the percentage above the limit, rounded to a whole number.",
+    "explanation": "The excess ratio is (speed−limit)/limit. Use wide integer cross products to compare the exact thresholds first. Then multiply the ratio by 100 for display. A rounded display percentage can cross a boundary that the actual ratio has not reached.",
+    "pitfall": "Exactly 10% over incurs a ticket and exactly 50% over triggers revocation. Use %% in printf to display a percent sign.",
+    "coach": {
+      "ask": "Are the decision thresholds applied to the actual speed or the rounded percentage?",
+      "start": "Read both positive integers and write the threshold comparisons without division.",
+      "method": "Compare 10 times the speed with 11 times the limit, and twice the speed with three times the limit. Use wide products.",
+      "trace": "For a limit of 100, speeds 109, 110 and 150 select three different actions.",
+      "probe": "Check both equality cases and the exact period after the literal percent sign."
+    },
+    "plan": [
+      "Read the actual speed and limit in the specified order.",
+      "Test the exact lower threshold and finish with OK when below it.",
+      "For a penalty, compare the unrounded speed with the upper threshold to select the action.",
+      "Calculate the excess percentage in floating point and format it with the action text."
+    ]
+  },
+  "3_7_8": {
+    "title": "Count students in each grade band",
+    "task": "Classify N scores on a 100-point scale. A means at least 90, B at least 80 but below 90, C at least 70 but below 80, D at least 60 but below 70, and E below 60.",
+    "input": "The first line gives N, 1 ≤ N ≤ 1000. The second gives N space-separated scores.",
+    "output": "Report the counts for A, B, C, D and E in that order. Use a single space between counts, with no trailing space.",
+    "explanation": "Test thresholds from highest to lowest in an else-if chain. The first successful test determines the only grade for that student. All five totals together must equal N.",
+    "pitfall": "Each threshold of 90, 80, 70 and 60 belongs to the grade starting at that score. Include 100 in A.",
+    "coach": {
+      "ask": "How can you guarantee each score increments just one counter?",
+      "start": "Initialize all five counters and read the number of scores.",
+      "method": "Use one mutually exclusive chain from the highest cutoff down, leaving the lowest grade as the final case.",
+      "trace": "Classifying 90, 80, 70, 60 and 59 should add one to every grade.",
+      "probe": "Check 100 and the exact cutoffs. Verify the output counts sum to N."
+    },
+    "plan": [
+      "Read the student count and prepare five zero counters.",
+      "Read a score and test the grade boundaries from highest to lowest.",
+      "Increment only the first matching category and process all N scores.",
+      "Print the five totals in grade order with one space between adjacent counts."
+    ]
+  },
+  "3_7_9": {
+    "title": "Apply a simple income tax rule",
+    "task": "Use the exercise formula tax = rate × (wage − 1600). The rate is 0 for wages up to 1600, 5% in (1600,2500], 10% in (2500,3500], 15% in (3500,4500] and 20% above 4500.",
+    "input": "A nonnegative wage on one line.",
+    "output": "Print the tax for this exercise to two decimal places.",
+    "explanation": "Select one rate from the wage interval. Apply it to the entire amount above 1600. For a wage of 3000 the rate is 10%, giving (3000−1600) × 0.1 = 140.",
+    "pitfall": "Return zero directly at or below the exemption to avoid printing negative zero. The exercise applies one rate to the excess and does not add separate marginal amounts.",
+    "coach": {
+      "ask": "Is the tax rate applied to the full wage or to the amount above the exemption?",
+      "start": "Read the wage as a real number and handle the zero-tax range first.",
+      "method": "Check the inclusive upper endpoints in ascending order and choose a single rate.",
+      "trace": "At 2500 use 5% of 900. Immediately above 2500 the specified rate becomes 10%.",
+      "probe": "Test each endpoint and a value just above it. Check that a wage below 1600 gives 0.00."
+    },
+    "plan": [
+      "Read the wage and compare it with the exemption.",
+      "Handle wages at or below the exemption as zero tax.",
+      "For higher wages select the interval's rate and multiply it by the wage minus 1600.",
+      "Print the resulting tax to two decimal places."
+    ]
+  },
+  "3_7_10": {
+    "title": "Send a price alert",
+    "task": "T is waiting for the price of a toy to fall below a target. Check each price as it arrives and print an alert every time the price is strictly below that target.",
+    "input": "The first line gives the record count N and target price M, with 1 ≤ N ≤ 100 and 0 ≤ M ≤ 1000. Each of the next N lines gives a real price P with −1000.0 < P < 1000.0.",
+    "output": "For each qualifying price, print On Sale! P on its own line in input order, with P to one decimal place. Produce no output if no record qualifies.",
+    "explanation": "Run a loop for N records. Compare each newly read price directly with M. Print immediately only when p<M. You need no sorting or stored list of earlier prices.",
+    "pitfall": "The numerical range explicitly permits a target of zero despite the source's wording about positive integers. Compare before rounding. Equality does not trigger an alert.",
+    "coach": {
+      "ask": "Do you need to store earlier prices to decide what to do with the next one?",
+      "start": "Read the record count and target, then prepare one floating-point price variable.",
+      "method": "Compare each price to the target as soon as it is read. A successful comparison prints exactly one alert.",
+      "trace": "With target 99, the prices 98, 99 and 98.9 produce two alerts in the original order.",
+      "probe": "Test equality and a list with no qualifying prices. Do not print a fallback message."
+    },
+    "plan": [
+      "Read N and M to determine the number of comparisons and the target.",
+      "Read the next price without rounding it.",
+      "If the price is strictly below M, print the alert with one decimal place.",
+      "Repeat until every record has been considered, preserving order and adding no summary."
+    ]
+  },
+  "3_7_11": {
+    "title": "Calculate a water bill",
+    "task": "Compute the charge y in yuan for monthly water use x in metric tons. For x ≤ 15 use y = 4x / 3. For x > 15 use y = 2.5x − 17.5.",
+    "input": "One nonnegative real number x on one line.",
+    "output": "Print the charge on one line with two decimal places.",
+    "explanation": "Choose between the two formulas using the given boundary. For x=15 the first formula gives 4 × 15 / 3 = 20. The second formula gives the entire charge for its range, so there is no additional base amount to add.",
+    "pitfall": "Use floating-point arithmetic. Computing integer 4/3 first would reduce the multiplier to 1.",
+    "coach": {
+      "ask": "What total do the two formulas give at the boundary?",
+      "start": "Read the usage into a double and identify which range includes 15.",
+      "method": "Choose the formula before evaluating the final amount. Use a floating-point factor for the first branch.",
+      "trace": "At x=15 both formulas give 20, so the charge is continuous there.",
+      "probe": "Try 12, 15 and a value slightly above 15. The output should contain just the charge."
+    },
+    "plan": [
+      "Read the nonnegative water usage.",
+      "Compare the usage with the inclusive limit of 15.",
+      "Apply the corresponding complete charge formula without intermediate integer division.",
+      "Print the result to exactly two decimal places."
+    ]
+  },
+  "3_7_12": {
+    "title": "Calculate a tiered electricity bill",
+    "task": "The first 50 kilowatt-hours, including 50, cost 0.53 yuan each. Each additional kilowatt-hour carries an extra 0.05 yuan. Compute the monthly bill.",
+    "input": "The customer's monthly electricity consumption in kilowatt-hours on one line.",
+    "output": "Print cost = C with the charge to two decimal places. For negative consumption print Invalid Value!",
+    "explanation": "Reject negative input first. Charge the base price of 0.53 on the full amount, then add 0.05 for each unit beyond 50. For 100 units this gives 53 + 2.5 = 55.50.",
+    "pitfall": "The higher rate applies only to excess use. Zero is valid. Match the error message's capitalization and punctuation.",
+    "coach": {
+      "ask": "Which portion of the usage is subject to the surcharge?",
+      "start": "Read the consumption and separate invalid negative input from legitimate zero usage.",
+      "method": "Calculate the base charge on all units and add a surcharge on the positive excess over 50.",
+      "trace": "For 51 units, charge 50 at the base price and only one at the higher price.",
+      "probe": "Check -1, 0, 50 and 51. The invalid case should have no cost label."
+    },
+    "plan": [
+      "Read the usage and reject negative values with the prescribed error message.",
+      "For valid usage compute the base charge at 0.53 per unit.",
+      "If usage exceeds 50, add the surcharge on only the extra units.",
+      "Print the labeled charge with two fractional digits."
+    ]
+  },
+  "4_7_1": {
+    "title": "Add the odd numbers in a sequence",
+    "task": "Find the sum of the odd values in a sequence of positive integers.",
+    "input": "Space-separated positive integers on a line. A zero or negative integer stops processing immediately and is excluded from the data.",
+    "output": "Print the sum of all odd values before the first zero or negative number.",
+    "explanation": "Read one number at a time and check the stopping condition first. For a positive value, the test x%2 == 1 identifies odd numbers. Add only those numbers. The entire sequence need not be stored.",
+    "pitfall": "Ignore everything after the first nonpositive value. If there are no odd numbers, the initial sum of zero is the answer.",
+    "coach": {
+      "ask": "How do you distinguish the end marker from a number to be counted?",
+      "start": "Prepare a zero total and a loop controlled by a successful read.",
+      "method": "Check for a nonpositive number before testing parity. Add a value only when both tests allow it.",
+      "trace": "For 8, 7, 4, 3, 0, 5 the total stops at 10 before reaching 5.",
+      "probe": "Append odd numbers after a negative sentinel. The output should stay the same."
+    },
+    "plan": [
+      "Initialize the sum and prepare to read one integer at a time.",
+      "Stop if reading fails or the new number is nonpositive.",
+      "For each remaining number add it only if odd and then repeat the read.",
+      "After leaving the loop print the accumulated sum once."
+    ]
+  },
+  "4_7_2": {
+    "title": "Guess the number",
+    "task": "The player is trying to guess a positive integer no greater than 100. For a miss, print “Too big” or “Too small”. End the game as soon as the player guesses correctly. Use “Bingo!” for a first-try win, “Lucky You!” for a win on the second or third try, and “Good Guess!” for a later win within the limit N. If the player runs out of guesses or enters a negative number, print “Game Over” and stop.",
+    "input": "The first line gives the target and the maximum number of guesses N. Both are positive integers no greater than 100. A win after the third guess is possible only if N > 3. Each following line contains one guess. A negative number ends the input.",
+    "output": "Print each response on its own line. Stop immediately after a success message or Game Over.",
+    "explanation": "Number attempts from 1 through N. Test for a negative guess first and equality second. A successful guess prints its message and returns immediately. Print the comparison for each ordinary miss. Reaching the end without a success leads to one Game Over.",
+    "pitfall": "A correct guess on attempt N counts. Zero is a guess, not a negative sentinel. Avoid reading more input after success.",
+    "coach": {
+      "ask": "What are the three different reasons the game can stop?",
+      "start": "Save the target and attempt limit and start the first attempt at one.",
+      "method": "Separate early cancellation, a correct guess and an ordinary miss. Only the successful case needs a choice among three congratulatory messages.",
+      "trace": "With target 58 and four attempts, 70, 50, 56 and 58 give two low guesses after one high guess and then a fourth-attempt success.",
+      "probe": "Test success on the first and last permitted attempts, plus a negative first guess. Do not read an extra guess after the limit."
+    },
+    "plan": [
+      "Read the target and limit and start a bounded sequence of attempts.",
+      "Read a guess, checking for early termination before comparing it with the target.",
+      "On equality choose the success message by attempt number and finish. Otherwise give the directional hint and continue.",
+      "If the attempts end without success, print Game Over once."
+    ]
+  },
+  "4_7_3": {
+    "title": "Print digits from left to right",
+    "task": "Separate and print the decimal digits of a nonnegative integer, starting at the most significant digit.",
+    "input": "One nonnegative integer that fits in a long.",
+    "output": "Print the digits from most significant to least significant, with one space after every digit, including the last.",
+    "explanation": "Find the greatest decimal place value needed. Divide by that place value to obtain the leading digit, keep the remainder and reduce the place value by a factor of ten. For 105 the divisors 100, 10 and 1 yield 1, 0 and 5.",
+    "pitfall": "Start the place value at 1 to handle zero. Testing base <= n/10 before multiplication avoids overflowing base*10.",
+    "coach": {
+      "ask": "Which power of ten exposes the first digit without reversing the number?",
+      "start": "Read the nonnegative number and start the place value at one.",
+      "method": "Grow the divisor safely. Then repeatedly extract the leading digit, remove its contribution and shrink the divisor.",
+      "trace": "For 1002 the place values must expose 1, 0, 0 and 2. Continue even when the remaining value is small.",
+      "probe": "Test zero and trailing zeros. Check that a space follows the final digit too."
+    },
+    "plan": [
+      "Read the number and initialize a decimal place value of one.",
+      "Increase the place value by factors of ten while another factor fits the original number.",
+      "Print the digit selected by the current place value and one space, then keep the remainder.",
+      "Reduce the divisor by ten and continue through the units position before ending the line."
+    ]
+  },
+  "4_7_4": {
+    "title": "Count and sum the digits",
+    "task": "For a positive integer N, find its number of decimal digits and the sum of those digits.",
+    "input": "One positive integer N no greater than 10⁹ on one line.",
+    "output": "Print the digit count followed by the digit sum on one line, separated by one space.",
+    "explanation": "At each step take the remainder modulo 10 and add it to the sum. Divide the remaining integer by 10 to remove the digit, and increment the count. The number of iterations is the original digit count.",
+    "pitfall": "Zeroes inside or at the end of the number occupy positions too. Increment the count on every step even when the extracted digit is zero.",
+    "coach": {
+      "ask": "What two pieces of information do you update for every digit?",
+      "start": "Initialize a count and sum independently before extracting digits.",
+      "method": "Use the remainder for the new digit and integer division to shorten the working number.",
+      "trace": "The digits removed from 321 are 1, 2 and 3. After three steps their sum is 6.",
+      "probe": "Test a one-digit number and 1000. The latter has four digits with sum one."
+    },
+    "plan": [
+      "Read the positive integer and initialize two zero accumulators.",
+      "Obtain the units digit and add it to the digit sum.",
+      "Count that position and discard it by integer division, continuing while digits remain.",
+      "Print the count before the sum with a single separating space."
+    ]
+  },
+  "4_7_5": {
+    "title": "Find the smallest value",
+    "task": "Find the smallest number in the given sequence of integers.",
+    "input": "A positive integer N followed by N integers on a single line, separated by spaces.",
+    "output": "Print the smallest input value in this format.\nmin = <value>",
+    "explanation": "Use the first actual input value as the current minimum. Read and compare the remaining N−1 values one by one. After every comparison the saved number is the smallest value in the part already read.",
+    "pitfall": "Initializing the minimum to zero would fail on all-positive input. When N is one, the first value is already the answer.",
+    "coach": {
+      "ask": "What is a reliable initial candidate even if all values are positive?",
+      "start": "Read the count and the first data value separately.",
+      "method": "Use that first datum as the minimum. Replace it only when a smaller value arrives.",
+      "trace": "In -2, -123, 100, 0 the candidate changes to -123 and then stays there.",
+      "probe": "Test a single positive number and an increasing all-positive sequence."
+    },
+    "plan": [
+      "Read the positive count and one actual value.",
+      "Use that value to initialize the running minimum.",
+      "Read exactly N−1 more values, updating the minimum after each comparison.",
+      "Print the final candidate after the min label."
+    ]
+  },
+  "4_7_6": {
+    "title": "Sum powers of two",
+    "task": "Compute sum = 2¹ + 2² + 2³ + … + 2ⁿ. You may use pow to calculate powers.",
+    "input": "One positive integer n on one line, with n ≤ 10.",
+    "output": "Print the integer sum in this format.\nresult = <sum>",
+    "explanation": "Maintain term for the current power and sum for the running total. Start term at 2. Add the current term and then double it for the next iteration. The identity 2ⁿ⁺¹−2 provides an independent check.",
+    "pitfall": "Here the first term is already 2. Doubling it before the first addition would skip that power. C uses ^ for bitwise XOR.",
+    "coach": {
+      "ask": "What is the ratio of two neighboring powers?",
+      "start": "Initialize the current term to 2 and the total to zero.",
+      "method": "Repeat n times. Add the current term first and prepare the following term by doubling.",
+      "trace": "After three terms the total is 2 + 4 + 8 = 14.",
+      "probe": "Test n=1 for the starting term and n=10 to check the upper endpoint."
+    },
+    "plan": [
+      "Read n and set up the first power and an empty sum.",
+      "Begin a loop that handles exactly n terms.",
+      "Add the current power and then multiply it by two for the next iteration.",
+      "Print the integer total using the prescribed label."
+    ]
+  },
+  "4_7_7": {
+    "title": "Count and sum the primes in a range",
+    "task": "Find both the number of prime integers in the inclusive interval [M,N] and their sum.",
+    "input": "Two positive integers M and N on one line, with 1 ≤ M ≤ N ≤ 500.",
+    "output": "Print the prime count followed by the prime sum, separated by one space.",
+    "explanation": "Try divisors from 2 through the square root of each candidate. Any larger nontrivial factor has a paired factor no greater than the square root. Stop the divisor search as soon as one divides evenly.",
+    "pitfall": "One is not prime. Include the exact square root when it is an integer so 4 and 9 are rejected.",
+    "coach": {
+      "ask": "How far must you search for a factor before you can declare a number prime?",
+      "start": "Initialize the count and sum and exclude values below 2.",
+      "method": "For each candidate, look for a divisor d while d*d is at most the candidate. Reset the prime status for every candidate.",
+      "trace": "In [1,5], only 2, 3 and 5 qualify. The count is 3 and their sum is 10.",
+      "probe": "Try [1,1], [2,2] and [9,9]. With no matches both outputs must be zero."
+    },
+    "plan": [
+      "Read both endpoints and initialize the two totals.",
+      "Visit each candidate through the upper endpoint, skipping numbers below two.",
+      "Check for a divisor through the square root and update both totals only for primes.",
+      "Print the count and sum in that order."
+    ]
+  },
+  "4_7_8": {
+    "title": "Sum numbers made of repeated digits",
+    "task": "Given positive integers a and n, each at most 9, sum a + aa + aaa + … through the term consisting of n copies of the digit a.",
+    "input": "One line gives a followed by n.",
+    "output": "Print the sum in this format.\ns = <sum>",
+    "explanation": "Multiply the previous term by 10 to shift its digits left and add a in the new units position. For a=2 and n=3 the terms are 2, 22 and 222. Adding them gives 246.",
+    "pitfall": "Keep the current term separate from the running sum. The value multiplied by ten is the previous term.",
+    "coach": {
+      "ask": "How can you append one digit without converting the number into a string?",
+      "start": "Read the digit and term count and start both the term and total at zero.",
+      "method": "Build the next term with a decimal shift and one addition. Then add that new term to the sum.",
+      "trace": "For digit 2 the first three totals are 2, 24 and 246.",
+      "probe": "Check one term and the largest allowed length. Each new term should be added only once."
+    },
+    "plan": [
+      "Read a and n and prepare the two accumulators.",
+      "For each of n steps shift the previous term left by one decimal position.",
+      "Append a and add the completed term to the running sum.",
+      "Print the sum with the lowercase s label."
+    ]
+  },
+  "4_7_9": {
+    "title": "Make change with three denominations",
+    "task": "Exchange a sum for 5-fen, 2-fen and 1-fen coins. Use at least one coin of each kind. List every distinct combination and the total number of combinations.",
+    "input": "One amount x in fen, with 8 < x < 100.",
+    "output": "Use one line per combination. Sort by the number of 5-fen coins, then 2-fen coins, then 1-fen coins, all in descending order. The total on each line is the number of coins in that combination. Finish with the number of combinations.\nfen5:<A>, fen2:<B>, fen1:<C>, total:<A+B+C>\ncount = <combinations>",
+    "explanation": "Reserve at least 2+1 fen and enumerate the possible counts of 5-fen coins downward. From the remainder reserve at least 1 fen before enumerating 2-fen counts downward. The leftover amount uniquely determines the number of 1-fen coins.",
+    "pitfall": "total is the number of coins in one solution. count is the number of solutions. No denomination may have zero coins.",
+    "coach": {
+      "ask": "Once the first two counts are fixed, how many choices remain for the third?",
+      "start": "Derive the highest possible count of 5-fen coins after reserving the other denominations.",
+      "method": "Use two descending loops and compute the final count from the remaining amount. Track how many rows you print.",
+      "trace": "For 13 fen, using two 5-fen coins leaves 3 fen, enough for one 2-fen and one 1-fen coin.",
+      "probe": "For every row check 5A + 2B + C = x and confirm the final count equals the number of rows."
+    },
+    "plan": [
+      "Read x, clear the solution count and reserve one coin of each smaller denomination.",
+      "Enumerate positive 5-fen counts downward, then positive 2-fen counts that leave at least one fen.",
+      "Compute the unique 1-fen count, print all counts and their sum, and increment the solution count.",
+      "After both loops print the total number of combinations."
+    ]
+  },
+  "4_7_10": {
+    "title": "Find the GCD and LCM",
+    "task": "Find the greatest common divisor and least common multiple of two positive integers M and N.",
+    "input": "One line gives two positive integers M and N, neither exceeding 1000.",
+    "output": "Print the greatest common divisor followed by the least common multiple, separated by one space.",
+    "explanation": "The pair (a,b) has the same common divisors as (b,a%b). Once the remainder reaches zero, the last nonzero divisor is the greatest common divisor. Divide the product of the original inputs by this divisor to obtain the least common multiple.",
+    "pitfall": "Run the iteration on copies of the inputs. Dividing before multiplying reduces the size of intermediate results.",
+    "coach": {
+      "ask": "Which two original values do you still need after the remainder loop?",
+      "start": "Save M and N and copy them to a pair of working variables.",
+      "method": "While the second value is nonzero, compute the remainder before replacing the pair. Use the final divisor to derive the multiple.",
+      "trace": "If one input divides the other, the smaller is the greatest common divisor and the larger the least common multiple.",
+      "probe": "Test equal numbers, relatively prime inputs and the same pair in reverse order."
+    },
+    "plan": [
+      "Read and preserve the two positive inputs.",
+      "Update a working pair with the divisor and remainder until the remainder is zero.",
+      "Use the last nonzero divisor to divide one original input before multiplying by the other.",
+      "Print the divisor first and the common multiple second."
+    ]
+  },
+  "4_7_11": {
+    "title": "Sum an alternating series to a given tolerance",
+    "task": "Sum 1 − 1/4 + 1/7 − 1/10 + … through the first term whose absolute value is no greater than the given tolerance eps.",
+    "input": "One positive real number eps on one line.",
+    "output": "Print the partial sum to six decimal places. The result fits in a double.\nsum = <value>",
+    "explanation": "Start the denominator at 1 and increase it by 3 each time. Add the signed reciprocal before testing its positive magnitude against eps. This includes the first term that meets the stopping criterion.",
+    "pitfall": "Use ≤ so equality stops the loop. Testing a negative signed term directly against a positive tolerance would stop much too early.",
+    "coach": {
+      "ask": "Does the first term meeting the tolerance belong in the sum?",
+      "start": "Keep the magnitude, sign and total as separate quantities.",
+      "method": "Calculate the positive reciprocal, add it with the current sign and only then compare the magnitude to eps.",
+      "trace": "For eps=0.25 include 1 and −1/4. The required sum is 0.75 and no further term is needed.",
+      "probe": "Use a tolerance exactly equal to a term's magnitude. Very small tolerances can require many iterations."
+    },
+    "plan": [
+      "Read the tolerance and initialize a positive sign, denominator one and total zero.",
+      "Calculate the positive magnitude and add the signed term to the total.",
+      "Stop when the magnitude is at most eps. Otherwise flip the sign, increase the denominator by three and repeat.",
+      "Print the labeled sum to six decimal places."
+    ]
+  },
+  "4_7_12": {
+    "title": "Sum a sequence of fractions",
+    "task": "Sum the first N fractions in the series 2/1 + 3/2 + 5/3 + 8/5 + … . To get the next fraction, add the current numerator and denominator to form the new numerator. Use the current numerator as the new denominator.",
+    "input": "One positive integer N on one line.",
+    "output": "Print the partial sum on one line with two decimal places. The result fits in double.",
+    "explanation": "If the current ratio is r=a/b, the next ratio is (a+b)/a = 1+1/r. Start at r=2, add each ratio and update it for the next iteration. This avoids overflowing rapidly growing separate numerators and denominators.",
+    "pitfall": "Accumulate the current ratio before replacing it. At N=1 only 2/1 belongs in the result, so print 2.00.",
+    "coach": {
+      "ask": "Can the next fraction be expressed directly in terms of the preceding ratio?",
+      "start": "Write the first pair as a=2, b=1 and derive the second pair on paper.",
+      "method": "Divide the numerator and denominator of (a+b)/a by a to get 1+1/r. Keep r as a double.",
+      "trace": "The first two terms are 2 and 1.5. Their partial sum is 3.50.",
+      "probe": "Test N=1 and N=2, then verify the new ratio starts with the expected third fraction 5/3."
+    },
+    "plan": [
+      "Read the term count and initialize the first ratio to 2 and total to zero.",
+      "Add the current ratio once in the current iteration.",
+      "Replace the ratio by one plus its reciprocal and continue until N terms have been included.",
+      "Print the partial sum with two fractional digits."
+    ]
+  },
+  "4_7_13": {
+    "title": "Approximate e",
+    "task": "Use the series 1 + 1/1! + 1/2! + … + 1/n! + … to approximate e. For a nonnegative integer n, sum its first n+1 terms.",
+    "input": "One nonnegative integer n on one line, with n ≤ 1000.",
+    "output": "Print the partial sum on one line with eight decimal places.",
+    "explanation": "Term zero equals 1. Each later term equals the previous term divided by its new index i. Maintaining term = 1/i! directly avoids storing the very large factorial itself. Add the newly updated term to the sum each time.",
+    "pitfall": "At n=0 the answer is 1.00000000. The initial sum already includes 1/0!, so only n further iterations are needed.",
+    "coach": {
+      "ask": "Which term is already present before the first loop iteration?",
+      "start": "Initialize both the first term and the partial sum to floating-point one.",
+      "method": "At step i, divide the previous term by i before adding it. Start i at 1.",
+      "trace": "With n=2 the sum is 1 + 1 + 0.5 = 2.5. No multiplication of large factorials is necessary.",
+      "probe": "Check n=0 and n=1000. Verify that the output has eight digits after the decimal point."
+    },
+    "plan": [
+      "Read n and include the zeroth term in the starting sum.",
+      "Run through the positive indices from one to n inclusive.",
+      "For each index divide the previous reciprocal factorial by that index and add the new term.",
+      "Print the completed approximation to eight decimal places."
+    ]
+  },
+  "4_7_14": {
+    "title": "Print an inverted triangle of letters",
+    "task": "Print an inverted triangular array with n rows. Use consecutive uppercase English letters starting with A.",
+    "input": "One positive integer n, with 1 ≤ n < 7.",
+    "output": "Print n letters in the first row and one fewer per row until a single letter remains. Continue the alphabet across line breaks. Include one space after every letter, even at the end of a row.",
+    "explanation": "Let the row length decrease from n to 1. For each position print the current letter and a space, then advance to the next letter. Initialize the letter only once before the outer loop.",
+    "pitfall": "A new row continues where the previous row stopped. Include one space between the last letter of each row and its newline.",
+    "coach": {
+      "ask": "Which variable must keep its value across row boundaries?",
+      "start": "Set the first letter before starting the row loop.",
+      "method": "Use the row length for the inner loop. Advance the letter after every character and reduce the row length after every newline.",
+      "trace": "For n=4 the first row ends at D. The next row begins with E and the final row contains J.",
+      "probe": "Check n=1 for the required trailing space and n=6 for uninterrupted letter order."
+    },
+    "plan": [
+      "Read n and initialize one shared current letter to A.",
+      "Choose the row length starting at n and decreasing to one.",
+      "For each position write the current letter and a space, then advance the letter.",
+      "End each completed row with one newline and continue without resetting the letter."
+    ]
+  },
+  "4_7_15": {
+    "title": "Approximate eˣ with a power series",
+    "task": "Use eˣ = 1 + x + x²/2! + x³/3! + … + xᵏ/k! + … to approximate eˣ. Sum through the first term whose absolute value is strictly less than 0.00001.",
+    "input": "One real number x on one line, with 0 ≤ x ≤ 5.",
+    "output": "Print the required partial sum on one line with four decimal places.",
+    "explanation": "Each term equals its predecessor multiplied by x/k. Start with term and sum both equal to 1. Update and add each new term using one multiplication and one division. This avoids computing powers and factorials independently.",
+    "pitfall": "Equality with 0.00001 requires another iteration. The first term strictly below the threshold must still be added.",
+    "coach": {
+      "ask": "Which quantity should you compare with the threshold, the current term or the entire sum?",
+      "start": "Place the constant term 1 into the initial sum.",
+      "method": "For index k starting at one, update the term by multiplying by x and dividing by k. Add it before deciding whether to stop.",
+      "trace": "When x is zero, the constant survives and the next term is zero. The answer is 1.0000.",
+      "probe": "Check the strict inequality and that a small final term is included once."
+    },
+    "plan": [
+      "Read x and initialize both the term and total to the constant one.",
+      "Compute the next term from its predecessor using the current positive index.",
+      "Add that term and continue with the next index while its magnitude is at least the threshold.",
+      "Print the approximation with four decimal places."
+    ]
+  },
+  "4_7_16": {
+    "title": "When will the rabbit population reach N?",
+    "task": "A rabbit pair produces one new pair every month from its third month onward. Each new pair follows the same rule and no rabbits die. Starting with one newborn pair in month 1, find the first month with at least N pairs.",
+    "input": "One positive integer N no greater than 10000.",
+    "output": "Print the first month when the number of pairs reaches or exceeds N.",
+    "explanation": "The current population includes all pairs from last month plus newborns. The number of newborns equals the population two months earlier. Start with 1, 1, followed by 2, 3, 5, 8 and so on. Advance consecutive values until the target is reached.",
+    "pitfall": "Stop on reaching or passing N, since the count can jump over the target. The answer for N=1 is month 1.",
+    "coach": {
+      "ask": "How many of last month's pairs are old enough to produce offspring now?",
+      "start": "Write the populations for months one and two and handle the earliest possible success.",
+      "method": "Maintain the last two population counts and a month number. Add the counts to get the next population.",
+      "trace": "The first two months both have one pair. At month 8 there are 21 pairs and at month 9 there are 34.",
+      "probe": "Try N=1 and N=30. The latter requires the first month above a target that is never reached exactly."
+    },
+    "plan": [
+      "Read N and check whether the first newborn pair already reaches it.",
+      "Set up the counts for the first two months if more growth is needed.",
+      "Draw a short table of months and counts to check each update.",
+      "Add the previous two counts, advance the month and shift the saved pair until the target is met.",
+      "Print the first qualifying month number."
+    ]
+  },
+  "4_7_17": {
+    "title": "Find three-digit Armstrong numbers",
+    "task": "List all three-digit Armstrong numbers in the closed interval [M,N]. Such a number equals the sum of the cubes of its units, tens and hundreds digits.",
+    "input": "Two positive integers M and N on one line. A valid range satisfies 100 ≤ M ≤ N ≤ 999.",
+    "output": "Print one matching number per line, in ascending order. A valid range with no matches produces no output. For invalid bounds, print “Invalid Value.” including the final period.",
+    "explanation": "Validate the whole interval first. For each candidate extract the hundreds, tens and units digits. Cube each digit by multiplying three copies and compare the sum with the original candidate. Print a number only on equality.",
+    "pitfall": "A valid range with no matching numbers must be silent. The error message for invalid input ends in a period.",
+    "coach": {
+      "ask": "How can you take out all three digits without losing the original candidate?",
+      "start": "Check the order and range of M and N before entering the loop.",
+      "method": "Use integer division and remainders to separate digits, then multiply three copies of each digit.",
+      "trace": "For 153, the cubes sum to 1 + 125 + 27 = 153. The equality can occur at an endpoint.",
+      "probe": "Try a single matching number, an empty result and reversed endpoints. Their outputs are different."
+    },
+    "plan": [
+      "Read the endpoints and reject any invalid three-digit interval.",
+      "Visit every integer from M through N, retaining its original value.",
+      "Extract all three digits and compare the sum of their cubes to that retained value.",
+      "Print each match immediately and leave a valid no-match range silent."
+    ]
+  },
+  "5_6_1": {
+    "title": "Find the distance between two points",
+    "task": "Implement dist. Given two points (x₁,y₁) and (x₂,y₂) in the plane, return the distance between them.",
+    "input": "The test driver reads four real numbers in the order x1, y1, x2, y2 and passes them to dist.",
+    "output": "Return the distance as a double without rounding it. The test driver prints “dist = ” followed by your result to two decimal places.",
+    "explanation": "The horizontal displacement is x2−x1 and the vertical displacement is y2−y1. They form the legs of a right triangle. Its hypotenuse is the distance. The math.h function hypot computes this length while avoiding unnecessary overflow or underflow in the intermediate squares.",
+    "pitfall": "Only return the distance. Printing inside the function would duplicate the driver's output.",
+    "coach": {
+      "ask": "Which two differences give the legs of a right triangle?",
+      "start": "Keep both coordinate differences in double precision.",
+      "method": "Calculate the length from the horizontal and vertical differences. The driver already includes math.h.",
+      "trace": "Interchanging the endpoints should preserve the distance. Identical endpoints have distance zero.",
+      "probe": "Check the origin and (3,4). The returned distance should be 5 and the driver should show 5.00."
+    },
+    "plan": [
+      "Define dist with the exact four double parameters and double return type.",
+      "Calculate the horizontal and vertical coordinate differences.",
+      "Combine the two displacements with the Pythagorean formula or hypot.",
+      "Return the unrounded result and leave display formatting to the driver."
+    ]
+  },
+  "5_6_2": {
+    "title": "Write a sign function",
+    "task": "Implement sign(x). Return 1 for positive x, 0 for zero and −1 for negative x.",
+    "input": "The driver reads an integer x.",
+    "output": "Return the sign as an int. The test driver prints the input and your result in the form sign(x) = value.",
+    "explanation": "C comparisons give 1 for true and 0 for false. The expression (x>0)−(x<0) gives 1−0 for a positive number, 0−1 for a negative number and 0−0 for zero.",
+    "pitfall": "Use direct comparisons to avoid division by zero or taking the absolute value of the smallest negative integer.",
+    "coach": {
+      "ask": "How many possible answers can the function return?",
+      "start": "Start with the required one-argument definition. The input is already in x.",
+      "method": "Use three explicit cases or subtract the results of two opposite comparisons.",
+      "trace": "For a negative argument only the second comparison is true. For zero neither is true.",
+      "probe": "Ensure every possible path returns a value. Leave all output to main."
+    },
+    "plan": [
+      "Define sign with an int argument and an int result.",
+      "Handle positive inputs and zero, returning 1 and 0 respectively.",
+      "Return the chosen value without reading or printing anything."
+    ]
+  },
+  "5_6_3": {
+    "title": "Calculate 1! + 2! + … + 10!",
+    "task": "Implement fact for a nonnegative integer n no greater than 10. The driver uses it to compute 1! + 2! + … + 10!.",
+    "input": "The course’s test driver takes no input. It calls fact once for each integer from 1 to 10.",
+    "output": "Return the factorial of the argument as a double. The test driver prints the sum to six decimal places.\n1!+2!+...+10! = <sum>",
+    "explanation": "Start the product at 1 and multiply by each integer from 2 through n. When n is zero or one, the loop does not run and the empty product remains 1.",
+    "pitfall": "Return a single factorial from each call. The driver already adds the terms. Full local judging also checks 0!, 1!, 5! and 10! individually.",
+    "coach": {
+      "ask": "Which part of the sum does a single function call own?",
+      "start": "Define fact and start a fresh product of one inside it.",
+      "method": "Multiply the product by every integer from two through the supplied n. Return the product as a double.",
+      "trace": "Both 0! and 1! equal 1. For 5 the successive products end at 120.",
+      "probe": "Make sure the function works independently for each argument and never prints or accumulates across calls."
+    },
+    "plan": [
+      "Use the specified signature for a single factorial calculation.",
+      "Initialize the product to one so the zero and one cases work automatically.",
+      "Multiply by the successive factors from two through n.",
+      "Return one factorial to the caller without printing it.",
+      "Try successive calls for 0, 1 and 3. Results of 1, 1 and 6 confirm the accumulator starts fresh."
+    ]
+  },
+  "5_6_4": {
+    "title": "Is this a perfect square?",
+    "task": "Write IsSquare to determine whether an integer is a perfect square. The original problem refers to values in the range of long, but the given function takes an int. Follow the prototype.",
+    "input": "The driver reads one int and passes it to IsSquare.",
+    "output": "Return 1 if an integer k exists with k² = n, or 0 otherwise. The driver prints YES or NO accordingly.",
+    "explanation": "Reject negative input first. For a nonnegative argument take the integer part of its square root. Multiply that candidate by itself and compare the product with the original integer. Equality certifies a perfect square.",
+    "pitfall": "Both zero and one are perfect squares. Preserve the uppercase I and S in IsSquare.",
+    "coach": {
+      "ask": "Which values can you rule out before calling sqrt?",
+      "start": "Start with a negative-input guard and return the required false value there.",
+      "method": "For a nonnegative input find the integer square-root candidate and verify its square exactly.",
+      "trace": "For 24, 25 and 26, only the middle value equals the square of an integer.",
+      "probe": "Try 0, 1, a negative input and the neighbors of a large square. Return a number instead of printing YES or NO."
+    },
+    "plan": [
+      "Define the exact IsSquare interface and reject negative arguments.",
+      "Take the square root of the remaining nonnegative number.",
+      "Convert the root to an integer candidate and square that candidate.",
+      "Return one for exact equality with n and zero for a mismatch."
+    ]
+  },
+  "5_6_5": {
+    "title": "Use a helper function to sum primes",
+    "task": "Write two functions. The first, prime(p), returns 1 if p is prime and 0 otherwise. The second, PrimeSum(m,n), must call prime to find the sum of all primes from m through n, inclusive. Assume m ≤ n. Remember that 1 is not prime and 2 is.",
+    "input": "The driver reads integers m and n. The lower endpoint can be negative.",
+    "output": "Return the results to the test driver. It prints each prime followed by a space and then the total, as shown in the sample.",
+    "explanation": "Exclude numbers below 2. Try divisors through the square root and return 0 on the first exact division. If no divisor is found, return 1. PrimeSum traverses the inclusive interval and adds a candidate only when the helper reports success.",
+    "pitfall": "Print nothing inside prime. The driver first calls it while listing the primes, then calls PrimeSum for the sum.",
+    "coach": {
+      "ask": "Can you test a single candidate correctly before writing the outer summation?",
+      "start": "Write prime first, handling inputs below two immediately.",
+      "method": "Test potential divisors while d <= p/d to avoid squaring a large d. Reuse this helper in the closed-interval loop.",
+      "trace": "When both endpoints equal 2, exactly one candidate passes and the sum is 2.",
+      "probe": "Try negative values through 1, a lone prime and a square such as 9. The driver alone should print the list."
+    },
+    "plan": [
+      "Define prime and return false for every integer below two.",
+      "Check for a divisor through the square root and return the single-number verdict.",
+      "Define PrimeSum and visit each integer from m through n, calling prime on it.",
+      "Accumulate only successful candidates and return the completed sum to the driver."
+    ]
+  },
+  "5_6_6": {
+    "title": "Find the greatest common divisor",
+    "task": "Implement gcd to find the greatest common divisor of two positive integers.",
+    "input": "The driver reads positive integers x and y.",
+    "output": "Return the greatest common divisor. The driver prints the integer on its own line.",
+    "explanation": "If x=qy+r, every common divisor of x and y divides r, and every common divisor of y and r divides x. Repeatedly replace (x,y) with (y,r). When y reaches zero the answer is x.",
+    "pitfall": "Save the remainder before overwriting x. Never evaluate % when the divisor is zero.",
+    "coach": {
+      "ask": "Why can a large number be replaced by its remainder without changing the common divisors?",
+      "start": "Use the supplied arguments as the working pair.",
+      "method": "While y is nonzero, save x%y, shift y into x and put the remainder into y.",
+      "trace": "For 32 and 72 the successive nonzero divisors lead to 8. Reversing the input gives the same answer.",
+      "probe": "Test equal numbers and a pair in which one divides the other. No remainder operation should use zero."
+    },
+    "plan": [
+      "Define gcd with the supplied integer arguments.",
+      "Check that the second working value is nonzero before computing a remainder.",
+      "Save that remainder and replace the pair with the old divisor and the remainder, repeating the test.",
+      "Return the first value when the second reaches zero.",
+      "Swap the arguments and verify that the result stays the same."
+    ]
+  },
+  "5_6_7": {
+    "title": "Count occurrences of a digit",
+    "task": "Write CountDigit to count occurrences of a decimal digit in an integer. The digit is between 0 and 9. Although the problem mentions the range of long, the supplied prototype uses int for both parameters.",
+    "input": "The driver reads number followed by digit.",
+    "output": "Return the count. The test driver prints the digit, original number and result in this order.\nNumber of digit <digit> in <number>: <count>",
+    "explanation": "Use a do-while loop to process at least one digit. Take the remainder modulo 10. Make just this remainder nonnegative before comparing it with digit. Divide the working number by 10 to drop the processed digit. The minus sign contributes nothing.",
+    "pitfall": "Negating the most negative integer can overflow. The remainder is between −9 and 9 and is safe to negate. The integer 0 contains one zero.",
+    "coach": {
+      "ask": "What is the digit count when the entire input number is zero?",
+      "start": "Initialize a counter and choose a loop that always handles the units position once.",
+      "method": "Use the magnitude of the small remainder for each comparison. Integer division by ten moves a negative working value toward zero too.",
+      "trace": "For −21252, the digits from the right are 2, 5, 2, 1 and 2. Three of them match 2.",
+      "probe": "Test number=0 with digit=0, plus a negative number and a digit that never appears."
+    },
+    "plan": [
+      "Define CountDigit with the prescribed capitalization and clear its counter.",
+      "Extract the last digit at least once, taking the magnitude of only the remainder.",
+      "Count a match and divide the working number by ten, repeating while digits remain.",
+      "Return the final count without changing or printing the caller's original number."
+    ]
+  },
+  "5_6_8": {
+    "title": "Return the larger integer",
+    "task": "Implement max to return the larger of two integers.",
+    "input": "The driver reads integers a and b.",
+    "output": "Return the larger value. The driver prints max = value.",
+    "explanation": "Compare a and b directly. Return a when it is greater and b otherwise. If they are equal, either one has the desired value.",
+    "pitfall": "Avoid testing the sign of a−b. That subtraction can overflow when the operands have opposite signs and large magnitudes.",
+    "coach": {
+      "ask": "What should the function return when the inputs are equal?",
+      "start": "Use the two supplied parameters as your operands.",
+      "method": "Choose between the arguments with a comparison followed by a return or with the conditional operator.",
+      "trace": "For −5 and 8, select 8. For two copies of −5, both choices give −5.",
+      "probe": "Check negative inputs and equal values. There is no need to read or print anything."
+    },
+    "plan": [
+      "Define max to accept and return integers.",
+      "Compare a and b and keep the larger one. Either value works in a tie.",
+      "Return the value and check a negative pair and a tie."
+    ]
+  },
+  "5_6_9": {
+    "title": "Sum the integers from m to n",
+    "task": "Implement sum to add every integer from m through n, including both endpoints. The inputs satisfy m < n.",
+    "input": "The driver reads two integers m and n.",
+    "output": "Return the interval sum as an int. The driver prints sum = value.",
+    "explanation": "There are n−m+1 terms in this arithmetic progression. The sum of the endpoints is m+n. Compute (m+n) × (n−m+1) / 2 using long long for the intermediate arithmetic and return the required result type.",
+    "pitfall": "Dividing an odd factor by two too early loses half a unit. Multiply before dividing. The returned sum must fit the int interface.",
+    "coach": {
+      "ask": "How many integers lie between the two endpoints when both count?",
+      "start": "Write the number of terms and the sum of the endpoints as separate expressions.",
+      "method": "Widen the operands before adding or subtracting. Multiply the term count by the endpoint sum and divide by two.",
+      "trace": "From −5 through 8 there are 14 terms. The endpoint sum is 3, giving 21.",
+      "probe": "Try adjacent endpoints and an interval crossing zero. Check that both endpoints contribute."
+    },
+    "plan": [
+      "Define sum with m and n as integer parameters.",
+      "Count the inclusive terms in a wide integer type.",
+      "Combine the endpoint sum with the term count, dividing the product by two.",
+      "Return the interval total using the specified int result type."
+    ]
+  },
+  "5_6_10": {
+    "title": "Print a pyramid of characters",
+    "task": "Write CharPyramid to print a pyramid of n rows using the character ch. The height n is between 1 and 9, inclusive.",
+    "input": "The driver reads n and then one non-whitespace character ch.",
+    "output": "Number the rows from 1 to n. Row i starts with n−i spaces. Print ch followed by one space i times, then end the line. Keep the space after the last character.",
+    "explanation": "Every additional copy of the character and its space adds two columns, so the left indentation decreases by one per row. Use separate inner loops for the indentation and the character pairs, then finish the row.",
+    "pitfall": "Both the leading indentation and trailing space matter. Use the supplied ch, since G is only the sample character.",
+    "coach": {
+      "ask": "How do the leading spaces change as the number of characters increases?",
+      "start": "Write the void function with the exact parameter order. Use row numbers starting at one.",
+      "method": "For each row output its leading spaces first, then repeat the character-space pair. Finish with a single newline.",
+      "trace": "For four rows, the indentation lengths are 3, 2, 1 and 0. The character counts are 1, 2, 3 and 4.",
+      "probe": "Inspect both the first and final rows, including the space before each newline."
+    },
+    "plan": [
+      "Define CharPyramid and start the outer loop at row one.",
+      "For the current row write the required n−i leading spaces.",
+      "Write i pairs, each consisting of the supplied character and one space.",
+      "End the row with a newline and advance until all n rows have been printed."
+    ]
+  },
+  "5_6_11": {
+    "title": "Count permutations",
+    "task": "Write a factorial function named fact. The test driver uses it to calculate how many ordered arrangements of m items you can choose from n distinct items. It uses P(n,m) = n! / (n−m)!, where 0 < m ≤ n.",
+    "input": "The test driver reads m first, then n. It passes a single nonnegative integer to each call to fact.",
+    "output": "Return the factorial of the argument. For valid input the test driver prints “result = ” followed by the number of arrangements, with no decimal places.",
+    "explanation": "The driver calls fact for n and again for n−m. Write a single factorial calculation that works independently each time. For input 2 14, the quotient 14!/12! simplifies to 14 × 13 = 182.",
+    "pitfall": "When m=n the denominator is 0!, which equals 1. Never start the product at zero. Even a double has a finite numerical range.",
+    "coach": {
+      "ask": "What argument does the second factorial call receive when m equals n?",
+      "start": "Implement the one-argument helper and initialize its product to one.",
+      "method": "Multiply through the supplied integer with a fresh accumulator each time. The caller performs the division.",
+      "trace": "For m=2 and n=14, cancel 12! to see the two remaining factors.",
+      "probe": "Check a selection of all elements, which makes the second call fact(0)."
+    },
+    "plan": [
+      "Match the double fact(int n) interface used by the driver.",
+      "Initialize one local product for this call, including the empty product case.",
+      "Multiply by every required positive factor through n.",
+      "Call the function twice with different arguments and verify that the product is local.",
+      "Return this factorial and leave the quotient and output to the driver."
+    ]
+  },
+  "5_6_12": {
+    "title": "Reverse an integer",
+    "task": "Implement reverse to return the decimal digits of number in reverse order. Preserve its sign and omit leading zeros in the reversed result.",
+    "input": "The driver reads one integer.",
+    "output": "Return the reversed value as an int. The driver prints it directly. For example, −12340 becomes −4321.",
+    "explanation": "Extract number%10, append it to the developing result by a decimal shift and divide number by ten. C17 signed division truncates toward zero. The signed remainders naturally preserve a negative sign in the reversed result.",
+    "pitfall": "Use a wider temporary to avoid premature overflow when multiplying by ten. The final answer still needs to fit int. Reversing zero gives zero.",
+    "coach": {
+      "ask": "What happens to a trailing zero when it becomes the first digit you process?",
+      "start": "Initialize the reversed result to zero. Keep the argument as your working number.",
+      "method": "On every step multiply the current result by ten, add the signed remainder and shorten the input by integer division.",
+      "trace": "For −12340 the first remainder is zero, then −4, −3, −2 and −1 extend the result to −4321.",
+      "probe": "Test zero, a negative number ending in zero and a number with a zero in the middle."
+    },
+    "plan": [
+      "Define reverse with an integer argument and prepare a wide zero accumulator.",
+      "Take the signed last digit and append it to the result by multiplying the result by ten first.",
+      "Discard the processed digit from the argument and repeat while digits remain.",
+      "Return the reversed integer with its original sign and no leading zeros."
+    ]
+  },
+  "5_6_13": {
+    "title": "List Fibonacci numbers in a range",
+    "task": "Write fib to return the nth Fibonacci number. Then use it in PrintFN to list the terms whose values fall in the closed interval [m,n]. Start with 1, 1. Each subsequent term is the sum of the preceding two. Assume 0 < m ≤ n ≤ 10000.",
+    "input": "The test driver reads m, n and t. It calls fib(t) for the term at index t, then calls PrintFN(m,n) for the range of values.",
+    "output": "The test driver prints fib(t) = value on the first line. On the next line PrintFN must separate matching values with one space, with no trailing space. If there are no matches, print “No Fibonacci number”.",
+    "explanation": "Use two adjacent values to advance to a requested index. In PrintFN call fib for successive indices starting at 1. Stop at the first value greater than n. Track whether any result has been written to decide when a separator is needed.",
+    "pitfall": "Select by value, not by index. Following the stated sequence, the local tests retain both occurrences of 1 when the interval contains 1.",
+    "coach": {
+      "ask": "Which parameter is a term index, and which pair of arguments are value bounds?",
+      "start": "Get fib working for its first two positions before writing the output function.",
+      "method": "Generate terms in order. Skip values below m, print values through n and stop at the first larger value.",
+      "trace": "In [20,100] the accepted terms start at 21 and end at 89. The next term exceeds the limit.",
+      "probe": "Check [1,1] for the repeated 1, an interval containing no terms and a final line without a trailing space."
+    },
+    "plan": [
+      "Implement fib with the specified starting values and consecutive-term updates.",
+      "Check the first four terms from fib, including both copies of 1.",
+      "Define PrintFN and request terms from the first position onward.",
+      "Stop above the upper value bound and print qualifying terms with separators only between them.",
+      "If no value was printed, emit the fallback text, then finish the line.",
+      "Try an interval with no matching terms to verify the fallback message."
+    ]
+  },
+  "5_6_14": {
+    "title": "Build and sum repeated-digit numbers",
+    "task": "For positive integers a and n no greater than 9, implement fn to return the integer made of n copies of a. Implement SumA to return the sum of the first n terms of a + aa + aaa + … .",
+    "input": "The driver reads a and n.",
+    "output": "The driver prints fn(a, n) = term on the first line and s = sum on the second, using the supplied numbers and your return values.",
+    "explanation": "To append a digit, multiply the number already built by ten and add a. Let fn perform this construction for a requested length. In SumA call fn for lengths 1 through n and add the results. The small bound of nine makes this reuse inexpensive.",
+    "pitfall": "Return integers from both functions. The final term and the sum are different results. Keep the capital letters in SumA.",
+    "coach": {
+      "ask": "Which helper constructs one number, and which helper uses all lengths?",
+      "start": "First make fn work for one digit and two digits.",
+      "method": "Build the desired length by repeated decimal shifts. Use a separate running sum in SumA for the results of the calls.",
+      "trace": "With a=2 and n=3 the final term is 222 but the sum is 246.",
+      "probe": "For n=1 both values agree. For n=2 the sum must include the one-digit term too."
+    },
+    "plan": [
+      "Define fn and start its number at zero.",
+      "Append the supplied digit n times and return the resulting integer.",
+      "Test a two-digit term before building the sum. The term function must return only one value.",
+      "Define SumA with a separate total and call fn for each length from one through n.",
+      "Add the returned terms and return their sum without printing."
+    ]
+  },
+  "5_6_15": {
+    "title": "Find narcissistic numbers in an open interval",
+    "task": "A positive N-digit number with N ≥ 3 is narcissistic if it equals the sum of the Nth powers of its digits. For example, 153 = 1³ + 5³ + 3³. Implement narcissistic and use PrintN to list all such numbers in the open interval (m,n), in ascending order.",
+    "input": "The driver reads m and n, with 100 ≤ m ≤ n ≤ 10000.",
+    "output": "Return 1 from narcissistic for a match and 0 otherwise. In PrintN, print each interior match on a separate line. The driver checks both endpoints separately and appends “ is a narcissistic number” to each endpoint that qualifies.",
+    "explanation": "Count the digits using a copy of the number. Use a second copy to extract each digit, raise it to the digit count by integer multiplication, and accumulate the powers. Compare the sum with the original. PrintN visits only m+1 through n−1.",
+    "pitfall": "A four-digit candidate needs fourth powers. The driver already handles both endpoints, so never print those from PrintN.",
+    "coach": {
+      "ask": "Is the exponent fixed at three for all candidates?",
+      "start": "Reject values shorter than three digits and determine the actual length of the current candidate.",
+      "method": "Use copies when counting and extracting digits. Reinitialize the power calculation for each separate digit.",
+      "trace": "For 153 the exponent is 3. For 1634 the digits must each be raised to the fourth power.",
+      "probe": "Put a matching number at each end of the input. Only the driver's special messages should refer to the endpoints."
+    },
+    "plan": [
+      "Define the test function and count the digits while preserving the argument.",
+      "Raise each digit to that count, sum the powers and return the equality test.",
+      "Test the predicate with one matching and one nonmatching number.",
+      "Define PrintN with a loop starting just above m and stopping before n.",
+      "Call the test function on each interior number and print only the matches.",
+      "Place a matching number at an endpoint to make sure the listing excludes it."
+    ]
+  },
+  "5_7_1": {
+    "title": "Approximate π",
+    "task": "Approximate π using the following series until the last included term is less than the tolerance eps.\nπ/2 = 1 + 1!/3 + 2!/(3×5) + 3!/(3×5×7) + … + i!/[3×5×…×(2i+1)] + …",
+    "input": "One positive tolerance eps. You can read scientific notation with scanf(\"%le\", &eps).",
+    "output": "Print your approximation to five decimal places.\nPI = <value>",
+    "explanation": "Start with term zero equal to 1. Relative to its predecessor, term i has one extra factor i in the numerator and 2i+1 in the denominator. Update the term with their floating-point ratio and include it before checking the stopping condition. Double the final sum.",
+    "pitfall": "The series approximates half of π. Replacing it with a library constant would remove the specified dependence on eps.",
+    "coach": {
+      "ask": "What factor changes term i−1 into term i?",
+      "start": "Read a positive tolerance and include the initial one in both the term and the sum.",
+      "method": "While the current term is at least eps, build the next term by multiplying by i/(2i+1) in floating point and add it.",
+      "trace": "The first three terms are 1, 1/3 and 2/15. Their sum still estimates just half of π.",
+      "probe": "Test the sample tolerance and make sure the first term below the threshold is included before doubling."
+    },
+    "plan": [
+      "Read eps and put the zeroth term into the initial sum.",
+      "Start the next index at one and derive the new term from the previous term using real division.",
+      "Add each term and continue until the latest included term is strictly below eps.",
+      "Multiply the sum by two and print the labeled result with five decimal places."
+    ]
+  },
+  "6_7_1": {
+    "title": "Find the first occurrence of an integer",
+    "task": "Search for X among N input integers. If found, print its zero-based position. Otherwise print Not Found.",
+    "input": "The first line contains two positive integers, N and X, where N ≤ 20. The second line contains N space-separated integers. All values fit in a long.",
+    "output": "Print the zero-based index of X, or “Not Found” if X is absent.",
+    "explanation": "Start with −1 to mean no match. Compare the elements from index zero upward and keep the first matching index. If no match was stored, print the required message.",
+    "pitfall": "Zero is a valid index, so a plain if(index) is unsuitable. For duplicates the local judge expects the first occurrence.",
+    "coach": {
+      "ask": "What sentinel can never be a valid array index?",
+      "start": "Read the number of elements and target. Set the saved position to −1.",
+      "method": "Visit indices in increasing order. Once you have a successful index, do not overwrite it with a later one.",
+      "trace": "For target 7 in 3, 5, 7, 1, 9 the first match has index 2.",
+      "probe": "Test a match at index zero, two copies of the target and no match."
+    },
+    "plan": [
+      "Read N and X and initialize a missing-position marker.",
+      "Visit each input element with a zero-based index.",
+      "Store the first position whose value equals X, keeping it unchanged afterward.",
+      "Print that position if present, or the exact Not Found message."
+    ]
+  },
+  "6_7_2": {
+    "title": "Reverse an array in place",
+    "task": "Store n integers in an array, reverse their positions in the array, then print its elements in forward order.",
+    "input": "The first line contains n, 1 ≤ n ≤ 10. The second line gives n space-separated integers.",
+    "output": "Print the n reversed integers on one line with one space between neighbors and no trailing space.",
+    "explanation": "Exchange a[i] and a[n−1−i] starting at the two ends. Each swap puts two elements in their final positions, so n/2 swaps using integer division suffice. The center of an odd-length array remains in place.",
+    "pitfall": "Once the array has been reversed, print it forward. A second reversal during output would restore the input order.",
+    "coach": {
+      "ask": "Which position mirrors index i across the center of the array?",
+      "start": "Read all elements into an array before moving any of them.",
+      "method": "Swap symmetric pairs with a temporary. Stop as soon as the unprocessed region has fewer than two elements.",
+      "trace": "With five items, swap positions 0 and 4, then 1 and 3. Leave position 2 untouched.",
+      "probe": "Try a singleton, an odd length and an even length. Verify that every pair is swapped only once."
+    },
+    "plan": [
+      "Read n and store its n integers in their original order.",
+      "Mark the first and last occupied positions as the initial pair.",
+      "Exchange the pair and move inward until all symmetric pairs have been handled.",
+      "Walk forward through the changed array, printing spaces only between elements."
+    ]
+  },
+  "6_7_3": {
+    "title": "Find the maximum and its first index",
+    "task": "Find the largest of n integers and the smallest zero-based index where that value occurs.",
+    "input": "The first line contains n with 1 < n ≤ 10. The second line gives n space-separated integers.",
+    "output": "Print the maximum value and its first index on one line with a space between them.",
+    "explanation": "Start with the first value as the maximum and zero as its position. Later, update both pieces of information only for a strictly greater number. Keeping the previous position on equality preserves the earliest occurrence.",
+    "pitfall": "A greater-than-or-equal comparison would keep the last matching position. A starting maximum of zero would fail on all-negative input.",
+    "coach": {
+      "ask": "If a later value ties the current maximum, should its index replace the earlier one?",
+      "start": "Initialize both the candidate and the position from the first actual input item.",
+      "method": "Track the current index and update the candidate and saved index together on a strict increase.",
+      "trace": "In 2, 8, 10, 1, 9, 10 the first 10 occurs at position 2. The final 10 must leave that position intact.",
+      "probe": "Check repeated maxima and an array containing only negative values."
+    },
+    "plan": [
+      "Read n and make the first value the current maximum at index zero.",
+      "Read each remaining value with its actual index.",
+      "Replace both saved fields only when a new value is strictly larger.",
+      "Print the maximum followed by the retained earliest index."
+    ]
+  },
+  "6_7_4": {
+    "title": "Print differences between neighbors",
+    "task": "Read n integers in order and compute each later value minus its immediate predecessor. Print three differences per line.",
+    "input": "The first line gives n with 1 < n ≤ 10. The second line contains n space-separated integers.",
+    "output": "Print the n−1 differences in order, three per line. The final line can contain fewer than three. Use one space between adjacent values, with no trailing space.",
+    "explanation": "For i starting at 1, calculate a[i]−a[i−1]. This i also counts the differences printed so far. Write a newline after every third difference or the final difference. Use a space at other positions.",
+    "pitfall": "There are n−1 pairs. Keep the later value on the left of the subtraction, even when the result is negative.",
+    "coach": {
+      "ask": "How many pairs can be made from n consecutive values?",
+      "start": "Store the inputs and start the difference index at 1.",
+      "method": "Use the difference number modulo 3 to decide where a full line ends. Check the last difference separately.",
+      "trace": "The first four numbers 5, 1, 7 and 14 produce a complete row of −4, 6 and 7.",
+      "probe": "Check exactly three differences and a partial last row. Avoid trailing spaces and duplicate newlines."
+    },
+    "plan": [
+      "Read the n integers and keep them in order.",
+      "Starting with the second integer, subtract the preceding value from the current one.",
+      "Print the difference, then choose a space or a newline based on its position in the row.",
+      "End the last line after the final difference, even if the row is incomplete."
+    ]
+  },
+  "6_7_5": {
+    "title": "Find the most frequent digits",
+    "task": "Examine every digit of each integer. Find the digits occurring most often. In 1234, 2345 and 3456, both 3 and 4 occur three times.",
+    "input": "The first line gives a positive integer N no greater than 1000. The second line contains N space-separated nonnegative integers in the int range.",
+    "output": "Print M: n1 n2 ... on one line. M is the maximum frequency. List every tied digit in ascending order with single separating spaces and no trailing space.",
+    "explanation": "Use ten counters indexed by digit value. Repeatedly take the remainder modulo ten and divide by ten to extract all digits. Find the maximum counter first. Then scan digits from zero through nine and print all that reach the maximum.",
+    "pitfall": "An input value of zero contributes one digit 0. Count every digit of every integer, including internal zeros.",
+    "coach": {
+      "ask": "How many counters are needed for all possible decimal digits?",
+      "start": "Set all ten counters to zero and plan a separate digit loop inside the number loop.",
+      "method": "Use a do-while digit loop so zero is counted. Find the largest frequency only after processing every input.",
+      "trace": "For 1234, 2345 and 3456 the two largest counters are both 3, at indices 3 and 4.",
+      "probe": "Check input containing zero and a tie. Make sure the maximum count precedes the colon and tied digits are sorted."
+    },
+    "plan": [
+      "Read N and clear one counter for every decimal digit.",
+      "For each number extract all its digits at least once and increment their counters.",
+      "Scan all ten counters for the largest frequency.",
+      "Print that frequency and a colon, followed by all matching digits in ascending order."
+    ]
+  },
+  "6_7_6": {
+    "title": "Move the minimum and maximum to the ends",
+    "task": "Swap the smallest value with the first element. In the resulting array, swap the largest value with the last element. Both the minimum and the maximum are unique.",
+    "input": "The first line gives positive N with N ≤ 10. The next line contains N space-separated integers.",
+    "output": "Print the modified sequence on one line. Write one space after every integer, including the last.",
+    "explanation": "Find the index of the minimum and swap it with a[0]. Search the changed array for the maximum and swap it with the final element. Two linear scans keep the index used by the second swap valid.",
+    "pitfall": "If the original maximum is in position zero, the first exchange moves it. An index remembered before that exchange may be wrong.",
+    "coach": {
+      "ask": "Could the first exchange change where the largest value is stored?",
+      "start": "Store all values and locate the minimum by index.",
+      "method": "After moving the minimum, search the updated array for the maximum. Preserve the displaced values in both swaps.",
+      "trace": "With 8, 2, 5, 1, 4 the first swap moves 8 to index 3. Moving that 8 to the end gives 1, 2, 5, 4, 8.",
+      "probe": "Start with the maximum first and minimum last. Also check a single value and the final trailing space."
+    },
+    "plan": [
+      "Read N and store all its integers.",
+      "Find the minimum index and exchange that element with the first.",
+      "Find the maximum in the updated array and exchange it with the last.",
+      "Print the new order, following every number with one space."
+    ]
+  },
+  "6_7_7": {
+    "title": "Insert a value into a sorted array",
+    "task": "Insert a given integer into an already sorted sequence so the resulting sequence stays in ascending order.",
+    "input": "The first line contains a nonnegative N with N < 10. The second contains N ascending integers. The third gives the integer X to insert.",
+    "output": "Print the new ascending sequence on one line with a space after every number, including the last.",
+    "explanation": "Working from the end, move every value greater than X one slot to the right. Stop when the preceding element is at most X or you reach the beginning. Insert X in the gap. Moving backward avoids destroying unread values.",
+    "pitfall": "Reserve one extra array slot. N may be zero. Test i>0 before trying to read a[i−1].",
+    "coach": {
+      "ask": "Which end should you start from to make space without losing data?",
+      "start": "Allocate room for the original values and one new element.",
+      "method": "Start a gap at index N. Copy each larger preceding value into the gap, then move the gap one position left.",
+      "trace": "For 1, 2, 4, 5, 7 and X=3, shift 7, 5 and 4 right. The gap ends at index 2.",
+      "probe": "Check an empty sequence, insertion at either end and an equal key. Print all N+1 elements."
+    },
+    "plan": [
+      "Read the length, existing ordered values and the new integer, leaving one spare slot.",
+      "Place a gap just beyond the last occupied element.",
+      "Shift larger preceding elements right until X fits, then write X in the gap.",
+      "Print all N+1 values with the required space after each.",
+      "Insert a new minimum and a new maximum to check both ends of the array."
+    ]
+  },
+  "6_7_8": {
+    "title": "Selection sort in descending order",
+    "task": "Use selection sort to put the n integers in descending order. Print the sorted sequence.",
+    "input": "The first line gives a positive n no greater than 10. The second gives n integers separated by spaces.",
+    "output": "Print the descending sequence on one line with one space between numbers and no trailing space.",
+    "explanation": "On pass i starting at zero, locate the largest value from positions i through n−1. Swap that element with a[i]. This fixes one final position per pass and leaves the first i+1 values in descending order.",
+    "pitfall": "Select the largest remaining item because the requested order is descending. Wait until the entire unsorted region has been scanned before making the swap.",
+    "coach": {
+      "ask": "Which element must occupy the first position when the list is descending?",
+      "start": "Read the array and mark where the unsorted part begins.",
+      "method": "Track the index of the largest remaining element. Swap once when the inner scan ends.",
+      "trace": "After k passes the first k positions contain the k largest values in descending order.",
+      "probe": "Try an already descending sequence, repeated values and a single element. Separate values without a final space."
+    },
+    "plan": [
+      "Read n and store its n values.",
+      "Start each pass by treating the first unsorted position as the current maximum index.",
+      "Scan the unsorted suffix, then exchange its maximum with that first position and advance the boundary.",
+      "After sorting, print the array in forward order with single separating spaces."
+    ]
+  },
+  "6_7_9": {
+    "title": "Sum each row of a matrix",
+    "task": "Calculate the sum of the entries in each row of an m × n matrix.",
+    "input": "The first line gives positive integers m and n with 1 ≤ m,n ≤ 6. Each of the next m lines contains n space-separated integers.",
+    "output": "Print each row's sum on its own line in the original row order.",
+    "explanation": "The outer loop identifies the row. Set the subtotal to zero at the start of each row and add the n entries in the inner loop. Once that row ends, print the result immediately. Other rows need not be stored.",
+    "pitfall": "Clear the sum for every row. A rectangular matrix helps catch an accidental exchange of m and n.",
+    "coach": {
+      "ask": "Where must the subtotal be reset so previous rows do not affect the next one?",
+      "start": "Read m and n separately and label them rows and columns.",
+      "method": "For each row, reset the sum, read exactly n values and print one completed total.",
+      "trace": "In a two-row, three-column matrix, six reads should produce two output lines.",
+      "probe": "Test a matrix with different row and column counts and include negative values."
+    },
+    "plan": [
+      "Read the dimensions and start one outer iteration per row.",
+      "Initialize a fresh subtotal for that row.",
+      "Read its n entries and add each to the subtotal.",
+      "Print the completed subtotal once and proceed to the next row."
+    ]
+  },
+  "6_7_10": {
+    "title": "Build a Fibonacci table",
+    "task": "Store the first N Fibonacci numbers in an array. Begin with 1, 1. To get each new term, add the previous two. Each result fits in a long.",
+    "input": "One integer N. The valid range is 1 ≤ N ≤ 46.",
+    "output": "Right-align each value in a field 11 characters wide. Print five values per line and end the last line with a newline even if it’s short. For invalid N, print “Invalid.” including the period.",
+    "explanation": "Initialize the first two sequence positions to one in an array with room for 46 terms. Start the recurrence at index 2. Use %11d for each int and end a row when i+1 is a multiple of five or when the last term has just been printed.",
+    "pitfall": "The field width provides all the padding. Do not add separators. With N=1 print only the first term.",
+    "coach": {
+      "ask": "How can an index starting at zero tell you when five values have been printed?",
+      "start": "Check the valid interval before printing or filling the sequence.",
+      "method": "Store the two starting values, then fill each following position from its two immediate predecessors.",
+      "trace": "At N=6 the first five fields form the first row. The sixth term, 8, starts a new row.",
+      "probe": "Check 0, 1, 5, 6 and 46. Verify the width of 11 and the final newline."
+    },
+    "plan": [
+      "Read N and print only the error message for an invalid length.",
+      "Prepare an array with the required starting values.",
+      "Fill the remaining positions by adding the previous two entries.",
+      "Print exactly N fields of width eleven, ending each full row and any last partial row."
+    ]
+  },
+  "6_7_11": {
+    "title": "Count uppercase consonants",
+    "task": "Count the uppercase English consonants in a string. Treat every uppercase English letter other than A, E, I, O and U as a consonant.",
+    "input": "One line of at most 80 characters ending with Enter.",
+    "output": "Print the number of uppercase consonants on one line.",
+    "explanation": "Read to the end of the line. First restrict candidates to uppercase letters A through Z. Then use strchr on the string AEIOU to exclude uppercase vowels. An uppercase letter with no match is a consonant here.",
+    "pitfall": "Lowercase consonants do not count, so preserve the original case. Y counts as an uppercase consonant in this exercise.",
+    "coach": {
+      "ask": "Which two conditions must a character satisfy before you count it?",
+      "start": "Initialize a count and read through the entire line, including any spaces.",
+      "method": "First check the uppercase range. Only then test whether the letter is absent from the vowel list.",
+      "trace": "In HELLO World! the qualifying letters are H, L, L and W. The lowercase letters are ignored.",
+      "probe": "Mix uppercase vowels, lowercase consonants, a space and Y in a test input."
+    },
+    "plan": [
+      "Prepare a zero count and read characters until the line ends.",
+      "Eliminate all characters outside the uppercase English range.",
+      "For each remaining letter increment the count only if it is not one of the five vowels.",
+      "Print the final uppercase consonant count."
+    ]
+  },
+  "6_7_12": {
+    "title": "Count occurrences of a character",
+    "task": "Count how many times a given character occurs in a specified string.",
+    "input": "The first line contains fewer than 80 characters. The second line contains the single character to count.",
+    "output": "Print the number of matches on one line.",
+    "explanation": "Use fgets with enough space to retain an entire line and consume its newline. Read the first character of the second line with getchar. Traverse the text of the first line and count every character equal to the target.",
+    "pitfall": "Comparison is case-sensitive. The target may itself be a space, so skipping leading whitespace before reading it can lose the desired character.",
+    "coach": {
+      "ask": "If the target is an ordinary space, how should it be read?",
+      "start": "Read the first line with a buffer that also has room for its newline and terminator.",
+      "method": "Consume the target exactly as supplied and compare it against every data character in the saved string.",
+      "trace": "In programming is More fun! the two lowercase m characters match. Uppercase M is different.",
+      "probe": "Test a space as the target, a character repeated several times and a missing character."
+    },
+    "plan": [
+      "Read the complete text line without discarding its internal spaces.",
+      "Read exactly one target character from the next line, preserving whitespace.",
+      "Scan the saved text and increment a counter for every exact match.",
+      "Print the accumulated number of matches once."
+    ]
+  },
+  "6_7_13": {
+    "title": "Reverse a string",
+    "task": "Read a string and print its characters in reverse order.",
+    "input": "One nonempty line of at most 80 characters ending with Enter.",
+    "output": "Print the reversed string on one line.",
+    "explanation": "Read the full line and use strcspn to find the length before the first carriage return or newline. Starting at the last data character, output characters toward the beginning. Include spaces and punctuation in the reversal.",
+    "pitfall": "Allow room for up to 80 data characters, a newline and a null terminator. Avoid moving the input line ending to the front of the reversed text.",
+    "coach": {
+      "ask": "Which character is the last one that actually belongs to the text?",
+      "start": "Use a line-oriented input operation and identify the end of the text before the line ending.",
+      "method": "Start with the text length and decrease it before each indexed read. Stop before the index could become negative.",
+      "trace": "The exclamation point in Hello World! becomes the first character. The space remains between the reversed words.",
+      "probe": "Test one character and a leading space. That space should move to the end."
+    },
+    "plan": [
+      "Read the entire line into a buffer with room for its ending and terminator.",
+      "Determine the number of data characters before any line ending.",
+      "Visit those characters from the last through the first, preserving spaces and punctuation.",
+      "Finish the reversed output with one newline."
+    ]
+  },
+  "6_7_14": {
+    "title": "Swap uppercase and lowercase letters",
+    "task": "Read a string ending in #. Convert lowercase English letters to uppercase and uppercase letters to lowercase. Preserve all other data characters.",
+    "input": "One string ending with #, at most 30 characters in total.",
+    "output": "Print the converted text on one line without the terminating #.",
+    "explanation": "Read characters individually and stop as soon as # appears. Use mutually exclusive uppercase and lowercase paths so that each letter changes case once. Leave other characters alone and output the resulting character.",
+    "pitfall": "Two consecutive independent if statements could convert a letter and then immediately convert it back.",
+    "coach": {
+      "ask": "Which character ends the input without becoming part of the output?",
+      "start": "Read one character at a time, testing for the marker before conversion.",
+      "method": "Use if and else if for the two alphabetic ranges. Write the character once after making the decision.",
+      "trace": "The first H of Hello becomes h, while its e becomes E. Digits and spaces pass through unchanged.",
+      "probe": "Try an immediate #, mixed case and punctuation. Never include the marker in the result."
+    },
+    "plan": [
+      "Read the next character and stop at # or end of input.",
+      "Identify whether it is a lowercase or uppercase letter.",
+      "Perform at most one case conversion and preserve all other characters.",
+      "Write the result for that character, continue reading and end the output line once."
+    ]
+  },
+  "6_7_15": {
+    "title": "Extract a number from text",
+    "task": "Extract all characters from '0' through '9' in their original order and form one integer from those digits.",
+    "input": "One line of at most 80 characters ending with Enter.",
+    "output": "Print the number formed by the digits. The result fits in a long.",
+    "explanation": "For each digit, multiply the accumulated value by ten and add the numerical digit obtained by subtracting '0'. Skip every other character. Leading zeros disappear naturally in a numerical result.",
+    "pitfall": "For free82jeep5 the successive results are 8, 82 and 825. The source does not specify a no-digit case. Local tests retain the initial value 0.",
+    "coach": {
+      "ask": "How can you append a digit on the right of a number already built?",
+      "start": "Start with zero in a sufficiently wide integer variable and read until the line ends.",
+      "method": "Only a digit should trigger the decimal shift and addition. Ignore other characters entirely.",
+      "trace": "In a0b05c1 the digits form 0051, which has integer value 51.",
+      "probe": "Test mixed letters and leading zeros. Ensure that intervening letters never change digit order."
+    },
+    "plan": [
+      "Initialize a numerical accumulator to zero.",
+      "Scan the line and ignore all characters outside the decimal digit range.",
+      "Convert each accepted character to its digit value and append it with a multiply-by-ten step.",
+      "Print the final accumulator as an integer."
+    ]
+  },
+  "6_7_16": {
+    "title": "Print each uppercase letter once",
+    "task": "Print distinct uppercase English letters from a string in their order of first appearance. If none occur, print Not Found.",
+    "input": "One line of fewer than 80 characters ending with Enter.",
+    "output": "Print the retained letters consecutively on one line without separators. If there are no uppercase letters, print Not Found.",
+    "explanation": "Use 26 flags, one per uppercase letter. When a new uppercase letter arrives, print it immediately and mark its flag. Keep a separate indication of whether any character was written.",
+    "pitfall": "Scanning the flags in alphabetical order at the end would lose first-appearance order. Lowercase letters must leave the uppercase flags unchanged.",
+    "coach": {
+      "ask": "How can you remember that a letter has already been printed without sorting the input?",
+      "start": "Initialize 26 flags to zero and an indicator for any successful output.",
+      "method": "Check the uppercase range before using the offset from A as an index. Print and mark only previously unseen letters.",
+      "trace": "For ZAZB the sequence is Z, A, skip Z, then B. The result is ZAB.",
+      "probe": "Check repeated letters, a lowercase-only input and an order different from alphabetical order."
+    },
+    "plan": [
+      "Clear the seen flags and track whether an uppercase letter has been printed.",
+      "Read the line in order, selecting only uppercase English letters.",
+      "For a new letter print it immediately, set its flag and record that output exists.",
+      "After the scan print the fallback only if no letter qualified and finish the line."
+    ]
+  },
+  "6_7_17": {
+    "title": "Reverse the alphabet for uppercase letters",
+    "task": "Replace each uppercase English letter with its partner in the reversed alphabet. Preserve every other character.\nOriginal   A B C … X Y Z\nPartner    Z Y X … C B A",
+    "input": "One line of at most 80 characters ending with Enter.",
+    "output": "Print the transformed string on one line.",
+    "explanation": "Measure the offset of an uppercase letter c from A using c−'A'. Move the same distance backward from Z. For example C has offset two, so its partner is X.",
+    "pitfall": "Transform uppercase letters only. Keep lowercase letters, spaces, punctuation and digits unchanged. Applying the transformation twice restores the original text.",
+    "coach": {
+      "ask": "What do the positions of a letter and its partner add up to when counting from zero?",
+      "start": "Read the full line and distinguish uppercase letters from all other characters.",
+      "method": "Subtract the letter's offset from 'Z'. Only perform this calculation inside the uppercase branch.",
+      "trace": "The endpoints A and Z exchange places. The middle pair M and N also exchange places.",
+      "probe": "Run the mapping twice and compare with the original string, including all nonletters."
+    },
+    "plan": [
+      "Read characters through the end of the line.",
+      "For each uppercase letter calculate its offset from A.",
+      "Select the character that far back from Z, leaving every other character unchanged.",
+      "Write the transformed characters in order and finish the line."
+    ]
+  },
+  "7_6_1": {
+    "title": "Return a sum and a difference through pointers",
+    "task": "Write sum_diff to compute both the sum and the difference of two real numbers. Store op1 + op2 in *psum and op1 − op2 in *pdiff.",
+    "input": "The driver reads two float values and passes the addresses of two output variables.",
+    "output": "Store both results through the pointers. The test driver prints them to two decimal places on separate lines.\nThe sum is <sum>\nThe diff is <difference>",
+    "explanation": "The parameters psum and pdiff contain the addresses of the caller's variables. Dereference each pointer to reach its writable destination. Store the addition and subtraction results there so that main can read them after the call.",
+    "pitfall": "The return type is void. Use the two output pointers. The subtraction starts with op1, giving −2 for inputs 4 and 6.",
+    "coach": {
+      "ask": "Which parameters carry the operands, and which identify destinations for the answers?",
+      "start": "Write the exact function header and mark the two float pointers as output addresses.",
+      "method": "Compute the sum and difference from the value parameters. Use a dereferenced output pointer on the left of each assignment.",
+      "trace": "With op1=4 and op2=6 the first destination gets 10 and the second gets −2.",
+      "probe": "Try two unequal values to check the order of subtraction and confirm the outputs use different destinations."
+    },
+    "plan": [
+      "Define sum_diff with two float values and two float pointers.",
+      "Form the sum and the difference with op1 as the first operand.",
+      "Write the sum through psum and the difference through pdiff."
+    ]
+  },
+  "7_6_2": {
+    "title": "Find the maximum using pointers",
+    "task": "Write findmax to compare the integers pointed to by px and py. Store the larger value in the object pointed to by pmax.",
+    "input": "The driver reads two integers and passes their addresses and the address of the result.",
+    "output": "Write the maximum through *pmax. The driver prints it.",
+    "explanation": "Use *px and *py to read the integer values. Compare those values and assign the larger one to *pmax. Either value works when they are equal.",
+    "pitfall": "Comparing px and py would concern addresses and cannot determine which integer is greater. Assigning to pmax itself only changes a local pointer.",
+    "coach": {
+      "ask": "Where are the two numbers, and where should the larger one be stored?",
+      "start": "Use the exact three-pointer interface and identify the third pointer as the destination.",
+      "method": "Read the first two pointed-to values. Choose a value with a direct comparison and store it through the third pointer.",
+      "trace": "For inputs −8 and −3 the maximum is −3. Zero is not an input candidate.",
+      "probe": "Check a pair of negative integers and a tie. Confirm the caller sees the result."
+    },
+    "plan": [
+      "Define findmax with three int pointer parameters.",
+      "Dereference the two input pointers to obtain the values to compare.",
+      "Choose the larger value, retaining either one on equality.",
+      "Store it in the object identified by pmax and return without printing."
+    ]
+  },
+  "7_6_3": {
+    "title": "Search an array for a value",
+    "task": "Find x in list, whose length n is nonnegative. Return the smallest matching zero-based index, or −1 if x is absent.",
+    "input": "The driver supplies n, then n integers and finally x. Its sample array capacity MAXN is 10.",
+    "output": "On success the driver prints index = i. On failure it prints Not found.",
+    "explanation": "Scan indices 0 through n−1. Return as soon as an element equals x. If the loop finishes without a return, the entire array has been ruled out and the answer is −1.",
+    "pitfall": "An empty range has no readable element. Put the failure return after the entire loop, since one mismatching item says nothing about later items.",
+    "coach": {
+      "ask": "At what point do you have enough information to return −1?",
+      "start": "Start the search at index zero with an upper test that excludes n.",
+      "method": "Return immediately for the first matching value. An unsuccessful comparison should move to the next element.",
+      "trace": "Searching for 2 in 1, 2, 2, 5, 4 stops at index 1 and never replaces it with index 2.",
+      "probe": "Test the first position, no matches and an empty list. Zero and −1 mean different things."
+    },
+    "plan": [
+      "Define search with list, n and x in the required order.",
+      "Start a forward scan of only the n valid positions.",
+      "Return the current index on the first equality.",
+      "Return −1 only if the scan finishes without finding x."
+    ]
+  },
+  "7_6_4": {
+    "title": "Implement selection sort as a function",
+    "task": "Implement sort using selection sort to put n integers in ascending order. Store the sorted result in the supplied array a.",
+    "input": "The driver reads the count and array elements. The sample capacity MAXN is 10.",
+    "output": "The test driver prints “After sorted the array is:” followed by the sorted values, with a space before each one. Your function should only rearrange the array.",
+    "explanation": "On pass i choose the index of the smallest element remaining from i through n−1 and exchange that element with a[i]. The parameter refers to the caller's original array, so assigning to an element changes the caller's data.",
+    "pitfall": "This task requires ascending order. The related exercise in Lab 6 selected the largest element for descending order.",
+    "coach": {
+      "ask": "Which extreme should occupy the first position for an ascending result?",
+      "start": "Write the required void function and work on the supplied array.",
+      "method": "Save the index of the minimum in the unsorted region. Perform one swap after the scan, then advance the sorted boundary.",
+      "trace": "For 5, 1, 7, 6 the first pass puts 1 at the start. Later passes place 5 and 6.",
+      "probe": "Inspect the caller's array after sorting. Empty, single-element and already sorted ranges need no destructive change."
+    },
+    "plan": [
+      "Define sort to operate on the first n elements of a.",
+      "At each unsorted starting position, search for the smallest remaining element.",
+      "Swap that minimum into the starting position and shorten the unsorted suffix.",
+      "Finish with the data sorted in place, leaving all output to the driver."
+    ]
+  },
+  "7_6_5": {
+    "title": "Is the string a palindrome?",
+    "task": "A palindrome reads the same forward and backward. Write palindrome to return true for a palindrome and false otherwise. For example, both XYZYX and xyzzyx are palindromes.",
+    "input": "The driver reads a word with %s into a character array of capacity MAXN = 20. It already defines the Boolean type.",
+    "output": "The driver prints Yes or No on the first line and the unchanged original string on the second.",
+    "explanation": "Compare a left and a right character, moving both indices toward the center. Return false immediately for a mismatch. If the indices meet or cross without a mismatch, return true.",
+    "pitfall": "Preserve the original text. Case matters. The driver includes string.h, so strlen is available.",
+    "coach": {
+      "ask": "What can a single mismatched pair tell you about the whole word?",
+      "start": "Use the supplied bool interface. Identify the first and final data characters without modifying them.",
+      "method": "Compare symmetric positions and move inward after a match. Both odd and even lengths use the same stopping idea.",
+      "trace": "In XYZYX compare X to X, then Y to Y. The central Z is already in place.",
+      "probe": "Try one character, a mixed-case pair and an even palindrome. Confirm the original string is printed intact."
+    },
+    "plan": [
+      "Define palindrome and establish a left and right boundary for the text.",
+      "Compare the corresponding end characters and return false on any mismatch.",
+      "Move both boundaries inward while another pair remains.",
+      "Return true after all pairs match, preserving every character of the original string.",
+      "Check the stopping condition with an empty string, one character and both odd and even lengths."
+    ]
+  },
+  "7_6_6": {
+    "title": "Split a number into whole and fractional parts",
+    "task": "Separate a nonnegative real x into an integer part and a fractional part. Store them in *intpart and *fracpart respectively. Assume 0 ≤ x < 10000.",
+    "input": "The test driver reads one value of type float.",
+    "output": "The test driver prints two lines. It uses %g for the fractional part.\nThe integer part is <integer>\nThe fractional part is <fraction>",
+    "explanation": "Convert the nonnegative x to int, truncating toward zero. Store that integer first. Subtract the stored integer from the original x to obtain the fractional part.",
+    "pitfall": "The output types differ. Use the int pointer for the whole part and the float pointer for the remainder. A single-precision input may only approximate its decimal spelling.",
+    "coach": {
+      "ask": "What remains when the whole-number part is subtracted from x?",
+      "start": "Keep x unchanged and identify the two pointer types in the required header.",
+      "method": "Write the converted int through intpart first. Read it back in the subtraction and store the remainder through fracpart.",
+      "trace": "For 2.718 the integer part is 2 and the displayed fractional part is 0.718.",
+      "probe": "Try zero, a whole number and a value below one. Let the driver handle %g formatting."
+    },
+    "plan": [
+      "Define splitfloat with the given float input and two different output pointer types.",
+      "Truncate the original nonnegative value toward zero to obtain the integer part.",
+      "Write the integer part through intpart and subtract it from the original x.",
+      "Store the difference through fracpart and leave the printing to the driver."
+    ]
+  },
+  "7_6_7": {
+    "title": "Count characters by category",
+    "task": "Implement StringCount. Count uppercase letters, lowercase letters, ordinary spaces, digits and all other characters in s.",
+    "input": "The driver uses ReadString to fill a 15-byte character array. The sample contains an internal newline.",
+    "output": "The function itself must print the uppercase, lowercase, space, digit and other counts in that order on one line, separated by single spaces.",
+    "explanation": "Advance a pointer one byte at a time until the null terminator. Use mutually exclusive tests for uppercase, lowercase, ordinary space and digit. Everything remaining goes into the other category. The five counts should total the length of the processed text.",
+    "pitfall": "Only an ordinary space belongs to the third category. In the sample the internal newline joins &, * and ? to give four other characters.",
+    "coach": {
+      "ask": "Which category should receive an internal newline?",
+      "start": "Initialize five counters before starting the pointer traversal.",
+      "method": "Classify the current character exactly once. An ordinary space and a newline take different branches here.",
+      "trace": "The sample counts 2 uppercase, 2 lowercase, 1 space, 3 digits and 4 other characters. Their sum is 12.",
+      "probe": "Check the count total against the string length. Print the counts inside your function in the prescribed order."
+    },
+    "plan": [
+      "Define StringCount and initialize the five category totals.",
+      "Walk forward from the first character to the null terminator.",
+      "Increment exactly one counter for every data byte, treating only an ordinary space as a space.",
+      "Print all five totals with single separators and end the line."
+    ]
+  },
+  "7_6_8": {
+    "title": "Copy a string starting at position m",
+    "task": "Copy the part of t starting at character m into s. Count characters from 1. If m is greater than the length of t, make s an empty string.",
+    "input": "The driver reads integer m, then uses ReadString to read t. Both arrays have capacity 20.",
+    "output": "Write the result to s and end it with a null character. The driver prints the copied string.",
+    "explanation": "Position m in one-based counting has index m−1. Advance the source pointer at most m−1 times and stop earlier at the terminator. Copy the remaining characters into the destination and append '\\0'.",
+    "pitfall": "Avoid forming t+m−1 unconditionally. With a very large m it could go out of bounds. Stop at the end of the source string.",
+    "coach": {
+      "ask": "What zero-based index represents the mth character?",
+      "start": "Work out how many characters must be skipped before copying starts.",
+      "method": "Advance while there are still characters and fewer than m−1 have been skipped. Copy the remaining text and write a terminator.",
+      "trace": "The seventh character of happy new year starts new year. If no data remain, the first destination byte is the terminator.",
+      "probe": "Try m=1, m equal to the length and m greater than the length. The last result should be empty."
+    },
+    "plan": [
+      "Convert the one-based start position into m−1 characters to skip.",
+      "Move the source pointer only while characters remain and the skip count is positive.",
+      "Copy the remaining source characters in order, advancing both pointers.",
+      "Write a null character at the end of the destination, even when nothing was copied."
+    ]
+  },
+  "7_6_9": {
+    "title": "Remove every occurrence of a character",
+    "task": "Implement delchar to remove every occurrence of c from str while preserving the relative order of all other characters.",
+    "input": "The driver reads the character c to remove and then a line of text str. The sample array has capacity 20.",
+    "output": "Modify the original string. The driver prints it afterward. If all characters are removed, the result is an empty string.",
+    "explanation": "Use one pointer to read the original text and another to mark the next output position. Skip a matching character. For every nonmatching character, copy it and advance the writer. End the retained text with a null byte.",
+    "pitfall": "The writer never overtakes the reader, so both pointers can work in the same array. Consecutive copies of the target must all disappear.",
+    "coach": {
+      "ask": "Which pointer should stay still when a target character is encountered?",
+      "start": "Start a reader and a writer at the beginning of the same array.",
+      "method": "Advance the reader unconditionally. Copy and advance the writer only for a retained character.",
+      "trace": "Removing a from happy new year gives hppy new yer. The writer finishes earlier than the old end.",
+      "probe": "Test all characters removed, no characters removed and two adjacent matches. Always terminate the result."
+    },
+    "plan": [
+      "Set read and write positions to the beginning of str.",
+      "Read each data character, skipping all occurrences of the target.",
+      "Write every retained character to the next output position and advance that position.",
+      "Terminate the compacted text with a zero byte in the original array."
+    ]
+  },
+  "7_6_10": {
+    "title": "Reverse a string using pointers",
+    "task": "Implement f to reverse the string pointed to by p in place. Inside f you must not define any array or call any string-handling function.",
+    "input": "The driver uses ReadString to read a string into a sample array of capacity 20.",
+    "output": "Reverse the characters in their original array. The driver prints the result.",
+    "explanation": "Scan a right pointer forward to '\\0'. Treat it as the exclusive end of the data. When the range is nonempty, step the right pointer back to a data character and exchange the two end characters using a scalar temporary. Advance the left pointer and repeat for the smaller range.",
+    "pitfall": "Do not use strlen or an auxiliary array. When the string is empty, the two pointers already coincide. Never step back before the start.",
+    "coach": {
+      "ask": "How can you locate the end of the data without using strlen?",
+      "start": "Use two pointers initially equal to p. Move one forward until it reaches the terminator.",
+      "method": "Treat the right address as exclusive. Check for a nonempty range before stepping back, then exchange the data characters and narrow the range.",
+      "trace": "For abc the outer pair swaps and the central b stays in place. The zero terminator is never swapped.",
+      "probe": "Check an empty line and a one-character line. Avoid any pointer before the first element."
+    },
+    "plan": [
+      "Set up two pointers without introducing an array or calling a string function.",
+      "Advance the right pointer to the first null byte to identify the exclusive endpoint.",
+      "Before moving the right pointer back, check for an empty range so it never crosses the start.",
+      "For each nonempty range move the right pointer back first, then exchange the left and right data characters.",
+      "Advance the left pointer and repeat inward until no further pair remains.",
+      "Check the endpoints and center with an empty string and an odd-length string containing a space."
+    ]
+  },
+  "7_7_1": {
+    "title": "Summarize student scores",
+    "task": "Read a class set of scores and report the average, highest and lowest scores. The exercise recommends allocating the array dynamically.",
+    "input": "The first line gives a positive number N of students. The next line gives N space-separated scores.",
+    "output": "Use two decimal places for all results, with this layout.\naverage = mean\nmax = maximum\nmin = minimum",
+    "explanation": "After validating N, allocate space for N doubles with malloc and check the result. Read the scores. Initialize both extrema from the first score and scan for the sum, maximum and minimum. Divide by N for the mean and free the array when finished.",
+    "pitfall": "Use actual data to initialize the extrema. When there is just one student, all three results must agree. Release allocated storage even on an early input failure.",
+    "coach": {
+      "ask": "How do you choose initial extrema without assuming any particular score range?",
+      "start": "Read and validate the count, then allocate storage sized for that many scores.",
+      "method": "Use the first stored score for both extrema. Sum each score exactly once and use floating-point division for the mean.",
+      "trace": "For 85, 90 and 95 the sum is 270. The mean lies between the minimum 85 and maximum 95.",
+      "probe": "Try a single score and fractional scores. Check the three labels and release the storage when done."
+    },
+    "plan": [
+      "Read a positive student count and allocate a checked array of the required size.",
+      "Store the scores and set the starting maximum and minimum from the first score.",
+      "Accumulate all values and update the two extrema before computing the mean.",
+      "Print average, maximum and minimum to two decimals on separate lines and free the array."
+    ]
+  },
+  "7_7_2": {
+    "title": "Find the first string in lexicographic order",
+    "task": "Find and print the smallest of N strings in lexicographic order.",
+    "input": "The first line gives a positive N. Each of the next N lines gives one nonempty string shorter than 80 characters, containing no spaces, tabs or newlines.",
+    "output": "Print the first word in lexicographic order after the exact prefix shown below.\nMin is: <word>",
+    "explanation": "Keep the first string in a dedicated buffer. Compare each new input to it with strcmp. If the result for the new string against the saved one is negative, use strcpy to copy the new winner. Two buffers suffice.",
+    "pitfall": "The < operator on array names does not compare string contents. A %79s field width leaves room for a terminator in an 80-byte array.",
+    "coach": {
+      "ask": "What sign does strcmp return when the first string precedes the second?",
+      "start": "Reserve distinct input and candidate arrays with enough room for a terminator.",
+      "method": "Start with the first input as the candidate. Compare each new string with it and copy the new content only when it is smaller.",
+      "trace": "Jin precedes Li because J precedes L. A later read into the input buffer must leave the saved candidate intact.",
+      "probe": "Check a single string, two equal strings and two words where one is a prefix of the other."
+    },
+    "plan": [
+      "Read N and save the first bounded string as the current minimum.",
+      "Read each remaining string into a separate buffer.",
+      "Use strcmp to decide whether to replace the candidate, copying the entire winning string when needed.",
+      "Print the final saved string after the literal Min is: label."
+    ]
+  },
+  "7_7_3": {
+    "title": "Find the longest string",
+    "task": "Find the longest of N strings. On a tie, print the first string of that length in the input.",
+    "input": "The first line gives a positive N. Each of the following N lines contains one nonempty string shorter than 80 characters with no space, tab or newline.",
+    "output": "Print the first word of maximum length after the exact prefix shown below.\nThe longest is: <word>",
+    "explanation": "Begin with an empty candidate. Read one string at a time and compare its strlen with that of the candidate. Replace the saved text only for a strictly greater length. This retains the first occurrence of every new maximum.",
+    "pitfall": "Use > for ties to favor the earlier string. sizeof on an array measures its capacity, while strlen measures the current string's length.",
+    "coach": {
+      "ask": "Do two equal-length candidates have equal priority in this question?",
+      "start": "Use separate buffers for the latest input and best string, and initialize the best to an empty string.",
+      "method": "Compare actual string lengths. Copy the input only if it is strictly longer.",
+      "trace": "In the sample zhang and xiang each have five letters. Because zhang occurs earlier it stays selected.",
+      "probe": "Give two different longest words of equal length. Check the prefix and the first winner."
+    },
+    "plan": [
+      "Read N and create an initially empty saved string.",
+      "Read each nonempty word into a bounded input array.",
+      "Compare lengths and copy a word to the saved array only on a strict increase.",
+      "Print the earliest longest string with the required label."
+    ]
+  },
+  "8_6_1": {
+    "title": "Multiply two complex numbers",
+    "task": "Implement multiply to return the product of x and y. Both arguments and the result have type struct complex, with int members real and imag for the real and imaginary components.",
+    "input": "The driver reads four integers in order, the real and imaginary parts of x followed by the real and imaginary parts of y.",
+    "output": "Return a struct complex containing the product. The driver prints the expression with a literal plus sign before the imaginary part, even if that part is negative.\n(a+bi) * (c+di) = <real> + <imag>i",
+    "explanation": "Expand (a+bi)(c+di) and use i²=−1. The real part becomes ac−bd and the imaginary part ad+bc. Store both in a fresh structure and return that single value.",
+    "pitfall": "Multiplying the two imaginary components gives a negative contribution to the real part. The driver already defines struct complex. Supply only the function.",
+    "coach": {
+      "ask": "What happens to the product of the two imaginary terms when i is squared?",
+      "start": "Declare one local result structure and leave the two input structures intact.",
+      "method": "Compute the real part from the two like-component products and the imaginary part from the cross-products.",
+      "trace": "With 3+4i and 5+6i, the real part is 15−24 = −9 and the imaginary part is 18+20 = 38.",
+      "probe": "Try two positive purely imaginary numbers. The result should have a negative real part and zero imaginary part."
+    },
+    "plan": [
+      "Define multiply with the supplied structure argument and result types.",
+      "Compute the real component by subtracting the product of the imaginary parts from the product of the real parts.",
+      "Compute the imaginary component by adding the two cross-products.",
+      "Store the components together and return that structure by value."
+    ]
+  },
+  "8_6_2": {
+    "title": "Read and print student records",
+    "task": "Define inputArr and outputArr to read and print an array of students. The provided main reads the length and calls those functions. Each struct student has character arrays id[16] and name[16] plus an int score.",
+    "input": "The first line contains n. Each following row gives a student ID, name and score. Both functions receive arr and len. Each ID and name can occupy at most 15 data bytes.",
+    "output": "Print the header shown below exactly once. It means “Student ID, name, score” and must stay in the original language for the output check. Then print one student per line in input order. Separate the fields with one space.\n学号 姓名 成绩",
+    "explanation": "In inputArr, each character array can serve as a bounded %s destination. For the integer score use &arr[i].score. The outputArr parameter is const, so read the records without modifying them. Keep identifiers as strings to preserve leading zeros.",
+    "pitfall": "Both main and the structure are provided. Preserve IDs such as 01 and 02 and keep the required header exactly as shown, even in English mode.",
+    "coach": {
+      "ask": "Which fields must remain text even when they look like integers?",
+      "start": "Copy both required function signatures, retaining the const qualifier on the output array.",
+      "method": "Read bounded strings and an integer into each array element. In the output function write the fixed header once before the loop.",
+      "trace": "For the first sample row, the identifier must still be 01 after the round trip. The first output field is the ID.",
+      "probe": "Check the header, field order, single spaces and preservation of leading zeros in every identifier."
+    },
+    "plan": [
+      "Define inputArr and loop through all len elements of the supplied student array.",
+      "Read the two bounded text fields and the integer score into each matching record.",
+      "Define the read-only outputArr function and print the specified header exactly once.",
+      "Traverse the records in their original order, printing ID, name and score on separate rows."
+    ]
+  },
+  "8_7_1": {
+    "title": "Add two fractions",
+    "task": "Calculate the sum of two positive rational numbers and print the result in lowest terms.",
+    "input": "One line gives a1/b1 a2/b2. Every numerator and denominator is a positive integer in the int range.",
+    "output": "Print the reduced result as a/b. If the reduced denominator is 1, print only the numerator.",
+    "explanation": "Use the common denominator b1×b2 and numerator a1×b2+a2×b1. Find their greatest common divisor with the Euclidean algorithm and divide both by it. Form the products in long long to keep the calculation exact.",
+    "pitfall": "Keep both literal slashes in the scanf format. Integer arithmetic preserves the exact fraction without a floating-point approximation.",
+    "coach": {
+      "ask": "What common denominator works for both input fractions?",
+      "start": "Read four integers while matching the two slashes in the input.",
+      "method": "Form both cross-products in a wide integer type. Reduce the resulting numerator and denominator by their greatest common divisor.",
+      "trace": "For 1/3 and 1/6, the common-denominator sum is 9/18. Reduction gives 1/2.",
+      "probe": "Test a sum with a final denominator of one. Its output has neither a slash nor a denominator."
+    },
+    "plan": [
+      "Read both positive fractions with their literal separators.",
+      "Compute the wide integer numerator from the cross-products and the denominator from the two denominators.",
+      "Calculate their greatest common divisor and divide both parts by it.",
+      "Print the reduced fraction, omitting the denominator when it equals one."
+    ]
+  },
+  "8_7_2": {
+    "title": "Calculate take-home pay",
+    "task": "For N employees, read the name, base pay, variable pay and deductions. Report each name and take-home pay in input order. Take-home pay equals base pay plus variable pay minus deductions.",
+    "input": "A positive integer N appears first. Each following line has the four fields separated by spaces. A name is a nonempty word shorter than 10 characters. The numerical inputs and outputs fit the single-precision range.",
+    "output": "Print one employee per line, with one space between the name and take-home pay. Use two decimal places.",
+    "explanation": "Define a structure with all four fields. Process one record at a time, calculating and printing the amount immediately. This preserves input order and needs storage for only one employee at a time.",
+    "pitfall": "Allow nine name characters and a null terminator. Preserve negative amounts if the calculation produces one. The problem does not specify a minimum of zero.",
+    "coach": {
+      "ask": "Do any later records affect the amount due to the first employee?",
+      "start": "Define fields for the name and three monetary amounts. Read the employee count.",
+      "method": "For each record add the two pay components and subtract deductions once. Print that employee immediately.",
+      "trace": "For zhao the sample calculation is 240 + 400 − 75 = 565.00.",
+      "probe": "Check two decimal places, a single space after the name and unchanged employee order."
+    },
+    "plan": [
+      "Read N and prepare a record with a bounded name and three numeric fields.",
+      "Read all four fields of the current employee together.",
+      "Calculate base pay plus variable pay minus deductions.",
+      "Print the name and net amount on one line, then proceed to the next employee."
+    ]
+  },
+  "8_7_3": {
+    "title": "Find students who scored below average",
+    "task": "Find the class average and list the students who scored below it, in the original order. Each ID is a five-digit string. Each name is a single word of 1 to 9 characters. Scores are integers from 0 through 100.",
+    "input": "The first line gives positive N with N ≤ 10. Each of the next N lines contains ID, name and score separated by spaces.",
+    "output": "Print the average to two decimal places on the first line. Then print one qualifying student per line with the name first, a space and the ID second.",
+    "explanation": "Keep the records in a structure array and find the total during the first pass. During the second pass test score×N < total. This compares against the exact average using integers and naturally retains input order.",
+    "pitfall": "Exclude scores equal to the average. Avoid filtering against the rounded display value. Keep each student ID as a string.",
+    "coach": {
+      "ask": "Can you know whether the first student qualifies before all scores are read?",
+      "start": "Save each ID and name together with the score while accumulating the class total.",
+      "method": "Print the floating-point average once. For selection, compare the product of each score and the class size with the unrounded total.",
+      "trace": "With scores 70, 80, 90, 100 and 60 the average is 80. Only 70 and 60 are below it.",
+      "probe": "Test equal scores and identifiers beginning with zeros. The output places the name before the ID."
+    },
+    "plan": [
+      "Read N and store every complete student record while adding its score.",
+      "Calculate the class average and print it with two fractional digits.",
+      "Visit the saved records in their original order and test for a strict below-average score.",
+      "For each qualifying student print the name followed by the preserved ID."
+    ]
+  },
+  "8_7_4": {
+    "title": "Find the highest-scoring student",
+    "task": "Find the unique highest total among N students. Each student has a five-digit ID string, a nonempty name shorter than 10 characters with no whitespace and three integer subject scores in [0,100].",
+    "input": "First read a positive N with N ≤ 10. Each subsequent row gives ID, name and three scores, with fields separated by spaces.",
+    "output": "Print the winning student's name, ID and total in that order on one line, with one space between fields.",
+    "explanation": "Compute the total when each record arrives. If it is the first record or exceeds the best total, copy the whole structure to the saved winner. This keeps all the fields associated with the same student.",
+    "pitfall": "The first student must initialize the winner even for a total of zero. Output the name before the ID, reversing the input order of those two fields.",
+    "coach": {
+      "ask": "Which fields must be saved together whenever a new highest score appears?",
+      "start": "Read a complete record and compute the sum of its three subject scores.",
+      "method": "Save the first record as a real candidate. Replace the entire saved record on a better total.",
+      "trace": "For scores 92, 88 and 78 the total is 258. The winner's name and ID must both come from that same row.",
+      "probe": "Try a single student with three zeros. Check that all five ID digits are retained."
+    },
+    "plan": [
+      "Read the number of records and prepare space for the current student and the winner.",
+      "Read the next ID, name and three scores and calculate the row total.",
+      "Save the complete first record and replace it whenever a later record has a higher total.",
+      "After the final record print the winner's name, ID and total in the specified order."
+    ]
+  },
+  "9_6_1": {
+    "title": "Raise a number to a power recursively",
+    "task": "Implement calc_pow to return the real number x raised to the power n, where n ≥ 1. Recursion is recommended. The result is guaranteed to fit in double.",
+    "input": "The driver reads a double x followed by an integer n.",
+    "output": "Return the result as a double. The test driver uses %.0f to print it without a fractional part.",
+    "explanation": "Recursively compute x to the power ⌊n/2⌋ once. Square that result and multiply by one additional x for odd n. The internal base case n=0 returns 1. Halving the exponent gives logarithmic call depth.",
+    "pitfall": "Save the recursive result so both factors can reuse it. Keep the return value in floating point until the driver formats it.",
+    "coach": {
+      "ask": "Can the power for half the exponent be used twice?",
+      "start": "Set a base case that will be reached when repeated integer halving results in zero.",
+      "method": "Store one recursive result for n/2. Square it and correct for odd n by multiplying once more by x.",
+      "trace": "For 2³ the smaller exponent is 1. Squaring 2 gives 4 and one extra factor gives 8.",
+      "probe": "Try a negative base with both odd and even exponents. Check that the argument decreases toward the base case."
+    },
+    "plan": [
+      "Define calc_pow and handle a zero exponent internally by returning one.",
+      "Call the function once for the halved integer exponent and save the returned double.",
+      "Square that value and multiply by the original base only if the exponent was odd.",
+      "Return the floating-point result without rounding inside the function."
+    ]
+  },
+  "9_6_2": {
+    "title": "Find a Fibonacci number recursively",
+    "task": "Write f to return the Fibonacci number at position n, counting from zero. Use f(0)=0, f(1)=1 and f(n)=f(n−2)+f(n−1) for n ≥ 2. Recursion is recommended. The course lists this sequence as “Fabonacci” and mentions the range of long, but the required return type is int.",
+    "input": "The driver calls f(n) with a zero-based sequence index n.",
+    "output": "Return the corresponding term. The driver prints it on one line.",
+    "explanation": "Handle indices 0 and 1 directly. For a larger index, add the two specified earlier terms. A local static array can retain calculated results, so the same subproblem need only be expanded once. This removes the exponential repetition of a naive call tree.",
+    "pitfall": "Here the first index is zero. On the local 32-bit int target, F(46) is the last Fibonacci number in range. The reference returns 0 above that limit as a guard, not as a Fibonacci value.",
+    "coach": {
+      "ask": "How is this sequence indexed compared with one that calls the first 1 term number one?",
+      "start": "Write the two base cases before any recursive call.",
+      "method": "For a larger valid index check for a saved result first, then compute, save and return the sum of the two previous terms.",
+      "trace": "The calls for f(3) and f(2) both use f(1). A cache becomes much more useful as n grows.",
+      "probe": "Check indices 0, 1, 2 and 6, followed by a large valid index to expose repeated work."
+    },
+    "plan": [
+      "Define f and establish the two zero-based initial terms and supported index range.",
+      "Look for a previously computed value of the requested later term.",
+      "If it is missing, add the results at the two smaller indices and save the sum.",
+      "Return the requested term to the driver without printing it inside f.",
+      "Trace a repeated call and check that it uses the cached result."
+    ]
+  },
+  "9_6_3": {
+    "title": "Print the digits of an integer recursively",
+    "task": "Implement printdigits to print the digits of an integer from most significant to least significant, one digit per line.",
+    "input": "The driver reads an int n.",
+    "output": "Print one digit per line. The original problem leaves the treatment of a minus sign unspecified. The local tests expect only the digits, even for negative numbers.",
+    "explanation": "When there is a prefix before the units position, recursively process n/10 first. On return print the magnitude of the remainder n%10. Each call handles fewer digits and the returns produce the left-to-right order.",
+    "pitfall": "Printing before the recursive call reverses the order. Correcting the sign of just the remainder avoids overflowing on the most negative int.",
+    "coach": {
+      "ask": "Should the current last digit appear before or after the prefix?",
+      "start": "Write a base case for a single digit, including zero. Think about both signs.",
+      "method": "Recurse on the truncated quotient when there is a prefix. Print the current remainder's magnitude after returning.",
+      "trace": "For 105 the calls descend to 10 and then 1. The printed digits on return are 1, 0 and 5.",
+      "probe": "Check an internal zero, zero itself and a negative input. Each digit occupies its own line."
+    },
+    "plan": [
+      "Define printdigits and determine whether any prefix digits remain.",
+      "When there is a prefix, recurse on the argument divided by ten before producing the current output.",
+      "Take the current remainder modulo ten and make just that digit nonnegative.",
+      "Print the digit and its newline while returning through the calls."
+    ]
+  },
+  "9_6_4": {
+    "title": "Convert decimal to binary",
+    "task": "Write dectobin to print a nonnegative decimal integer n in binary. Try a recursive solution.",
+    "input": "The driver reads a nonnegative integer n.",
+    "output": "Print the binary representation on one line with no 0b prefix or spaces.",
+    "explanation": "For n at least 2, first recursively print the representation of n/2. Then print the current remainder n%2. Returning through the calls gives the remainders in the correct order. A value below 2 needs only its single digit.",
+    "pitfall": "An input of zero still requires one visible 0. Each call writes a single digit. Avoid inserting newlines between calls.",
+    "coach": {
+      "ask": "What is the final binary digit of an even number?",
+      "start": "Identify the one-digit cases zero and one.",
+      "method": "Divide by two for the prefix. Let the smaller call finish printing before you write this level's remainder.",
+      "trace": "For 10 the calls reach 5, 2 and 1. The digits appear in the order 1, 0, 1, 0.",
+      "probe": "Check that 0 prints one digit and 8 prints 1000 with no lost trailing zeros."
+    },
+    "plan": [
+      "Define dectobin and identify inputs that need only one binary digit.",
+      "For a larger input, recursively handle the integer quotient on division by two.",
+      "Print the remainder after any recursive call, one digit per level.",
+      "Finish with every digit on the same line and no extra separators or prefix."
+    ]
+  },
+  "9_6_5": {
+    "title": "Sum factorials using recursion",
+    "task": "Implement fact for the factorial of a nonnegative integer n, preferably using recursion. Then use fact inside factsum to return 1! + 2! + … + n!. The stated results fit in double.",
+    "input": "The driver reads one nonnegative integer n.",
+    "output": "Return both results as double values. The test driver prints the factorial and the sum on separate lines using %.0f.\nfact(n) = <factorial>\nsum = <sum>",
+    "explanation": "Use fact(0)=1 as the base case. For positive n, multiply n by the factorial of n−1. In factsum start at zero and add fact(i) for i from 1 through n. There are no additions when n=0.",
+    "pitfall": "The factorial of zero is 1, but the empty sum is 0. Both functions return double. The driver handles all output formatting.",
+    "coach": {
+      "ask": "Do the two functions return the same result at n=0?",
+      "start": "Define fact and verify its stopping case independently.",
+      "method": "Build each positive factorial from a smaller one. In factsum call fact once per required term and accumulate the results.",
+      "trace": "At n=3 the factorial is 6 and the sum is 1+2+6 = 9.",
+      "probe": "Test the two functions separately at zero, one and a larger n. Avoid printing from either function."
+    },
+    "plan": [
+      "Define fact with a return of one for a zero argument.",
+      "For a positive argument return its product with the factorial of the preceding integer.",
+      "Check that both zero factorial and one factorial return 1.",
+      "In factsum, start at zero and add the factorials of 1 through n.",
+      "Add fact(i) for every index from one through n and return the sum."
+    ]
+  },
+  "9_6_6": {
+    "title": "Look up a month by number",
+    "task": "Implement getmonth to return a pointer to the start of the full English name for the supplied month number. Return the null pointer NULL when the argument does not identify a month.",
+    "input": "The driver reads an integer n.",
+    "output": "Return a pointer to the full month name, capitalized as in January. The test driver prints that name. For an invalid month, return NULL so that the driver prints “wrong input!”.",
+    "explanation": "Store pointers to the month names from January through December in order. Check that n is between 1 and 12 before using index n−1. String literals have static storage duration, so the selected text remains available when the function returns.",
+    "pitfall": "NULL is a null pointer. The string \"NULL\" is ordinary text. Avoid returning the address of an automatic local character array, and never modify a string literal.",
+    "coach": {
+      "ask": "How long must the selected month string remain valid?",
+      "start": "Arrange the twelve names in calendar order, with January at index zero.",
+      "method": "Reject out-of-range numbers before indexing. Convert a valid month number to a zero-based position.",
+      "trace": "Number 5 selects position 4, whose string is May. December is at position 11.",
+      "probe": "Test 0, 1, 12 and 13. Invalid numbers must return a null pointer."
+    },
+    "plan": [
+      "Define getmonth and create an ordered table of pointers to persistent month strings.",
+      "Verify that the supplied month number is in the inclusive range one through twelve.",
+      "Return NULL for an invalid number before using it as an index.",
+      "Convert a valid month to index n−1 and return the corresponding string pointer."
+    ]
+  },
+  "9_6_7": {
+    "title": "Look up a weekday by name",
+    "task": "Write getindex to return the index of the given weekday name. Use the numbering below and match the spelling and capitalization exactly. Return −1 if the name is missing from the table.\n0 Sunday   1 Monday   2 Tuesday   3 Wednesday\n4 Thursday   5 Friday   6 Saturday",
+    "input": "The driver reads one word without whitespace into a sample array of capacity 80.",
+    "output": "The test driver prints the index on success or “wrong input!” if there is no match.",
+    "explanation": "Use an array of pointers to the names in the exact order Sunday through Saturday. Compare the input to each name with strcmp. A return value of zero means the contents match. Return the current index immediately.",
+    "pitfall": "Sunday is index 0. Comparing string pointers with == cannot establish that the text is identical. Spelling and case must match exactly.",
+    "coach": {
+      "ask": "Which weekday is at position zero in the problem's table?",
+      "start": "Store all seven names in the order given, starting with Sunday.",
+      "method": "Compare the input against each string's contents. Return the current index at the first zero result from strcmp.",
+      "trace": "Tuesday follows Sunday and Monday, so its index is 2. A lowercase t would fail the case-sensitive comparison.",
+      "probe": "Try Sunday, Saturday, a misspelling and a lowercase name. Return −1 only after checking the entire table."
+    },
+    "plan": [
+      "Define getindex and prepare the seven names in the specified order.",
+      "Visit the table from index zero to index six.",
+      "Compare string contents and return the index as soon as a name matches.",
+      "If all seven comparisons fail, return −1 so the driver can print the error."
+    ]
+  },
+  "10_7_2": {
+    "title": "Count MOOC certificates",
+    "task": "Students who score at least 85 earn a certificate of excellence. Those who score at least 60 but less than 85 earn a pass certificate. Everyone else receives no certificate. Count the students in each group.",
+    "input": "The first line contains a nonnegative integer N, the number of students. The next line lists N nonnegative integer scores separated by spaces.",
+    "output": "Print three counts on one line, in this order: excellence certificates, pass certificates and no certificate. Put one space between counts and no space after the last one.",
+    "explanation": "Draw a number line and mark 60 and 85. Test the highest range first. If a score fails the test for 85, you already know it is below 85. All you need to ask next is whether it reaches 60. An else branch catches the rest. After each score, the three counts should add up to the number of students you’ve processed.\n\nIn the first sample, 85 and 86 earn excellence certificates. Scores of 60, 84 and 61 earn pass certificates. The other two scores are below 60. When N is zero, the loop runs zero times and all three counts stay at zero.",
+    "pitfall": "Two separate if statements could count 85 twice. Use a single chain of mutually exclusive branches and check both cutoffs.",
+    "coach": {
+      "ask": "Which group gets a score of exactly 85? What about 60?",
+      "start": "Read N and initialize three counters to zero. Process one score at a time.",
+      "method": "First test for 85 or more. For a lower score, use 60 to separate a pass from no certificate.",
+      "trace": "With 59, 60, 84 and 85, the three counts are 1, 2 and 1. They add up to four students.",
+      "probe": "Try an empty class, then a class in which every score is 85. Each student must contribute to exactly one group."
+    },
+    "plan": [
+      "Mark which side of 60 and 85 includes the endpoint.",
+      "Read the number of students and start the three counters at zero.",
+      "Read one score per iteration and increment exactly one counter.",
+      "Print the counts from highest to lowest award and check that their sum is N."
+    ]
+  },
+  "10_7_3": {
+    "title": "Classify N characters",
+    "task": "Read exactly N characters. Count English letters, blanks, decimal digits and other characters. Only spaces and newlines count as blanks.",
+    "input": "The first line contains a positive integer N. The data starts on the next line and may include newlines. The final newline that terminates the input is outside the N characters.",
+    "output": "Print the four counts in the following format. Use one space on each side of every equals sign and one after each comma.\nletter = <letters>, blank = <blanks>, digit = <digits>, other = <other characters>",
+    "explanation": "There are two kinds of newlines here. The first one ends the line that contains the count. Consume the rest of that line, including its newline, before you start counting. From then on, read exactly N characters and keep every space and newline. Unlike the lab exercise with ten characters, this problem gives you the length.\n\nUse an int to hold the value from getchar so that you can check for EOF. In the sample, two spaces and a newline account for the three blanks. As a final check, 4 + 3 + 2 + 1 equals 10. A tab goes in the other category.",
+    "pitfall": "A space before %c tells scanf to skip whitespace. That would discard characters you need to count.",
+    "coach": {
+      "ask": "Which newline separates the count from the data? Which newlines belong to the data?",
+      "start": "Read N, finish the count line and initialize four counters.",
+      "method": "Read one character per iteration. Check for a letter, a space or newline, a digit, and finally anything else.",
+      "trace": "In the sample, the newline between & and 0 is the fifth character. Counting it explains why blank is 3.",
+      "probe": "Make the first data character a space. Try a tab as well. The counters should sum to N."
+    },
+    "plan": [
+      "Read the character count and consume only the remainder of its line.",
+      "Set up four counters and a loop with N iterations.",
+      "Read one character without skipping whitespace and update its category.",
+      "Check that the counts add up to N and print the labels, commas and spaces exactly."
+    ]
+  },
+  "11_7_5": {
+    "title": "Print a triangular multiplication table",
+    "task": "Print the lower triangle of the multiplication table from 1*1 to N*N. Row i starts with 1*i and ends with i*i. The full table for N = 9 is shown below.",
+    "input": "One positive integer N from 1 through 9.",
+    "output": "Print N rows. Each entry has the form column*row=product. Left-align the product in a field four characters wide.",
+    "explanation": "Use one loop for rows and another for the entries within a row. Keep the second factor fixed while the first runs from 1 through the row number. End the line after the inner loop. For N = 4, the row lengths are 1, 2, 3 and 4, giving ten products.\n\nIn %-4d the minus sign means left alignment and the 4 sets the minimum width. The value 9 needs three padding spaces. The value 12 needs two. The field supplies all the spacing between entries, including the padding after the last product in a row.",
+    "pitfall": "Check the order of the factors and the final field on each line. Use the whitespace view to see the padding.",
+    "coach": {
+      "ask": "In row 4, which factor changes as you move across the row?",
+      "start": "Print just the first entry of each row. Once the row numbers are right, add an inner loop.",
+      "method": "Let the inner counter run from 1 through the row number. Use %-4d for the product and print one newline after the inner loop.",
+      "trace": "Row 3 has 1*3=3, 2*3=6 and 3*3=9. Each one-digit product is followed by three spaces.",
+      "probe": "Check N = 1 and N = 9. A one-digit and a two-digit product should take the same amount of space."
+    },
+    "plan": [
+      "Identify the fixed and changing factors in a single row.",
+      "Run the outer loop from row 1 through row N.",
+      "Print one entry for each column up to the row number, padding the product on the right.",
+      "End each row once and check both the first and last lines."
+    ]
+  },
+  "12_6_2": {
+    "title": "Count a digit in a signed integer",
+    "task": "Implement Count_Digit to count how many times the digit D occurs in the decimal representation of N. For example, the digit 2 occurs three times in −21252. N fits in an int and D is between 0 and 9.",
+    "input": "The test driver reads N followed by D. Implement the function with the specified signature.",
+    "output": "Return the count. The driver prints that integer on a line by itself.",
+    "explanation": "Copy the read-only parameter N to a local variable. Take the remainder on division by 10. For a negative number the remainder can be negative, but it always lies between −9 and 9. Negating just that remainder is safe even for the smallest int. Compare the resulting digit to D and divide the local copy by 10 to remove the last digit.\n\nFor −21252 the remainders are −2, −5, −2, −1 and −2. Three of them have magnitude 2. A do-while loop also examines the single digit in the number 0.",
+    "pitfall": "Do not negate the entire integer. The smallest int may have no positive counterpart of the same type. Use Count_Digit, including the underscore, and leave printing to the driver.",
+    "coach": {
+      "ask": "What is the last digit of −21252? How can you extract it without negating the entire number?",
+      "start": "Copy N to a working variable and set a counter to zero.",
+      "method": "Take the magnitude of the remainder, compare it with D, and discard one digit by dividing by 10.",
+      "trace": "When N is 0 and D is 0, the first and only digit is a match. A loop that tests for nonzero before its first iteration would miss it.",
+      "probe": "Try zero, a negative number with repeated digits, and the smallest int. Return only the count."
+    },
+    "plan": [
+      "Keep the signature supplied by the driver and copy the read-only number.",
+      "Examine at least one digit, even for zero.",
+      "Compare the magnitude of each remainder with D and remove that digit.",
+      "Return the number of matches without printing anything."
+    ]
+  },
+  "13_7_3": {
+    "title": "Is the whole line a palindrome?",
+    "task": "Read a string and decide whether it reads the same from left to right as it does from right to left. Compare the characters exactly as given.",
+    "input": "One nonempty line of at most 80 characters. The newline terminates the line and is not part of the string.",
+    "output": "On the first line, reproduce the original string. On the second, print Yes if it is a palindrome or No otherwise.",
+    "explanation": "Read the entire line so that spaces and punctuation survive. Leave room for the line ending and a terminating null character. Use strcspn to locate the first carriage return or newline, then put the null character there.\n\nCompare the two outermost characters and move inward. One mismatch settles the question. If all pairs match, the middle character of an odd-length string needs no further work. For level you compare only the two l characters and the two e characters. The original string stays intact for the first line of output.\n\nLab 7 also has a palindrome problem. That one asks for a function, reads a word and prints the verdict first. Here you need a complete program that echoes the line first.",
+    "pitfall": "Reading with %s stops at the first space. Keep spaces, letter case and punctuation, and remove only the line ending.",
+    "coach": {
+      "ask": "Which characters should you compare first? What happens when you reach the middle?",
+      "start": "Read the entire string with fgets. Keep a copy of every character except the line ending.",
+      "method": "Compare positions i and length − 1 − i. Stop at the first mismatch or after half the length.",
+      "trace": "In level the first pair is l and l. The next is e and e. The v in the middle has no partner to check.",
+      "probe": "Try a single letter, Aa and a line containing spaces. Check that the original line appears before Yes or No."
+    },
+    "plan": [
+      "Read the full line, including spaces.",
+      "Remove the line ending and determine the length.",
+      "Compare the outer characters in pairs, working toward the center.",
+      "Echo the input, then print the result on a separate line."
+    ]
+  },
+  "13_7_4": {
+    "title": "Sort characters by ASCII value",
+    "task": "Rearrange the characters in a line so their ASCII values are in ascending order.",
+    "input": "One nonempty line of fewer than 80 characters.",
+    "output": "Print the sorted string, keeping every occurrence of each character.",
+    "explanation": "Insertion sort works well for a line this short. Remove the line ending but keep the spaces. Start with a sorted prefix of length one. Save the next character and move larger characters in the prefix one place to the right. Insert the saved character into the gap.\n\nFor ebE?9 the sorted prefix grows from e to be, Ebe, ?Ebe and finally 9?Ebe. Compare character codes directly. The order must account for digits, punctuation and the difference between uppercase and lowercase letters. At most n(n−1)/2 comparisons are needed.",
+    "pitfall": "Check that j is positive before reading s[j−1]. Keep both the line ending and the terminating null character out of the sort.",
+    "coach": {
+      "ask": "If the first three characters are sorted, where should the next one go?",
+      "start": "Use a line-reading function and find the end of the text. Do not discard leading spaces.",
+      "method": "Save the new character, shift larger characters to the right and insert the saved one in the gap.",
+      "trace": "Inserting E into be gives Ebe. Inserting ? next gives ?Ebe, because ? has the smaller ASCII value.",
+      "probe": "Try repeated letters, punctuation, mixed case and a string that is already sorted. The length must stay the same."
+    },
+    "plan": [
+      "Store one line and remove its line ending.",
+      "Treat the first character as a sorted prefix.",
+      "Save the next character before opening a slot for it.",
+      "Scan from right to left and shift only larger characters to the right.",
+      "Fill the slot with the saved character and continue with the next one.",
+      "Print the final string without losing any spaces or repeated characters."
+    ]
+  },
+  "13_7_5": {
+    "title": "Shift letters with a Caesar cipher",
+    "task": "Read a line of text and an integer offset. Move each English letter by that many places around the alphabet. A positive offset moves forward and a negative offset moves backward. Keep uppercase and lowercase letters in their own alphabets and leave every other character unchanged.",
+    "input": "The first line contains a nonempty string of fewer than 80 characters. The second line contains the integer offset.",
+    "output": "Print the line after applying the given shift.",
+    "explanation": "Number the letters in each alphabet from 0 to 25. Start by taking the remainder of the offset on division by 26. If it is negative, add 26. Doing this before adding a letter index also avoids overflow for large offsets.\n\nFor each letter, subtract the code of A or a to get its index. Add the normalized shift, wrap the index with % 26 and restore the base character. A shift of −1 takes a to z. In a=x+y the equals sign and plus sign remain in place.",
+    "pitfall": "A negative dividend can give a negative remainder in C. Normalize the shift first. Read the full line to preserve spaces between words.",
+    "coach": {
+      "ask": "After the last letter of the alphabet, where does the next step take you?",
+      "start": "Read a whole line and a separate integer. Reduce the offset to a number between 0 and 25.",
+      "method": "Choose the base for each letter, shift its zero-based index and wrap within that alphabet. Leave other characters alone.",
+      "trace": "For offset 2, Y becomes A and z becomes b. A space remains a space.",
+      "probe": "Test offsets 0, 26 and −1 with both uppercase and lowercase letters, punctuation and spaces."
+    },
+    "plan": [
+      "Read the text without losing spaces, then read the offset.",
+      "Reduce the offset to a nonnegative remainder modulo 26.",
+      "Shift alphabetic characters within their own case and keep all other characters.",
+      "Print the transformed line and check both ends of the alphabet."
+    ]
+  },
+  "14_6_2": {
+    "title": "Print a number pyramid",
+    "task": "Implement pyramid to print a pyramid with n rows. Use the pattern shown in the sample. Each digit is followed by a space.",
+    "input": "The driver reads an integer n from 1 through 9 and calls pyramid(n).",
+    "output": "In row i, print n−i leading spaces followed by i copies of the digit i. Put a space after every copy and finish the row with a newline.",
+    "explanation": "Break one row into three parts: indentation, digits and the line ending. Count the rows from 1. Each new row has one fewer leading space and one more digit than the previous row. The digit is the row number, so the inner counter only determines how often to print it.\n\nFor n = 5, row 3 has two leading spaces followed by three copies of 3 with a space after each one. The last row needs no indentation. This is a void function. The driver already handles input and calls your function.",
+    "pitfall": "Keep the space after the last digit in a row. This function takes only n, unlike the character pyramid in Lab 5.",
+    "coach": {
+      "ask": "What changes by one when you move from row 2 to row 3?",
+      "start": "Write the required function header. Count rows from 1 through n.",
+      "method": "Use one loop for leading spaces and another for the repeated digit. Place the newline outside both inner loops.",
+      "trace": "In a five-row pyramid, row 2 begins with three spaces. It then has two copies of 2, each followed by a space.",
+      "probe": "For n = 1 the only digit still needs a space after it. For n = 9 check the last row for unwanted indentation."
+    },
+    "plan": [
+      "Use the supplied void function signature.",
+      "Start at row 1. Determine the leading spaces and digit count for that row.",
+      "For each row, print n minus the row number in leading spaces.",
+      "Repeat the row number as many times as its value, putting a space after each digit.",
+      "Finish the row with a single newline and continue through row n."
+    ]
+  },
+  "14_7_3": {
+    "title": "Find the ten largest primes below m",
+    "task": "Given an integer m, find the ten largest prime numbers strictly less than m.",
+    "input": "One positive integer m satisfying 50 < m < 20000.",
+    "output": "Print the ten primes on one line in descending order. Right-align each number in a field six characters wide. Do not add separators or other text.",
+    "explanation": "Start at m−1 and work downward. In this order the first ten primes you find are the ten largest eligible primes. Count only the values you actually print. The lower bound on m guarantees that there are enough of them.\n\nA composite integer has a factor no greater than its square root. Test divisors while d <= x / d so the test includes the square root of a perfect square. Use %6d ten times to produce exactly 60 columns. For m = 229, skip 229 itself and begin the output with 227.",
+    "pitfall": "The upper bound is exclusive. Do not add a separate space after each field. Remember to reject perfect squares.",
+    "coach": {
+      "ask": "If m itself is prime, can it appear in the answer?",
+      "start": "Read m, start your search at m−1 and initialize an output count.",
+      "method": "Reject a candidate as soon as you find a divisor. For a prime, print one six-column field and increase the count.",
+      "trace": "For 229, start with 228. It is even. The first two primes you encounter are 227 and 223.",
+      "probe": "Use 51 and 19999 to test the bounds. Check that the line contains exactly ten fields and begins with the correct padding."
+    },
+    "plan": [
+      "Begin with the largest integer allowed, m minus one.",
+      "Test each candidate for factors through its square root.",
+      "Print prime candidates in six-column fields and count only those printed.",
+      "Stop after ten primes and check that they are strictly decreasing.",
+      "Check for exactly ten six-column fields in descending order."
+    ]
+  }
+}

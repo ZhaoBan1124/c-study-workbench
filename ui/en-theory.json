@@ -1,0 +1,2206 @@
+{
+  "review1.1": {
+    "stem": "With a = 3, b = 2 and c = 1, the expression (a > b) == c is true.",
+    "explanation": "The comparison 3 > 2 yields the int value 1. Comparing that 1 with c, also 1, yields 1 again.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.2": {
+    "stem": "The statement printf(\"%f%%\", 1.0/3); prints 0.333333.",
+    "explanation": "The default %f precision gives six fractional digits, and %% prints a literal percent sign. The complete output is 0.333333%.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.3": {
+    "stem": "Suppose int ⅰ=10, j=0; has been declared. After the following statement runs, ⅰ is 11.\n\nif (j=0)ⅰ+ +; else ⅰ- -;",
+    "explanation": "If the separated signs are intended as ++ and --, the assignment j = 0 yields zero, so the else branch decreases i to 9. As printed, the separated + + and - - tokens do not form valid increment or decrement expressions.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.4": {
+    "stem": "With the following declarations and call, entering 10,A,12.5 sets a to 10, c to 'A' and f to 12.5.\n\nint a;\nchar c;\nfloat f;\nscanf(\"%d,%c,%f\",&a,&c,&f);",
+    "explanation": "Both literal commas match. %d reads 10, %c consumes A and %f stores 12.5 in a float. A %c conversion alone does not skip whitespace.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.5": {
+    "stem": "For ordinary variables, x *= y + 8 is equivalent to x = x * (y + 8).",
+    "explanation": "The addition groups before the compound assignment. The result of y + 8 is multiplied by x and stored in x. A compound assignment evaluates its left operand only once, which matters for more complex operands.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.6": {
+    "stem": "The operators <= and == have the same precedence.",
+    "explanation": "Relational operators bind more tightly than equality operators. The expression a <= b == c groups as (a <= b) == c.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.7": {
+    "stem": "A preprocessing directive must begin with a # marker.",
+    "explanation": "The # token introduces directives such as #include and #define. Whitespace can precede it on the line, but an ordinary statement cannot precede it on that line.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.8": {
+    "stem": "In any of the three usual forms of if, several statements intended to run together as one branch must be enclosed in braces to form a compound statement.",
+    "explanation": "Each if or else controls one following statement. Braces turn a sequence into one compound statement. Indentation alone cannot group those statements.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "A1.1": {
+    "stem": "In any of the three usual forms of if, several statements intended to run together as one branch must be enclosed in braces to form a compound statement.",
+    "explanation": "Each if or else controls one following statement. Braces turn a sequence into one compound statement. Indentation alone cannot group those statements.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.9": {
+    "stem": "A continue statement terminates the entire loop instead of ending only the current iteration.",
+    "explanation": "continue skips the rest of the current iteration. A for loop processes its update before the next condition check. A while loop checks the condition directly. Use break to exit the innermost loop when no intervening switch applies.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.10": {
+    "stem": "When all elements of a two-dimensional array are initialized, the row count must be specified but the column count can be omitted.",
+    "explanation": "The compiler needs the column count to determine the size of each row. In int a[][2]={{1,2},{3,4}}, it infers two rows from the initializer.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.11": {
+    "stem": "Both the file pointer and the file position indicator keep changing during ordinary reads and writes.",
+    "explanation": "A FILE * variable holds the address of the stream object. Sequential input or output advances the file position without reassigning the pointer.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.12": {
+    "stem": "Every expression statement consists of an expression followed by a semicolon.",
+    "explanation": "The course uses the usual introductory description, as in x = 3;. Strictly, C grammar also permits the expression to be omitted. A semicolon alone is a null statement. The course convention determines this answer.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.13": {
+    "stem": "Different case labels in the same switch may have the same constant value.",
+    "explanation": "After conversion to the promoted type of the controlling expression, case values in one switch must be distinct. Several different labels may share the same code.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.14": {
+    "stem": "The default return type of a C function is void.",
+    "explanation": "Early C allowed an implied int in some contexts. From C99 onward a return type must be supplied. A function that returns no value needs an explicit void.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.15": {
+    "stem": "A pointer can point to a function and be used to call that function.",
+    "explanation": "If p has type int (*)(int) and points to a compatible function, both p(3) and (*p)(3) call it.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.16": {
+    "stem": "Execution falls through to the following code when a case has no break.",
+    "explanation": "A case is a label. In ordinary straight-line execution, control continues to the next statements unless break, return or another control transfer intervenes. This is called fallthrough.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.17": {
+    "stem": "A do-while loop executes its body at least once when entered.",
+    "explanation": "The body comes before the condition. Even if the first check is false, the body has already run once.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.18": {
+    "stem": "In an array definition the size follows the name as a constant expression in square brackets, not parentheses.",
+    "explanation": "The course is describing fixed-size arrays such as int a[5]. Parentheses have a different role in function declarations. Implementations supporting variable-length arrays can also accept bounds evaluated at run time.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.19": {
+    "stem": "Each function call allocates storage for its parameters dynamically.",
+    "explanation": "Here “dynamically” refers to the lifetime of each call. In standard C the parameters have automatic storage duration. Each call gets its own parameter objects, which cease to exist when it returns. No call to malloc is needed.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.20": {
+    "stem": "An array can have structure objects as its elements.",
+    "explanation": "In struct Student a[30], each element from a[0] through a[29] is a complete structure. Use a[i].score to reach its score member.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.60": {
+    "stem": "An array can have structure objects as its elements.",
+    "explanation": "In struct Student a[30], each element from a[0] through a[29] is a complete structure. Use a[i].score to reach its score member.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.21": {
+    "stem": "Random access is available only for text files.",
+    "explanation": "Binary files commonly hold fixed-size records. A record number and record size can determine a byte offset for positioning with fseek.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.22": {
+    "stem": "strcmp compares corresponding characters in order, returns their arithmetic difference at the first mismatch and returns zero for identical strings.",
+    "explanation": "The standard guarantees the sign of the result from the first differing pair of unsigned character values, and zero for equal strings. It does not guarantee the exact difference. A textbook describing one common implementation may use a different convention.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.23": {
+    "stem": "The C input function gets() can read only one character per call.",
+    "explanation": "The historical gets function read a whole line and removed the newline. It had no capacity argument and was removed in C11. Use getchar for one character or fgets for a bounded line read.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.59": {
+    "stem": "The C input function gets() can read only one character per call.",
+    "explanation": "The historical gets function read a whole line and removed the newline. It had no capacity argument and was removed in C11. Use getchar for one character or fgets for a bounded line read.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.24": {
+    "stem": "Formatting C source code has no effect on readability.",
+    "explanation": "Consistent indentation and aligned braces make the control structure easier to see. A compressed nested condition can still compile but make it easy to associate an else with the wrong if.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.100": {
+    "stem": "Formatting C source code has no effect on readability.",
+    "explanation": "Consistent indentation and aligned braces make the control structure easier to see. A compressed nested condition can still compile but make it easy to associate an else with the wrong if.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.25": {
+    "stem": "A separate prototype declaration may be omitted when a function is defined before it is called.",
+    "explanation": "A complete definition with parameter types already makes the return type and parameter list visible at a later call. The same prototype need not be repeated.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.26": {
+    "stem": "It is legal to write if (a = 5).",
+    "explanation": "For a writable int a, the assignment is a valid expression whose value is 5. The condition succeeds. Use a == 5 if the intended action is to test equality.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.27": {
+    "stem": "The prefix and postfix forms of increment and decrement yield the same expression value.",
+    "explanation": "Start separately with i = 3 in each example. The statement x = i++ gives x the value 3. The statement x = ++i gives it 4. Both leave i at 4.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.28": {
+    "stem": "A function's return type is the type specified for its result in the function definition.",
+    "explanation": "The declared return type determines the type of the call expression. In int f(void), returning 3.8 converts it to int, so the caller receives 3.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.29": {
+    "stem": "All structure members must have basic data types.",
+    "explanation": "A member may be an array, a pointer or another complete structure. A list node may contain a pointer to its own type. It cannot contain an entire instance of its own still-incomplete type.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.104": {
+    "stem": "All structure members must have basic data types.",
+    "explanation": "A member may be an array, a pointer or another complete structure. A list node may contain a pointer to its own type. It cannot contain an entire instance of its own still-incomplete type.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.30": {
+    "stem": "Random access is possible only with binary files.",
+    "explanation": "Binary files are convenient for byte offsets. A text stream can also be repositioned, for example to its beginning or to an earlier ftell position from that stream with SEEK_SET. The word “only” makes the claim too broad.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.31": {
+    "stem": "A logical expression yields either 1 or 0.",
+    "explanation": "The C operators &&, || and ! normalize their truth result to int 1 or 0. The scalar operands themselves can have other nonzero values.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.32": {
+    "stem": "A continue statement can appear only inside a loop body.",
+    "explanation": "Even if continue appears inside a switch, an enclosing loop is required. It applies to the nearest enclosing loop.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.33": {
+    "stem": "Defining a variable always gives it a definite value as well as a storage location.",
+    "explanation": "An ordinary uninitialized automatic int in a block has an indeterminate value. Having storage does not guarantee a usable initial value. Assign one before reading it.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.34": {
+    "stem": "Elements of a single array of structures may have different structure types.",
+    "explanation": "Every array element has the same type. A single structure can contain members of different types, but one array cannot mix unrelated Student and Teacher elements directly.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.35": {
+    "stem": "Opening an existing file in mode \"r\" initially positions it at the beginning.",
+    "explanation": "On success, mode \"r\" opens an existing file for reading, starting at the beginning. In this question the position refers to the stream's file position indicator.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.36": {
+    "stem": "A variable defined as static k has static storage duration.",
+    "explanation": "The course uses the old implied-int spelling. The static specifier gives the object static storage duration, so a local one can retain its value between calls. Write static int k in modern C.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.37": {
+    "stem": "A file pointer refers to an open file. You can use the corresponding stream pointer only after the file has been opened.",
+    "explanation": "The course calls FILE * a file pointer. Successful opening associates a stream with the file. After closing it, the former pointer cannot be used for further I/O. The standard streams are prepared before main starts.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.38": {
+    "stem": "Multiple case labels in a switch can share one group of statements.",
+    "explanation": "Place case 1 and case 2 consecutively with no statements in between. Both values enter the same code, which can finish with a shared break.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.39": {
+    "stem": "An expression statement and an expression are indistinguishable.",
+    "explanation": "An expression such as x + 1 can occur within a larger expression. Written alone with a terminating semicolon it forms a statement and its computed value is discarded.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.40": {
+    "stem": "The fseek function is generally intended for text files.",
+    "explanation": "Seeking to computed record offsets is especially convenient with fixed-size binary records. Text translation such as newline conversion makes arbitrary character counts unreliable as portable fseek offsets in text mode.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.121": {
+    "stem": "The fseek function is generally intended for text files.",
+    "explanation": "Seeking to computed record offsets is especially convenient with fixed-size binary records. Text translation such as newline conversion makes arbitrary character counts unreliable as portable fseek offsets in text mode.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.41": {
+    "stem": "Every individually addressable unit of memory has a unique address.",
+    "explanation": "Within one address space, each individually addressable byte has its own location. The address of a multibyte object identifies its starting location.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.42": {
+    "stem": "Each enumeration constant has an integer value.",
+    "explanation": "In C17, enumeration constants have type int. Unless assigned explicitly, the first is 0 and each following one is one larger than the preceding value.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.43": {
+    "stem": "Illegal characters in a C program result in a diagnostic.",
+    "explanation": "The intended reading is a character that violates the source language's lexical or syntax rules. A conforming implementation must diagnose such a violation. Characters allowed inside strings or comments also depend on context and encoding.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.44": {
+    "stem": "In nested loops a single break exits only one level.",
+    "explanation": "A break leaves the nearest enclosing loop or switch. When directly inside the inner loop, control resumes after that loop and the outer loop can continue.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.45": {
+    "stem": "A local variable without an explicit initializer always has an indeterminate initial value.",
+    "explanation": "The statement does not restrict storage duration. An uninitialized automatic local variable has an indeterminate value, but a local static int starts at zero even without an explicit initializer.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.46": {
+    "stem": "Opening a file in mode \"a\" always positions it at the beginning.",
+    "explanation": "Append mode forces writes to the then-current end of the file. A program cannot rely on the initial position always being the beginning. Existing data are preserved.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.47": {
+    "stem": "File input functions read information from an input file into memory.",
+    "explanation": "For example, fscanf converts input and stores the results in designated objects. The function fread transfers blocks of data into a buffer.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.48": {
+    "stem": "A call to another function from inside one function is called a nested call.",
+    "explanation": "When A calls B, execution of A waits until B returns. This is a nested call. Defining one function inside another is a separate language question.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.49": {
+    "stem": "The address of a memory location and the data stored there are exactly the same concept.",
+    "explanation": "An address identifies a location. Its data are the contents at that location. Assigning 5 to an object that held 3 changes the contents while the same object keeps its address.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.50": {
+    "stem": "Defining a structure type alone allocates no object storage, whereas a structure variable occupies storage.",
+    "explanation": "The type describes member types and layout. An object of that type needs storage for its members and any alignment padding. Use sizeof to determine the size of one object.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.51": {
+    "stem": "In char *s = \"C Language\"; the pointer variable s is initialized to the starting address of the string.",
+    "explanation": "The string literal converts to a pointer to its first character, C. Modifying a string literal through this pointer is invalid. Prefer a declaration using const char *.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.52": {
+    "stem": "If a loop body consists of several separate statements, they must be grouped in braces as a compound statement.",
+    "explanation": "A loop directly controls one statement. Enclose independent statements in the same block so the whole block repeats.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.53": {
+    "stem": "A single call to putchar() can output a string.",
+    "explanation": "putchar writes one character per call. Iterate through the string or use a string output function such as fputs or printf.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.54": {
+    "stem": "A comma in C can serve either as an operator or as a separator.",
+    "explanation": "In (a=1,b=2), the comma operator evaluates the left operand before the right and yields 2. In f(a,b), it separates arguments and gives no guarantee about their evaluation order.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.92": {
+    "stem": "A comma in C can serve either as an operator or as a separator.",
+    "explanation": "In (a=1,b=2), the comma operator evaluates the left operand before the right and yields 2. In f(a,b), it separates arguments and gives no guarantee about their evaluation order.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.55": {
+    "stem": "Given a pointer variable p and an array a, both can be changed by incrementing them, as in p++ and a++.",
+    "explanation": "A modifiable pointer may advance within the permitted array range. An array name is not a modifiable pointer variable. The address produced by array conversion cannot be written back to a.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.56": {
+    "stem": "C never allows an integer or a character constant to be assigned to a pointer.",
+    "explanation": "Most direct assignments of integer values to pointers violate C’s assignment constraints. However, an integer constant expression with value zero is a null pointer constant. The declaration int *p = 0; is valid, so “never” is too strong.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.57": {
+    "stem": "Subtracting two pointers gives the distance in array elements between their positions.",
+    "explanation": "This assumes positions in the same array, possibly including its one-past position, and a difference representable in ptrdiff_t. The distance is signed. For example, &a[5] - &a[2] gives 3. Pointers into unrelated arrays cannot be subtracted this way.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.58": {
+    "stem": "C requires uppercase letters when defining symbolic constants.",
+    "explanation": "Uppercase macro names are a readability convention. A definition such as #define size 10 is valid. Uses must match the spelling and case of the definition.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.61": {
+    "stem": "A function argument can only be a variable.",
+    "explanation": "Calls such as f(3), f(i) and f(i+1) can all be valid when their argument types are suitable. Constants and expressions are allowed.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.62": {
+    "stem": "Execution of a C program starts with the first statement of the source file.",
+    "explanation": "In a hosted environment the user's entry point is main. Directives, declarations and definitions of other functions can precede main without being executed as a sequence of startup statements.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.63": {
+    "stem": "One array can store values of many different element types.",
+    "explanation": "Every element has the declared element type. Storing 3.8 in an int array converts it to the integer 3. That element does not retain a double value.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.64": {
+    "stem": "The semicolon following the while condition of a do-while loop is optional.",
+    "explanation": "The grammar requires a semicolon after the final while (condition) of a do statement. Omitting it leaves the statement incomplete.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.65": {
+    "stem": "The ? and : tokens must appear together when used as the conditional operator.",
+    "explanation": "A conditional expression has the form condition ? first : second. The two tokens form a single ternary operator. A colon can also occur separately in unrelated constructs such as case labels.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.66": {
+    "stem": "If p points to an array element, p + 1 points to the next element of the same array.",
+    "explanation": "The course assumes a next element exists. The offset is one element of the pointed-to type. From the final element, p + 1 gives only the one-past position, which cannot be dereferenced.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.67": {
+    "stem": "A break that exits a loop terminates it without testing the loop condition again.",
+    "explanation": "Control goes to the statement after the nearest enclosing loop or switch. A break directly in the loop skips both the remaining body and the next condition check. A nearer switch would receive the break instead.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.68": {
+    "stem": "The three kinds of C loops cannot be nested within one another.",
+    "explanation": "A loop body may contain another loop. For instance, an outer for can visit rows while an inner while reads items within a row.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.106": {
+    "stem": "The three kinds of C loops cannot be nested within one another.",
+    "explanation": "A loop body may contain another loop. For instance, an outer for can visit rows while an inner while reads items within a row.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.69": {
+    "stem": "A typical C development cycle has three stages. You edit the source, compile and link the program, then run it.",
+    "explanation": "This is a teaching-level grouping of the usual workflow. Actual tools may separate preprocessing, compilation, assembly and linking into individual steps.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.70": {
+    "stem": "You may define variables with the same name in different scopes, but you can’t define two ordinary local variables with that name in the same block.",
+    "explanation": "For ordinary local variables in one block, a second definition with the same name is invalid. An inner definition can hide an outer name until the block ends. Compatible redeclarations are a separate issue.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.71": {
+    "stem": "A local variable in C automatically starts at zero when no initial value is specified.",
+    "explanation": "An ordinary automatic local object has no default zero initialization. Give it a value before reading. Local static objects follow the zero-initialization rules for static storage duration.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.72": {
+    "stem": "With direct access, a program uses a variable’s own address to read or update its value.",
+    "explanation": "In the course terminology, direct access uses the name x and the implementation locates that object. Storing its address in p and accessing the object through *p is indirect access.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.73": {
+    "stem": "A pointer to a structure can be used as a function parameter to pass the structure's address.",
+    "explanation": "Passing &s gives the function a copy of the address. Writing through p->score can change the original structure. The pointer argument itself is passed by value.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.74": {
+    "stem": "Every local variable without an explicit storage-class specifier defaults to static.",
+    "explanation": "An ordinary block-scope local object normally has automatic storage duration. A local object needs an appropriate specifier such as static for different storage-duration rules to apply.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.75": {
+    "stem": "An underscore is a valid character in an identifier.",
+    "explanation": "For example, item_count is valid. Avoid names starting with two underscores or an underscore and an uppercase letter because those forms are reserved for the implementation.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.76": {
+    "stem": "Pointer variables can directly store addresses, numeric values and characters as interchangeable data.",
+    "explanation": "A pointer object stores a pointer value of its type, possibly a null pointer. A char *p can identify a character. The expression *p designates that character, while p holds the pointer.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.77": {
+    "stem": "An array declaration has a constant expression in square brackets after the array name.",
+    "explanation": "This is the course pattern for fixed-size arrays, as in int a[2+3]. Some declarations allow an omitted size. C99 also introduced variable-length arrays, so the pattern is not universal.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.78": {
+    "stem": "C provides two ways to pass arguments to a function, by value and by address.",
+    "explanation": "A parameter always receives an argument value. In a call that passes an address, the copied value is a pointer and the callee can use it to modify the pointed-to object. The teaching term “pass by address” still uses pass by value in C.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.79": {
+    "stem": "The starting address of a string is called a pointer to the string, and a character pointer can point to a string.",
+    "explanation": "A C string has consecutive characters ending in a null character. A pointer to its first character can be used to traverse that sequence until the terminator is reached.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.80": {
+    "stem": "The three kinds of C loops can be nested within one another.",
+    "explanation": "The body of for, while or do-while can be a block that contains another loop of any of these forms. Check how each level advances independently.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.81": {
+    "stem": "A C program can contain multiple functions but only one main function.",
+    "explanation": "A complete program for a normal hosted environment has one definition of main. Other work can be divided among many functions and source files.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.82": {
+    "stem": "Both operands of the % operator in C must have integer types.",
+    "explanation": "Characters can participate after integer promotion. The divisor must be nonzero. Use a function such as fmod from math.h for floating-point remainders.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.83": {
+    "stem": "Given int i=10,j=2; the statement i*=j+8; leaves i equal to 28.",
+    "explanation": "The right side is 2 + 8, which gives 10. Multiply the original i by that whole result to obtain 100. The value 28 comes from grouping the expression as i*j + 8.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.84": {
+    "stem": "The value of the expression (j=3, j++) is 4.",
+    "explanation": "The comma operator completes the assignment first. The postfix increment yields the old value 3, which is the value of the whole expression. The stored value of j becomes 4.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.85": {
+    "stem": "A continue statement terminates the entire loop.",
+    "explanation": "It skips the rest of the current iteration. The update or condition check still takes place, so another iteration can follow.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.86": {
+    "stem": "The expression a=(b=4)+(c=6) is a valid assignment expression.",
+    "explanation": "With three ordinary int variables, the inner assignments store 4 and 6 in different objects. Their expression values add to 10, which is then stored in a.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.87": {
+    "stem": "The logical expression -5 && !8 has value 1.",
+    "explanation": "The value -5 is nonzero and therefore true. Since 8 is also nonzero, !8 is 0. Logical AND requires both operands to be true, so the result is 0.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.88": {
+    "stem": "The standard formatted input function scanf() can read keyboard input into objects of different types.",
+    "explanation": "The format specifies each conversion. For example, \"%d%lf\" takes an int * followed by a double *. Check how many assignments actually succeeded.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.89": {
+    "stem": "In C, passing an address and passing a value are two distinct ways of binding an argument to a parameter.",
+    "explanation": "In f(&x) the parameter receives a copy of &x. Reassigning that pointer does not change the caller's pointer, but writing through *p can change x. Passing an address is implemented by copying its value.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.90": {
+    "stem": "The argument list of scanf() supplies variable addresses for the values to be read.",
+    "explanation": "Each destination conversion requires a pointer to writable storage of the right type. For an int x use &x. A character array s already converts to its first-element pointer for a bounded %s conversion.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.91": {
+    "stem": "A function argument may be a constant, a variable or an expression.",
+    "explanation": "Provided the types are suitable, 2, a and a + b can all be arguments. The function receives the value computed by each argument expression.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.109": {
+    "stem": "A function argument may be a constant, a variable or an expression.",
+    "explanation": "Provided the types are suitable, 2, a and a + b can all be arguments. The function receives the value computed by each argument expression.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.93": {
+    "stem": "A C program may have many functions but only one main function.",
+    "explanation": "One main serves as the entry point of a hosted executable. Defining a separate main in two linked files usually produces a multiple-definition error.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.94": {
+    "stem": "When all elements of a two-dimensional array have initializers, the number of rows can be omitted.",
+    "explanation": "In int a[][3]={{1,2,3},{4,5,6}}, the initializer determines that there are two rows. The second dimension, 3, still specifies the size of each row.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.95": {
+    "stem": "Once a variable has been defined, its scope and lifetime rules are fixed and cannot be changed at run time.",
+    "explanation": "The declaration site and storage-class rules determine visibility and storage duration. Changing an object's value does not rewrite those rules. The actual time spent in an automatic object's lifetime depends on control flow.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.96": {
+    "stem": "break can appear in a loop body but cannot be used in a switch.",
+    "explanation": "A break terminates the nearest enclosing loop or switch. At the end of a switch branch it prevents control from falling through to later cases.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.97": {
+    "stem": "All variables declared without a storage-class specifier in a C program have automatic storage duration.",
+    "explanation": "An int count defined outside all functions is a counterexample. It has static storage duration even without an explicit static keyword.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.98": {
+    "stem": "A do-while statement executes the body and then tests the condition, repeating if true and stopping if false.",
+    "explanation": "The test follows the first execution of the body. On normal entry, the loop therefore executes its body at least once.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.99": {
+    "stem": "Array elements are also called subscripted variables. An array must first be defined before such variables are used.",
+    "explanation": "In ordinary classroom examples the array is defined before a[i] is used. More precisely, the compiler must have a suitable declaration and the referenced element must exist. A separate source file can use an extern declaration.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.101": {
+    "stem": "Every element of an array of pointers is itself a pointer variable.",
+    "explanation": "In int *p[3], p is an array with three int * elements. Moving parentheses changes the meaning. The declaration int (*p)[3] declares a pointer to a whole array of three ints.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.102": {
+    "stem": "C source code must have exactly one statement per line.",
+    "explanation": "Several complete statements may share a line, and a statement can span lines at valid token boundaries. Delimiters such as semicolons and braces define the structure. Preprocessing directives have separate line-ending rules.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.103": {
+    "stem": "A string literal in C ends with the terminator '0'.",
+    "explanation": "The printable digit '0' has value 48 in ASCII. The string terminator is the null character '\\0', whose numeric value is zero.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.105": {
+    "stem": "A double occupies more bytes than an int.",
+    "explanation": "This holds in the course environment with a 4-byte int and an 8-byte double. C does not guarantee this strict size relation on every implementation. Use sizeof to check the target environment.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.107": {
+    "stem": "Both the value of a variable and the address of that variable can be changed.",
+    "explanation": "A live object has a constant address during its lifetime. Changing the target address stored in a pointer changes that pointer's contents while the address of the pointer object remains the same.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.108": {
+    "stem": "The controlling expressions of while and do-while loops can be omitted.",
+    "explanation": "Both forms require a controlling expression in parentheses. Use while (1) for an explicit true condition. The middle expression can be omitted in a for loop.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.110": {
+    "stem": "The unary * operator expresses the relationship between a pointer and the object it points to.",
+    "explanation": "With int *p = &x, the expression *p designates x. An assignment through *p can update x. The unary operator & obtains the address.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.111": {
+    "stem": "Once a variable is used in a cast, it permanently keeps the type specified by the cast.",
+    "explanation": "For int a = 5, (double)a / 2 yields 2.5. The cast converts the expression value and leaves the declaration of a unchanged. A later a / 2 still performs integer division.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.112": {
+    "stem": "A local static variable has the same scope and lifetime as an automatic local variable.",
+    "explanation": "They can have similar block scope but different storage durations. The local static retains data between calls. The ordinary automatic object ceases to exist when execution leaves its block.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.113": {
+    "stem": "A local static object has a different lifetime from an automatic local object.",
+    "explanation": "Static storage lasts throughout program execution. A new lifetime begins for an ordinary automatic object each time the corresponding block is entered.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.114": {
+    "stem": "The condition cannot be omitted in while and do-while loops.",
+    "explanation": "Both require an explicit controlling expression. They differ in whether it is checked before or after the body. The syntax for omitting all three expressions in a for loop is for (;;).",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.115": {
+    "stem": "The final character appended to a C string literal is the terminator '\\0'.",
+    "explanation": "The literal \"cat\" contains three visible characters and a final null character. Therefore sizeof \"cat\" is 4 and strlen(\"cat\") is 3.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.116": {
+    "stem": "In an array declaration the size follows the array name as a constant expression in braces.",
+    "explanation": "Square brackets enclose the size, as in int a[3]. Braces can enclose an initializer list to the right of the equals sign.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.117": {
+    "stem": "You should use gets() when a line of input may contain spaces.",
+    "explanation": "Some older textbooks used gets to read lines with spaces. It provides no size bound and was removed in C11. The local answer follows modern C. Use fgets(buf, sizeof buf, stdin) for a suitable array and remove the newline if necessary.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.118": {
+    "stem": "A function can be defined inside another function in C.",
+    "explanation": "Standard C requires function definitions at file scope. Calls and declarations can occur within another function. Some compilers support nested definitions as a nonstandard extension.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.119": {
+    "stem": "All three expressions of a for loop can be omitted.",
+    "explanation": "The form for (;;) retains both required semicolons. An omitted controlling expression behaves as true. A break or return inside the body can end execution.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.120": {
+    "stem": "A program can determine whether opening a file succeeded.",
+    "explanation": "fopen returns a pointer to the associated stream on success and NULL on failure. Test the return value before attempting any I/O.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.122": {
+    "stem": "The argument list of printf() consists of expressions.",
+    "explanation": "The first argument is normally a format string. Other arguments can be constants, variables or expressions. In printf(\"%d\", a+b), the integer sum is evaluated and passed for formatting.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.123": {
+    "stem": "Global variables without an explicit initial value are automatically zero-initialized.",
+    "explanation": "Objects defined at file scope normally have static storage duration. Arithmetic objects start at zero, pointers at null, and aggregates have their elements or members initialized recursively under the corresponding rules.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review1.124": {
+    "stem": "An array can store values of different element types.",
+    "explanation": "The element type determines the size and interpretation of every entry. In an array of double, both 1 and 2.5 are stored as double values after conversion as needed.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "review2.1": {
+    "stem": "Which pair of delimiters encloses a block comment in C?",
+    "explanation": "A block comment of the form /* comment */ can span several lines. Option D has the delimiters reversed. C99 and later also allow // line comments.",
+    "options": [
+      "'{' and '}'",
+      "'[' and ']'",
+      "'/*' and '*/'",
+      "'*/' and '/*'"
+    ]
+  },
+  "review2.2": {
+    "stem": "Which operator has the lowest precedence?",
+    "explanation": "Multiplication binds more tightly than addition, which binds more tightly than !=. Assignment has the lowest precedence here. In a=b+c*d the product and sum are formed before the result is assigned."
+  },
+  "review2.3": {
+    "stem": "Assuming the variables are properly declared, what is the value of (j=3, j++)?",
+    "explanation": "The comma operator completes j=3 before evaluating the right operand. The postfix increment yields 3 and then leaves j equal to 4. The expression takes the right operand's value, 3."
+  },
+  "review2.4": {
+    "stem": "Given that 'a' has ASCII code 97, what does this statement print?\nprintf (\"%d, %c\", 'b', 'b'+1 ) ;",
+    "explanation": "The code for 'b' is 98. The %d conversion prints the integer. The expression 'b'+1 gives 99, which %c displays as c. Keep the comma and space from the format string.",
+    "options": [
+      "98, b",
+      "Invalid syntax",
+      "98, 99",
+      "98, c"
+    ]
+  },
+  "6.2": {
+    "stem": "Given that 'a' has ASCII code 97, what does this statement print?\nprintf (\"%d, %c\", 'b', 'b'+1 ) ;",
+    "explanation": "The code for 'b' is 98. The %d conversion prints the integer. The expression 'b'+1 gives 99, which %c displays as c. Keep the comma and space from the format string.",
+    "options": [
+      "98, b",
+      "Invalid syntax",
+      "98, 99",
+      "98, c"
+    ]
+  },
+  "review2.5": {
+    "stem": "What kind of value does strcmp(\"box\", \"boss\") return?",
+    "explanation": "The initial b and o match. At the first difference, x has a larger ASCII value than s, so the result is positive. The longer total length of the second string does not decide this comparison.",
+    "options": [
+      "A positive number",
+      "A negative number",
+      "0",
+      "An indeterminate number"
+    ]
+  },
+  "review2.6": {
+    "stem": "Which header should the #include directive specify when using standard mathematical functions?",
+    "explanation": "math.h declares functions such as sqrt and pow. The other headers cover input and output, strings and memory, and character handling."
+  },
+  "review2.7": {
+    "stem": "Which expression tests whether at least one of i and j is nonzero?",
+    "explanation": "Logical OR is false only when both operands are zero. The sum test fails for 1 and −1, which cancel. Both expressions with && require two nonzero values."
+  },
+  "review2.8": {
+    "stem": "If a is an int and c is a float, which input statement is incorrect?",
+    "explanation": "Option D passes values where %d and %f require int * and float *. Pass &a and &c. The source uses typographic closing quotes in the options. Treat these as a printing issue and use straight quotes in compilable code."
+  },
+  "review2.9": {
+    "stem": "Which expression has value 0?",
+    "explanation": "Integer division truncates 3/5 to zero. The remainder 3%5 is 3, floating-point division 3/5.0 gives about 0.6 and the true comparison 3<5 gives 1."
+  },
+  "review2.10": {
+    "stem": "Which of these operators has the lowest precedence?",
+    "explanation": "The source displays option A as the letters II. The intended operator appears to be logical OR, ||. From highest to lowest the precedence here is ~, >=, !=, then ||. The letters II are not a C operator."
+  },
+  "review2.11": {
+    "stem": "Assuming properly declared and initialized variables, which expression is valid C?",
+    "explanation": "The comma expression a=3,5 stores 3 in a and yields 5. A constant cannot be incremented, a+1 is not an assignment target, and the % operator requires integer operands."
+  },
+  "review2.12": {
+    "stem": "Which expression fails to test that x and y are not both zero?",
+    "explanation": "By De Morgan's law, option C requires both x and y to be nonzero. With x=1 and y=0 the intended condition is true, yet C rejects it."
+  },
+  "review2.13": {
+    "stem": "What is the value of 5>3>1?",
+    "explanation": "The relational operators group from the left. First 5>3 gives 1, then 1>1 gives 0. Use separate comparisons joined by && for a mathematical range test.",
+    "options": [
+      "0",
+      "1",
+      "3",
+      "The expression has a syntax error"
+    ]
+  },
+  "review2.14": {
+    "stem": "Given an int a and a float c, which scanf statement is incorrect?",
+    "explanation": "Option D omits both address operators. Use scanf(\"%d%f\", &a, &c). The literal text and commas in the other formats must be matched by the input."
+  },
+  "review2.15": {
+    "stem": "Which is an incorrect way to write an integer constant?",
+    "explanation": "A thousands separator is not part of a C integer literal. The comma in 2,900 separates two expressions. The suffix in 12L indicates long, 012 is octal ten, and -10 applies unary minus to 10."
+  },
+  "review2.16": {
+    "stem": "If the variables are correctly defined and initialized, which expression violates C syntax?",
+    "explanation": "Write a C cast as (int)5.5. The form int(5.5) is C++ syntax. Logical AND, unary plus and chained assignment can all be valid C."
+  },
+  "review2.17": {
+    "stem": "With a properly initialized variable k, which expression is equivalent to -k++?",
+    "explanation": "Postfix ++ binds more tightly than unary minus. The old value is negated while k itself increases. With k initially 3, the expression yields −3 and k becomes 4."
+  },
+  "review2.18": {
+    "stem": "If x has a floating-point type, what value does x=10/4 produce?",
+    "explanation": "Both operands of the division are integers, so 10/4 yields 2 before assignment. The result converts to 2.0 in x. Writing 10.0/4 would produce 2.5."
+  },
+  "review2.19": {
+    "stem": "Which expression correctly tests whether ch is a letter?",
+    "explanation": "The options indicate the intended meaning is an English letter in ASCII. Use && for both bounds of each range and || between uppercase and lowercase. Chaining two <= operators would compare the result 0 or 1 with the final bound."
+  },
+  "review2.20": {
+    "stem": "Which identifier is invalid?",
+    "explanation": "An identifier cannot start with a digit, so 4d fails. Int differs from the keyword int because C is case-sensitive. An underscore is allowed, subject to the implementation's reserved-name rules."
+  },
+  "review2.21": {
+    "stem": "Given char w; int x; float y; double z; what is the type of w*x+z-y?",
+    "explanation": "The character undergoes integer promotion. Adding z converts the product to double. For the subtraction y also converts to double, so the final result has type double."
+  },
+  "review2.22": {
+    "stem": "Which C expression should you use to represent the relation x ≥ y ≥ z?",
+    "explanation": "The conventional answer joins the two comparisons with logical AND, &&. It short-circuits when the left comparison is false. Option D also gives the same truth value for ordinary variables without side effects, because each comparison yields 0 or 1. The choices therefore overlap."
+  },
+  "review2.23": {
+    "stem": "Given int i, a; what is the value of i after i=(a=2*3,a*5),a+6; executes?",
+    "explanation": "The parenthesized comma expression assigns 6 to a and then yields 30. Assignment binds more tightly than the outer comma, so i receives 30. The final a+6 affects the value of the whole expression without changing i."
+  },
+  "review2.24": {
+    "stem": "Which operator in C requires integer operands?",
+    "explanation": "Both operands of % must be integers. Division can operate on floating-point values, < can compare real arithmetic values, and ! accepts scalar operands including pointers."
+  },
+  "review2.25": {
+    "stem": "Which expression has value 0?",
+    "explanation": "Both operands of 3/5 are integers, so truncation toward zero gives 0. The remaining choices yield 1, 3 and approximately 0.6 respectively."
+  },
+  "review2.26": {
+    "stem": "How is the token 029 treated as a number in C?",
+    "explanation": "The leading zero indicates an octal integer literal. Octal digits range from 0 through 7, so the digit 9 makes it invalid.",
+    "options": [
+      "An octal number",
+      "A decimal number",
+      "A hexadecimal number",
+      "An invalid number"
+    ]
+  },
+  "review2.27": {
+    "stem": "What is the value of 8>6>3?",
+    "explanation": "It groups as (8>6)>3. The first comparison gives 1 and the second, 1>3, gives 0. The usual mathematical meaning would require 8>6 && 6>3.",
+    "options": [
+      "0",
+      "1",
+      "3",
+      "The expression has a syntax error"
+    ]
+  },
+  "review2.28": {
+    "stem": "The ASCII code of A is decimal 65. If ch is a character variable, what value does it hold after ch='A'+'6'-'3';?",
+    "explanation": "The difference between '6' and '3' is 3. Adding 3 to 65 gives code 68, which represents D. Option A gives the character. Option B gives the same value in decimal, a distinction the question leaves ambiguous.",
+    "options": [
+      "D",
+      "68",
+      "C",
+      "Indeterminate"
+    ]
+  },
+  "review2.29": {
+    "stem": "Which scanf call is incorrect for these declarations?\n\nstruct pupil {\n    char name[20];\n    int age;\n    int sex;\n} pup[5], *p=pup;",
+    "explanation": "The expression p->age gives an int value. A %d input conversion requires &p->age. The name array converts to its starting address. In an actual program use %19s to limit input to that array."
+  },
+  "review2.30": {
+    "stem": "Given int variables x and y, what do these statements do?\nx+=y; y=x-y; x-=y;",
+    "explanation": "Call the original values X and Y. First x becomes X+Y, then y becomes (X+Y)−Y = X, and finally x becomes (X+Y)−X = Y. This requires that the signed sum fit. A temporary variable is a better general swap.",
+    "options": [
+      "Arrange x and y in descending order",
+      "Arrange x and y in ascending order",
+      "Give no determinate result",
+      "Swap the values of x and y"
+    ]
+  },
+  "review2.31": {
+    "stem": "The int variable a starts at 3. What value does it hold after evaluating a += a -= a*a?",
+    "explanation": "There is no portable numerical answer. A classroom calculation that first subtracts 9 to get −6, then adds −6 to itself, gives option C. Standard C lacks the required sequencing between the outer read of a and the inner modification. This is undefined behavior. Use separate statements for a defined calculation."
+  },
+  "review2.32": {
+    "stem": "Given int variables x, y and t, what is y after x=y=3; t= ++x || ++y;?",
+    "explanation": "The left operand increments x to 4. Since that value is true, logical OR skips ++y. Thus y remains 3 and t becomes 1.",
+    "options": [
+      "Indeterminate",
+      "3",
+      "4",
+      "1"
+    ]
+  },
+  "review2.33": {
+    "stem": "The char variable x holds 064 (octal). Which octal value represents the result of ~x ^ x << 2 & x?",
+    "explanation": "The options suggest retaining only the low eight bits. Octal 064 equals 0x34, (x<<2)&x gives 0x10, and the low byte of ~x is 0xCB. XOR produces low byte 0xDB, or 0333. After ordinary integer promotion the full result is −37 on a typical two's-complement machine. The question omits the conversion back to an unsigned byte."
+  },
+  "review2.34": {
+    "stem": "Which character or group cannot be part of an ordinary identifier?",
+    "explanation": "A hyphen tokenizes as a minus sign, so item-id is three tokens. Letters, underscores and digits after the first character are allowed.",
+    "options": [
+      "A hyphen",
+      "An underscore",
+      "Uppercase and lowercase letters",
+      "Decimal digits"
+    ]
+  },
+  "review2.35": {
+    "stem": "Assuming appropriate variable definitions, which option fails to swap x and y correctly?",
+    "explanation": "Option D begins by overwriting x with t and loses the original x. B and C save a value in a temporary first. A works provided its addition does not overflow."
+  },
+  "review2.36": {
+    "stem": "What data types can the operands of a logical operator have?",
+    "explanation": "D is closest to the intended answer because negative numbers, floating-point values and pointers can all be tested. Strictly, && and || require scalar operands. Structures cannot be used directly, so none of the choices is fully accurate.",
+    "options": [
+      "Only 0 or 1",
+      "Only zero or positive nonzero numbers",
+      "Only integer or character data",
+      "Data of any type"
+    ]
+  },
+  "review2.37": {
+    "stem": "What is the value of s after this code runs?\n\nint i=5, s=0;\nwhile(i--)\n    if (i%2) continue;\n    else s+=i;",
+    "explanation": "The test uses the old i and then decrements it. The body sees 4, 3, 2, 1 and 0. Odd values trigger continue. The sum is 4 + 2 + 0 = 6."
+  },
+  "review2.38": {
+    "stem": "Which expression in the parentheses of an if is true exactly when a is nonzero?",
+    "explanation": "The condition if (a) succeeds for any nonzero a. The expression !a does the opposite, while a=0 assigns zero and yields false. The inequality operator in C is !=."
+  },
+  "review2.39": {
+    "stem": "Which description of the following code is correct?\n\nint m=20; while (m=0) m=m++;",
+    "explanation": "The test assigns zero to m and yields false on the first check. The body is never reached. The problematic increment expression inside it is therefore never evaluated.",
+    "options": [
+      "The while loop runs 10 times",
+      "The loop is infinite",
+      "The loop body never runs",
+      "The loop body runs once"
+    ]
+  },
+  "review2.40": {
+    "stem": "How many iterations does this loop perform?\nfor(int i=0,j=10; i=j=10; i++,j--)",
+    "explanation": "Treat the snippet as a for header with no early exit from its body. The test i=j=10 resets both variables to 10 and yields a nonzero value. The update changes them, but the next check resets them again.",
+    "options": [
+      "It has a syntax error and cannot run",
+      "Infinitely many",
+      "10",
+      "1"
+    ]
+  },
+  "C2.6": {
+    "stem": "How many iterations does this loop perform?\nfor(int i=0,j=10; i=j=10; i++,j--)",
+    "explanation": "Treat the snippet as a for header with no early exit from its body. The test i=j=10 resets both variables to 10 and yields a nonzero value. The update changes them, but the next check resets them again.",
+    "options": [
+      "It has a syntax error and cannot run",
+      "Infinitely many",
+      "10",
+      "1"
+    ]
+  },
+  "review2.41": {
+    "stem": "What is s after executing the following fragment?\n\n   int i=5, s=0;\n   while(i--)\n       if (i%2) continue;\n       else s+=i;",
+    "explanation": "The first test uses the old value 5, so i is already 4 in the body. Odd values are skipped. Adding 4, 2 and 0 gives 6."
+  },
+  "review2.42": {
+    "stem": "What determines the type of the result returned by a C function?",
+    "explanation": "The declared return type determines the result received by the caller. The return expression is converted as required. A function returning double that returns the integer 2 produces 2.0.",
+    "options": [
+      "The expression type in the return statement",
+      "The return type of the calling function",
+      "A type chosen at the time of the call",
+      "The return type specified in the function definition"
+    ]
+  },
+  "5.9": {
+    "stem": "What determines the type of the result returned by a C function?",
+    "explanation": "The declared return type determines the result received by the caller. The return expression is converted as required. A function returning double that returns the integer 2 produces 2.0.",
+    "options": [
+      "The expression type in the return statement",
+      "The return type of the calling function",
+      "A type chosen at the time of the call",
+      "The return type specified in the function definition"
+    ]
+  },
+  "review2.43": {
+    "stem": "Which statement about ordinary functions in C and C++ is correct?",
+    "explanation": "Standard C function definitions belong at file scope. A function may call another function. The return value from a nested call can also be an argument, as in f(g(x)).",
+    "options": [
+      "Definitions cannot be nested, but calls can",
+      "Definitions can be nested, but calls cannot",
+      "Neither definitions nor calls can be nested",
+      "Both definitions and calls can be nested"
+    ]
+  },
+  "5.10": {
+    "stem": "Which statement about ordinary functions in C and C++ is correct?",
+    "explanation": "Standard C function definitions belong at file scope. A function may call another function. The return value from a nested call can also be an argument, as in f(g(x)).",
+    "options": [
+      "Definitions cannot be nested, but calls can",
+      "Definitions can be nested, but calls cannot",
+      "Neither definitions nor calls can be nested",
+      "Both definitions and calls can be nested"
+    ]
+  },
+  "review2.44": {
+    "stem": "Which statement about using return in a called function is incorrect?",
+    "explanation": "One return can supply at most one expression result. Different paths may have separate return statements. To communicate several data items, return a single structure or use pointer parameters.",
+    "options": [
+      "A function may omit an explicit return statement",
+      "A function can contain several return statements",
+      "A function that supplies a return value needs a return statement",
+      "One return statement can send multiple separate return values to its caller"
+    ]
+  },
+  "E2.9": {
+    "stem": "Which statement about using return in a called function is incorrect?",
+    "explanation": "One return can supply at most one expression result. Different paths may have separate return statements. To communicate several data items, return a single structure or use pointer parameters.",
+    "options": [
+      "A function may omit an explicit return statement",
+      "A function can contain several return statements",
+      "A function that supplies a return value needs a return statement",
+      "One return statement can send multiple separate return values to its caller"
+    ]
+  },
+  "review2.45": {
+    "stem": "Which function joins two strings into one?",
+    "explanation": "strcat appends the source starting at the destination's old terminator and copies a new terminator. The destination needs room for both lengths plus one. The other functions measure length, copy or compare."
+  },
+  "review2.46": {
+    "stem": "Given int a[3][2]={1, 2, 3, 4, 5, 6}, which element has value 6?",
+    "explanation": "The rows are {1,2}, {3,4} and {5,6}. The last row has index 2 and its second element has index 1."
+  },
+  "F2.9": {
+    "stem": "Given int a[3][2]={1, 2, 3, 4, 5, 6}, which element has value 6?",
+    "explanation": "The rows are {1,2}, {3,4} and {5,6}. The last row has index 2 and its second element has index 1."
+  },
+  "review2.47": {
+    "stem": "Which definition is incorrect?",
+    "explanation": "The array y has five slots but six integer initializers. The hexadecimal character escapes in B are valid. C defines an ordinary character array that need not have a string terminator."
+  },
+  "review2.48": {
+    "stem": "Which assignment or initialization is incorrect?",
+    "explanation": "Treat the full-width punctuation as a printing issue. A string can initialize a character array at its definition. You cannot later assign the entire array with str=\"string\". In B the seventh, unlisted element is initialized to zero."
+  },
+  "review2.49": {
+    "stem": "Which statement incorrectly assigns or initializes a character array?",
+    "explanation": "An array name cannot be the modifiable left operand of ordinary assignment. After definition, use strcpy when the destination is large enough. Interpret the typographic quotes and semicolons in the options as standard code punctuation."
+  },
+  "review2.50": {
+    "stem": "If the input to any scanf call is ABCDE followed by Enter, which fragment lets puts(s) correctly print the string ABCDE?",
+    "explanation": "In D the pointer refers to a string literal with a null terminator. A and B use all five bytes for letters, leaving no terminator. C provides no valid writable storage for its pointer."
+  },
+  "review2.51": {
+    "stem": "With int a[3][2]={1, 2, 3, 4, 5, 6}, which array element equals 6?",
+    "explanation": "The linear offset is twice the row index plus the column index. The sixth element is at offset 5, so it is in row index 2 at column index 1."
+  },
+  "review2.52": {
+    "stem": "Which array definition is incorrect?",
+    "explanation": "B specifies only two rows but supplies three groups, and its closing delimiters do not match. In C, the parenthesized (4,5,6) is a comma expression yielding 6 in an automatic block-scope initializer. It is not a list of three row elements."
+  },
+  "review2.53": {
+    "stem": "With the declaration int a[4][5]; what does a[2]+3 denote?",
+    "explanation": "The row a[2] converts to &a[2][0] in this expression. Adding 3 advances by three ints to &a[2][3]. A further dereference would obtain the value.",
+    "options": [
+      "The address of the element at row index 2, column index 3",
+      "The value of the element at row index 2, column index 3",
+      "The starting address of the second row",
+      "The starting address of the third row"
+    ]
+  },
+  "review2.54": {
+    "stem": "In int a[][3] = { {1,4}, {3,2}, {4,5,6}, {0} }; what is a[2][1]?",
+    "explanation": "The third group is {4,5,6}. Column index 1 selects its second element, 5. Omitted initializers in earlier rows produce zeros within those rows."
+  },
+  "review2.55": {
+    "stem": "If variables are properly declared and p points to x, what is (*p)++ equivalent to?",
+    "explanation": "The parentheses make *p designate x first. Postfix ++ uses its old value and then increments x. The pointer's address value is unchanged."
+  },
+  "8.1": {
+    "stem": "If variables are properly declared and p points to x, what is (*p)++ equivalent to?",
+    "explanation": "The parentheses make *p designate x first. Postfix ++ uses its old value and then increments x. The pointer's address value is unchanged."
+  },
+  "review2.56": {
+    "stem": "If p1 and p2 are pointers to int and p1 points to x, how can you make p2 point to x as well?",
+    "explanation": "p1 already contains the address of x. Copy that pointer value to p2. Dereferencing p1 gives an integer, while &p1 has type int **."
+  },
+  "8.2": {
+    "stem": "If p1 and p2 are pointers to int and p1 points to x, how can you make p2 point to x as well?",
+    "explanation": "p1 already contains the address of x. Copy that pointer value to p2. Dereferencing p1 gives an integer, while &p1 has type int **."
+  },
+  "review2.57": {
+    "stem": "What does this code print?\n\nint c[]={1, 3, 5};\nint *k=c+1;\nprintf(\"%d\", *++k);",
+    "explanation": "Initially k points to c[1]. The prefix increment moves it to c[2] before dereferencing, so the result is 5. The expression *k++ would use a different order."
+  },
+  "8.3": {
+    "stem": "What does this code print?\n\nint c[]={1, 3, 5};\nint *k=c+1;\nprintf(\"%d\", *++k);",
+    "explanation": "Initially k points to c[1]. The prefix increment moves it to c[2] before dereferencing, so the result is 5. The expression *k++ would use a different order."
+  },
+  "review2.58": {
+    "stem": "Which assignment is valid in both syntax and meaning with the following declarations?\n\nint c, *s, a[]={1, 3, 5};",
+    "explanation": "Assigning &a[1] gives s the address of a valid int. Before such initialization, *s and s[0] have no valid target. The expression c=a attempts to put a pointer in an int."
+  },
+  "8.4": {
+    "stem": "Which assignment is valid in both syntax and meaning with the following declarations?\n\nint c, *s, a[]={1, 3, 5};",
+    "explanation": "Assigning &a[1] gives s the address of a valid int. Before such initialization, *s and s[0] have no valid target. The expression c=a attempts to put a pointer in an int."
+  },
+  "review2.59": {
+    "stem": "Given int a[2]={1,3}, *p=&a[0]+1; what is the value of *p?",
+    "explanation": "Adding one to &a[0] advances to &a[1]. Dereferencing that address yields the second element, 3. This arithmetic changes the position, leaving the element's value intact."
+  },
+  "8.5": {
+    "stem": "Given int a[2]={1,3}, *p=&a[0]+1; what is the value of *p?",
+    "explanation": "Adding one to &a[0] advances to &a[1]. Dereferencing that address yields the second element, 3. This arithmetic changes the position, leaving the element's value intact."
+  },
+  "review2.60": {
+    "stem": "Given int a[10], *p=a; which expression is invalid?",
+    "explanation": "The array name a cannot be incremented. The pointer p is modifiable, p[5] uses valid subscript syntax and *p++ groups as *(p++). In actual code, initialize elements before reading them."
+  },
+  "8.6": {
+    "stem": "Given int a[10], *p=a; which expression is invalid?",
+    "explanation": "The array name a cannot be incremented. The pointer p is modifiable, p[5] uses valid subscript syntax and *p++ groups as *(p++). In actual code, initialize elements before reading them."
+  },
+  "review2.61": {
+    "stem": "Which statement correctly defines pf as a pointer to the float variable f?",
+    "explanation": "Declare f before using &f to initialize float *pf. Option A uses a floating-point value, C uses f before its declaration and 0.0 in D is not a null pointer constant."
+  },
+  "review2.62": {
+    "stem": "In ++p->str, which object does ++ act on, given this structure declaration?\n\nstruct {\n    int len;\n    char *str;\n} *p;",
+    "explanation": "The arrow binds more tightly than prefix ++. The expression is ++(p->str). Assuming valid pointers and room to advance, the member pointer moves by one character and the other objects stay unchanged.",
+    "options": [
+      "The pointer member str",
+      "The pointer p",
+      "The character pointed to by str",
+      "None of the above"
+    ]
+  },
+  "9.6": {
+    "stem": "In ++p->str, which object does ++ act on, given this structure declaration?\n\nstruct {\n    int len;\n    char *str;\n} *p;",
+    "explanation": "The arrow binds more tightly than prefix ++. The expression is ++(p->str). Assuming valid pointers and room to advance, the member pointer moves by one character and the other objects stay unchanged.",
+    "options": [
+      "The pointer member str",
+      "The pointer p",
+      "The character pointed to by str",
+      "None of the above"
+    ]
+  },
+  "2.1": {
+    "stem": "How many errors must be corrected for this program to display “Welcome to You!”?\n\n# include <stdio.h>\nint mian(void)\n{\n    printf(Welcome to You!\\n\")\n    return 0;\n}",
+    "explanation": "Change mian to main, insert the opening double quote before Welcome and add a semicolon after the printf call. Whitespace between # and include is permitted. This gives three corrections."
+  },
+  "2.2": {
+    "stem": "Which C expression has a value other than 1?",
+    "explanation": "Integer division gives 123/100 = 1. Both 901%10 and 76%3 leave remainder 1. Since 625 is divisible by 5, 625%5 alone gives 0."
+  },
+  "2.3": {
+    "stem": "With int variables i and j, which statement prints a multiplication fact in the form i * j = i*j, such as 2 * 3 = 6 for i=2 and j=3?",
+    "explanation": "The format needs three %d conversions for i, j and i*j in that order. A lacks a percent sign, C omits an argument and D places the equals sign incorrectly."
+  },
+  "2.4": {
+    "stem": "Given a double x and an int n, which statement reads the input 3  1.25 so that x becomes 1.25 and n becomes 3?",
+    "explanation": "Use %d with &n for the first number and %lf with &x for the second. Numeric conversions skip leading whitespace. Option D also requires a literal comma in the input."
+  },
+  "2.5": {
+    "stem": "Which operator has the lowest precedence?",
+    "explanation": "Multiplication and remainder share a precedence level above equality. Assignment has the lowest precedence here. The expression x=a*b==c groups the product first, then the comparison, then the assignment."
+  },
+  "6.6": {
+    "stem": "Which operator has the lowest precedence?",
+    "explanation": "Multiplication and remainder share a precedence level above equality. Assignment has the lowest precedence here. The expression x=a*b==c groups the product first, then the comparison, then the assignment."
+  },
+  "2.6": {
+    "stem": "Which option correctly completes the if-else statement?\n\nif(x >= y){\n   printf(\"max = %d\\n\", x);\n____________\n   printf(\"max = %d\\n\", y);\n}",
+    "explanation": "The first printf is inside an open if block. Close that block with }, write else and open the next block with {. The final } shown closes the second block."
+  },
+  "2.7": {
+    "stem": "If fahr is an int, which C expression correctly represents this formula using integer arithmetic?\n\n5 × (fahr − 32) / 9",
+    "explanation": "Multiply before dividing, as in 5*(fahr-32)/9. Evaluating 5/9 first gives 0. Dividing fahr-32 first can also discard a needed fraction. For a real-valued result use 5.0."
+  },
+  "2.8": {
+    "stem": "Which set of three input pairs and expected maximum values exercises both branches of this if-else and checks the equality boundary?\n\nint x, y;\nscanf(\"%d%d\", &x, &y);\nif(x >= y){\n    printf(\"max = %d\\n\", x);\n}else{\n    printf(\"max = %d\\n\", y);\n}",
+    "explanation": "Check x<y, x=y and x>y separately. D covers all three with maxima 4, 5 and 4. Each other set misses equality or the greater-than case. The program prefixes the numerical output with max = .",
+    "options": [
+      "(3, 4) → 4, (5, 100) → 100, (4, 3) → 4",
+      "(3, 4) → 4, (100, 5) → 100, (4, 3) → 4",
+      "(3, 4) → 4, (5, 5) → 5, (-2, -1) → -1",
+      "(3, 4) → 4, (5, 5) → 5, (4, 3) → 4"
+    ]
+  },
+  "2.9": {
+    "stem": "Given initialized a and n with n positive, which assignment gives s the same final value as this code?\n\nint a, k, n, s;    \ns = a;  \nfor (k = 1; k <= n; k++) {\n    s = s + 1; \n}",
+    "explanation": "The loop initializes s to a and visits k from 1 through n inclusive. Each of the n iterations adds 1. Thus s ends at a+n, while k reaches n+1 on normal exit."
+  },
+  "4.4": {
+    "stem": "Given initialized a and n with n positive, which assignment gives s the same final value as this code?\n\nint a, k, n, s;    \ns = a;  \nfor (k = 1; k <= n; k++) {\n    s = s + 1; \n}",
+    "explanation": "The loop initializes s to a and visits k from 1 through n inclusive. Each of the n iterations adds 1. Thus s ends at a+n, while k reaches n+1 on normal exit."
+  },
+  "2.10": {
+    "stem": "For a basic C identifier composed of letters, digits and underscores, what can its first character be?",
+    "explanation": "Under the basic character-set rules used in this course, an identifier may begin with an English letter or an underscore. Digits are allowed in later positions.",
+    "options": [
+      "Only a letter",
+      "A letter or an underscore",
+      "Only an underscore",
+      "Any letter, digit or underscore"
+    ]
+  },
+  "2.11": {
+    "stem": "Which name can be used as a user-defined identifier in C?",
+    "explanation": "C is case-sensitive. INT differs from the keyword int. The word char is a keyword, 1_sum starts with a digit and w&m contains an operator."
+  },
+  "2.12": {
+    "stem": "Which statement about running a C program is correct in the usual compiled workflow?",
+    "explanation": "Compilation translates individual source files into object code. Linking combines object files with the required libraries and resolves references to produce an executable.",
+    "options": [
+      "C source can be run directly",
+      "Compilation alone makes C source ready to run",
+      "Linking alone makes C source ready to run",
+      "C source must be compiled and linked before running"
+    ]
+  },
+  "2.13": {
+    "stem": "What is the conventional filename extension for C source code?",
+    "explanation": "A .c file is C source. On Windows, .obj commonly denotes an object file and .exe a linked executable. A .txt extension does not identify the C language."
+  },
+  "3.1": {
+    "stem": "Which statement describes the initial values in the declaration int a, b = 0;?",
+    "explanation": "Assume ordinary automatic variables inside a function. The initializer applies only to b. Reading a before assigning it is unsafe. At file scope, a would have static storage duration and would also start at zero.",
+    "options": [
+      "a is zero and b is indeterminate",
+      "a is indeterminate and b is zero",
+      "Both a and b are zero",
+      "Both a and b are indeterminate"
+    ]
+  },
+  "3.2": {
+    "stem": "What is the output of the following code?\n\nint a = 3, b = 5;\nif ( a = b ){\n    printf(\"%d = %d\", a, b);\n}else{\n    printf(\"%d != %d\", a, b);\n}",
+    "explanation": "The single equals sign assigns the value 5 from b to a. The assignment expression yields 5, so the true branch runs with both variables equal to 5."
+  },
+  "3.3": {
+    "stem": "Assuming correctly defined variables, what is the minimum number of test cases needed to exercise every branch of this else-if chain?\n\nif(op == '+'){    \nprintf(\"=%.2f\\n\", value1 + value2);\n}else if(op == '-'){    \nprintf(\"=%.2f\\n\", value1 - value2);\n}else if(op == '*'){    \nprintf(\"=%.2f\\n\", value1 * value2);\n}else if(op == '/'){    \nif(value2 != 0){        \nprintf(\"=%.2f\\n\", value1 / value2);    \n}else{     \nprintf(\"Divisor can not be 0!\\n\");    \n}\n}else{   \nprintf(\"Unknown operator!\\n\");\n}",
+    "explanation": "Use one test each for addition, subtraction and multiplication. Test division with both a nonzero and a zero divisor, then try an unknown operator. That makes 3 + 2 + 1 = 6."
+  },
+  "3.4": {
+    "stem": "Assuming correctly defined variables, which switch fragment is not equivalent to the others?",
+    "explanation": "Try choice=5 with price initially 9. A and B set it to zero in default. D initializes it to zero before the switch. C has neither a default nor an initial assignment, so price remains 9."
+  },
+  "3.5": {
+    "stem": "When if statements are nested, which if does an else belong to in C?",
+    "explanation": "An else attaches to the nearest preceding unmatched if allowed by the syntax. Indentation affects readability. Use braces to make the intended pairing explicit.",
+    "options": [
+      "The preceding if at the same indentation level",
+      "The closest preceding if",
+      "The closest preceding if without a matching else",
+      "The first preceding if"
+    ]
+  },
+  "A2.6": {
+    "stem": "When if statements are nested, which if does an else belong to in C?",
+    "explanation": "An else attaches to the nearest preceding unmatched if allowed by the syntax. Indentation affects readability. Use braces to make the intended pairing explicit.",
+    "options": [
+      "The preceding if at the same indentation level",
+      "The closest preceding if",
+      "The closest preceding if without a matching else",
+      "The first preceding if"
+    ]
+  },
+  "3.6": {
+    "stem": "What is the output of this program?\n\nint main(void)\n{   \n      int  a = 2, b = -1, c = 2;      \n      if(a < b)\n            if(b < 0)  \n                  c = 0;\n      else  c++;\n      printf(\"%d\\n\",c);          \n      return 0;\n}",
+    "explanation": "The else belongs to the inner if (b<0). The outer test 2 < −1 fails, so the entire inner selection is skipped. The starting value of c, 2, is printed."
+  },
+  "A2.7": {
+    "stem": "What is the output of this program?\n\nint main(void)\n{   \n      int  a = 2, b = -1, c = 2;      \n      if(a < b)\n            if(b < 0)  \n                  c = 0;\n      else  c++;\n      printf(\"%d\\n\",c);          \n      return 0;\n}",
+    "explanation": "The else belongs to the inner if (b<0). The outer test 2 < −1 fails, so the entire inner selection is skipped. The starting value of c, 2, is printed."
+  },
+  "3.7": {
+    "stem": "Which expression represents “a ≥ 10 or a ≤ 0” in ordinary C syntax?",
+    "explanation": "Either interval is sufficient, so join the conditions with ||. Logical AND would require both to hold. A single | is bitwise OR. The question assumes no header providing alternative operator spellings."
+  },
+  "3.8": {
+    "stem": "Which statement is correct?",
+    "explanation": "A case may intentionally fall through or use a different control transfer such as return. A default label is optional, and break is available in loops as well as switch statements.",
+    "options": [
+      "break can be used only in switch statements",
+      "Every switch must contain a default label",
+      "A break must be paired with a case label",
+      "A switch does not always require a break"
+    ]
+  },
+  "4.9": {
+    "stem": "Which statement is correct?",
+    "explanation": "A case may intentionally fall through or use a different control transfer such as return. A default label is optional, and break is available in loops as well as switch statements.",
+    "options": [
+      "break can be used only in switch statements",
+      "Every switch must contain a default label",
+      "A break must be paired with a case label",
+      "A switch does not always require a break"
+    ]
+  },
+  "3.9": {
+    "stem": "Which fragment incorrectly implements this function?\n\nFor x > 0, y = 1\nFor x = 0, y = 0\nFor x < 0, y = −1",
+    "explanation": "Try x=0. In option C the semicolon after if(x>=0) forms an empty statement. The following independent test fails, and its else incorrectly sets y to −1. Treat the full-width semicolon in A as a printing issue."
+  },
+  "A2.1": {
+    "stem": "Which fragment incorrectly implements this function?\n\nFor x > 0, y = 1\nFor x = 0, y = 0\nFor x < 0, y = −1",
+    "explanation": "Try x=0. In option C the semicolon after if(x>=0) forms an empty statement. The following independent test fails, and its else incorrectly sets y to −1. Treat the full-width semicolon in A as a printing issue."
+  },
+  "3.10": {
+    "stem": "What condition on the inputs a and b makes the program print t=4?\n\nint main(void)\n{    \n      int  a,b,s,t;\n      scanf(\"%d,%d\",&a,&b);\n      s = 1; t = 1;\n      if(a > 0) s = s + 1;\n      if(a > b) t = s + t;\n      else if(a == b) t = 5;\n      else t = 2 * s;\n      printf(\"t=%d\\n\",t);        \n      return 0;\n}",
+    "explanation": "First a must be positive so that s becomes 2. Then a must be smaller than b to reach t=2*s. Equal inputs give 5 and a>b gives at most 3. The correct relation is 0<a<b in mathematical notation."
+  },
+  "4.1": {
+    "stem": "What is printed if the input is 65 14 followed by Enter?\n\nint m, n;\nscanf (\"%d%d\", &m, &n);\nwhile (m != n){\n    while (m > n){\n        m = m - n;\n    }\n    while (n > m){\n        n = n - m;\n    }\n}\nprintf (\"m=%d\\n\", m);",
+    "explanation": "Subtracting the smaller positive number from the larger preserves the greatest common divisor. The successive stages include (9,14), (9,5), (4,5), (4,1) and (1,1). The loop ends at equality and prints m=1."
+  },
+  "4.2": {
+    "stem": "What does the following code print?\n\nint num = 0, s = 0;\nwhile (num <= 2)｛\n     num ++;\n     s = s + num; \n}\nprintf (\"%d\\n\", s);",
+    "explanation": "Treat the full-width opening brace as a printing issue. The starting values of num are 0, 1 and 2. Each iteration increments it before adding it, so s becomes 1, 3 and 6. The next condition fails at num=3."
+  },
+  "4.3": {
+    "stem": "Which statement about this code is correct?\n\nx = -1;\ndo {\n    x = x * x;\n} while (x == 0);",
+    "explanation": "The do body executes first and squares −1, giving 1. The first test x==0 is false, so the loop exits after one iteration.",
+    "options": [
+      "The body executes once",
+      "The body executes twice",
+      "The body repeats forever",
+      "The body never executes"
+    ]
+  },
+  "4.5": {
+    "stem": "Which description of a for loop is correct?",
+    "explanation": "A for loop can test a condition whose outcome is unknown in advance. It checks that condition before the body. Braces group several independent statements into the compound statement used as the body.",
+    "options": [
+      "A for loop requires a known iteration count",
+      "The body runs before the first condition test",
+      "A for loop cannot be implemented with a while loop",
+      "Several statements can form the body if grouped in braces"
+    ]
+  },
+  "4.6": {
+    "stem": "What is the main difference between while and do-while in C?",
+    "explanation": "A while loop tests first and can skip its body entirely. A do-while loop starts with the body, so its first test occurs after one iteration.",
+    "options": [
+      "On entry, do-while runs its body at least once before checking the condition",
+      "The condition of while is stricter",
+      "do-while allows a jump into its body from outside",
+      "The body of do-while cannot be a compound statement"
+    ]
+  },
+  "C2.1": {
+    "stem": "What is the main difference between while and do-while in C?",
+    "explanation": "A while loop tests first and can skip its body entirely. A do-while loop starts with the body, so its first test occurs after one iteration.",
+    "options": [
+      "On entry, do-while runs its body at least once before checking the condition",
+      "The condition of while is stricter",
+      "do-while allows a jump into its body from outside",
+      "The body of do-while cannot be a compound statement"
+    ]
+  },
+  "4.7": {
+    "stem": "Which statement is correct?",
+    "explanation": "A break may occur only inside a loop or switch and leaves the nearest such construct. A continue skips the remaining operations of this iteration and allows later iterations.",
+    "options": [
+      "break is allowed only in a switch body",
+      "continue exits all enclosing loops",
+      "break is allowed only inside loops and switch statements",
+      "break and continue have the same effect in a loop"
+    ]
+  },
+  "C2.2": {
+    "stem": "Which statement is correct?",
+    "explanation": "A break may occur only inside a loop or switch and leaves the nearest such construct. A continue skips the remaining operations of this iteration and allows later iterations.",
+    "options": [
+      "break is allowed only in a switch body",
+      "continue exits all enclosing loops",
+      "break is allowed only inside loops and switch statements",
+      "break and continue have the same effect in a loop"
+    ]
+  },
+  "4.8": {
+    "stem": "Which statement about a do-while loop is correct?",
+    "explanation": "After the body, a nonzero condition repeats the loop and zero ends it. An early break is possible, but normal termination requires only a false condition.",
+    "options": [
+      "No other loop can replace a do-while loop",
+      "Only break can end a do-while loop",
+      "The loop ends when the while condition is nonzero",
+      "The loop ends when the while condition is zero"
+    ]
+  },
+  "4.10": {
+    "stem": "What does this fragment print?\n\n    int i;\n    for (i = 1; i < 6; i++) {\n        if (i % 2 != 0) {\n             printf(\"#\");\n             continue;\n         }\n         printf (\"*\");\n    }",
+    "explanation": "The index runs from 1 through 5. Odd iterations print # and continue past the star output. Even ones print only *. The combined output is #*#*#."
+  },
+  "5.1": {
+    "stem": "Which option is not a function prototype?",
+    "explanation": "The course chooses D because the braces introduce a definition. B and C both specify the parameter type. In strict C17 terminology A supplies no parameter type information and is also not a prototype. Use int f(void) to declare no parameters explicitly."
+  },
+  "5.2": {
+    "stem": "How many arguments are passed by Func(exp1, exp2+exp3, exp4*exp5)?",
+    "explanation": "Only the outer argument separators matter. The three expressions are exp1, exp2+exp3 and exp4*exp5. Arithmetic inside one argument does not create additional arguments.",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "Syntax error"
+    ]
+  },
+  "D2.2": {
+    "stem": "How many arguments are passed by Func(exp1, exp2+exp3, exp4*exp5)?",
+    "explanation": "Only the outer argument separators matter. The three expressions are exp1, exp2+exp3 and exp4*exp5. Arithmetic inside one argument does not create additional arguments.",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "Syntax error"
+    ]
+  },
+  "E2.10": {
+    "stem": "How many arguments are passed by Func(exp1, exp2+exp3, exp4*exp5)?",
+    "explanation": "Only the outer argument separators matter. The three expressions are exp1, exp2+exp3 and exp4*exp5. Arithmetic inside one argument does not create additional arguments.",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "Syntax error"
+    ]
+  },
+  "5.3": {
+    "stem": "What is the output of this program?\n\nint x = 5, y = 6;\nvoid incxy( )\n{   \n    x++;\n    y++;\n}\nint main(void )\n{   \n    int x = 3;        \n    incxy( );\n    printf(\"%d, %d\\n\", x, y);        \n    return 0;\n}",
+    "explanation": "The function incxy sees the file-scope x and y and changes them from 5 and 6 to 6 and 7. The local x in main is still 3 and hides the global x there. The output is 3, 7."
+  },
+  "D2.4": {
+    "stem": "What is the output of this program?\n\nint x = 5, y = 6;\nvoid incxy( )\n{   \n    x++;\n    y++;\n}\nint main(void )\n{   \n    int x = 3;        \n    incxy( );\n    printf(\"%d, %d\\n\", x, y);        \n    return 0;\n}",
+    "explanation": "The function incxy sees the file-scope x and y and changes them from 5 and 6 to 6 and 7. The local x in main is still 3 and hides the global x there. The output is 3, 7."
+  },
+  "5.4": {
+    "stem": "Which variables are visible by name inside main?\n\nvoid fun(int x)\n{  \n    static int y;        \n    ……\n}\nint z;\nint main( )\n{   \n    int a, b;\n    fun(a);\n    ……        \n    return 0;\n}",
+    "explanation": "Both a and b are declared in main. The file-scope z is declared before main. The parameter x and local static y are visible only within fun. Static storage duration does not extend y's scope. This question concerns visibility, not initialization."
+  },
+  "5.5": {
+    "stem": "Which statement is incorrect?",
+    "explanation": "In a function definition a formal parameter has a declared type. A literal such as 3 or an expression such as a+b cannot serve as that declaration. Actual arguments may be expressions. Interpret “any type” as subject to compatibility and permitted conversions.",
+    "options": [
+      "An actual argument may be a constant, variable or expression",
+      "An actual argument may be of any type",
+      "A formal parameter may be a constant, variable or expression",
+      "Formal parameter types should match the corresponding argument types"
+    ]
+  },
+  "D2.1": {
+    "stem": "Which statement is incorrect?",
+    "explanation": "In a function definition a formal parameter has a declared type. A literal such as 3 or an expression such as a+b cannot serve as that declaration. Actual arguments may be expressions. Interpret “any type” as subject to compatibility and permitted conversions.",
+    "options": [
+      "An actual argument may be a constant, variable or expression",
+      "An actual argument may be of any type",
+      "A formal parameter may be a constant, variable or expression",
+      "Formal parameter types should match the corresponding argument types"
+    ]
+  },
+  "5.6": {
+    "stem": "What does this program print?\nvoid fun(int a, int b, int c)\n{\n  a = 4; b = 5; c = 6;\n}\nint main()\n{\n    int x = 1, y = 2, z = 3;\n    fun(x, y, z);\n    printf(\"%d, %d, %d\\n\", x, y, z);\n    return 0;\n}",
+    "explanation": "The values of x, y and z are copied into a, b and c. The function changes only its own parameters. In main the values remain 1, 2 and 3. To change the caller's objects, pass their addresses and dereference them."
+  },
+  "5.7": {
+    "stem": "Given this function definition and properly defined and initialized variables, which call is correct?\nvoid fun( int n, double x)  { … }",
+    "explanation": "Provide argument values directly. In fun(2,2), the second 2 is converted to double. A void call cannot be assigned to k. Options B and D mix declaration syntax into a call."
+  },
+  "5.8": {
+    "stem": "Which statement about passing a variable by value in C is correct?",
+    "explanation": "The caller's variable and the parameter are separate objects even if their names match. Assigning to the parameter cannot write back to the original variable. Two copies of a pointer can still designate the same object.",
+    "options": [
+      "The argument variable and parameter share storage",
+      "The argument variable and parameter have separate storage",
+      "They share storage only if they have the same name",
+      "The parameter has no storage"
+    ]
+  },
+  "6.1": {
+    "stem": "Which assignment fails to represent a single character portably in the char variable ch?",
+    "explanation": "The symbols #, a space and the escape \\n each denote one character. The constant 'a+b' contains multiple characters. C permits multicharacter integer constants with implementation-defined values, but one char cannot portably hold that entire text."
+  },
+  "6.3": {
+    "stem": "Given an int a, which C expression fails to represent the mathematical relation 10 < a < 15?",
+    "explanation": "The expression 10<a<15 is evaluated as (10<a)<15. The first result is either 0 or 1, both smaller than 15. Use a>10 && a<15 to test the desired interval."
+  },
+  "6.4": {
+    "stem": "Given int a=2, which statement leaves the floating-point variable b with a value other than 0.5?",
+    "explanation": "In B, the integer division 1/a gives 0 before the cast, which then produces 0.0. Each other option makes at least one operand floating-point before the division."
+  },
+  "6.5": {
+    "stem": "What is the value of the comma expression (a=3*5, a*4), a+15?",
+    "explanation": "The assignment stores 15 in a. The intermediate product 60 is discarded without updating a. The outer comma expression takes the final value a+15, which is 30.",
+    "options": [
+      "15",
+      "30",
+      "60",
+      "Indeterminate"
+    ]
+  },
+  "6.7": {
+    "stem": "For an int a, what is ~(a ^ ~a) equivalent to?",
+    "explanation": "Each bit of a differs from the corresponding bit of its complement. XOR makes every bit one, then the outer complement changes every bit to zero."
+  },
+  "6.8": {
+    "stem": "What happens when this fragment is compiled and run?\n\n    int a=5, b=0, c=0;\n    if ( a=b+c )\n      printf(\"Equal!\\n\");\n    else\n      printf(\"Not Equal!\\n\");",
+    "explanation": "The sum b+c is zero. The assignment inside the condition stores zero in a and yields false. The else branch prints Not Equal!. The compiler may warn about assignment in a condition, but the syntax is valid.",
+    "options": [
+      "A syntax error prevents compilation",
+      "It compiles but fails to link",
+      "It prints Not Equal!",
+      "It prints Equal!"
+    ]
+  },
+  "6.9": {
+    "stem": "If sizeof(int) is 2, what is the largest integer an int can represent under the course assumptions?",
+    "explanation": "With eight bits per byte, two bytes provide 16 bits. One is the sign bit, leaving 15 value bits in this model. The largest positive signed value is 2¹⁵−1, or 32767."
+  },
+  "6.10": {
+    "stem": "As the condition of an if statement, what is x && 1 equivalent to?",
+    "explanation": "The right operand is always true. The condition succeeds whenever x is nonzero, including values such as −2 and 5. Checking only for equality with 1 would miss those values."
+  },
+  "7.1": {
+    "stem": "Assume an int occupies two bytes. How many bytes does the array int x[10]={0, 2, 4}; occupy?",
+    "explanation": "The declared length is ten. The first three elements have explicit initializers and the remaining seven are zero-initialized. All ten occupy storage, so the total is 10 × 2 = 20 bytes."
+  },
+  "7.2": {
+    "stem": "Given int a[2][3]; which expression designates an element within the array bounds?",
+    "explanation": "Valid row indices are 0 and 1. Valid column indices are 0, 1 and 2. The comparison 1>2 yields 0, so D designates a[0][1]. All other options go out of bounds."
+  },
+  "7.3": {
+    "stem": "Given int a[3][4]={0}; which statement is correct?",
+    "explanation": "The explicit zero initializes a[0][0]. All omitted int elements in this aggregate initialization are zero-initialized as well. All twelve values are zero.",
+    "options": [
+      "This initialization is invalid",
+      "Only a[0][0] receives the initial value zero",
+      "Every element receives a value, but some may be nonzero",
+      "Every element is initialized to zero"
+    ]
+  },
+  "7.4": {
+    "stem": "How much storage does char array[]=\"China\"; use for array?",
+    "explanation": "China contains five letters. The inferred array size includes the final '\\0' byte. Thus sizeof array is 6, while strlen(array) is 5.",
+    "options": [
+      "4 bytes",
+      "5 bytes",
+      "6 bytes",
+      "7 bytes"
+    ]
+  },
+  "7.5": {
+    "stem": "Which statement about character arrays in C is incorrect?",
+    "explanation": "A string literal may initialize an array at definition. Assignment cannot later replace the whole array. Use a suitable copy operation such as strcpy with sufficient capacity, and strcmp for content comparisons.",
+    "options": [
+      "A character array can hold a string",
+      "A string in a character array can be read or printed as a whole",
+      "The = operator can assign to an entire character array in an assignment statement",
+      "Relational operators cannot directly compare string contents in character arrays"
+    ]
+  },
+  "7.6": {
+    "stem": "Given char x[]=\"abcdefg\"; and char y[]={'a','b','c','d','e','f','g'}; which statement is correct?",
+    "explanation": "The string initializer for x includes a terminating null character, so x has eight elements. The list for y has only the seven named characters. No terminator is appended to that list.",
+    "options": [
+      "The two arrays are equivalent",
+      "The arrays have equal size",
+      "x has more elements than y",
+      "x has fewer elements than y"
+    ]
+  },
+  "7.7": {
+    "stem": "For the declarations below, which statement uses the array correctly?\n\nint i, j, tab[3][4];",
+    "explanation": "E visits rows 0 through 2 and columns 0 through 3. A and B omit subscripts, C attempts whole-array assignment and D has several mistakes including the condition and array name. Initialize the elements before actually printing them."
+  },
+  "7.8": {
+    "stem": "Assume a double occupies 8 bytes. How many bytes does the array point occupy?\n\ndouble  point [10][10];",
+    "explanation": "There are ten rows of ten double elements, giving 100 elements at eight bytes each. The array occupies 10 × 10 × 8 = 800 bytes."
+  },
+  "7.9": {
+    "stem": "The fragment adds neighboring pairs of x, stores each sum in a and prints the result array. Which replacements for (1) and (2) complete it correctly?\n\nint i;\nint a[9], x[10];\nfor(i = 0; i < 10; i++){\n   scanf(\"%d\", &x[i]);\n}\nfor(    (1)    ; i < 10; i++ ) { /* Blank (1) */\n    a[i-1] = x[i] +    (2)    ;  /* Blank (2) */\n}\nfor(i = 0; i < 9; i++){\n   printf(\"%d \",a[i]);\n}\nprintf(\"\\n\");",
+    "explanation": "The destination index is i−1, so start at i=1 to write a[0]. The two neighboring values are x[i] and x[i−1]. With i=9 the last write is to a[8] and the code never reads x[10]."
+  },
+  "F2.6": {
+    "stem": "The fragment adds neighboring pairs of x, stores each sum in a and prints the result array. Which replacements for (1) and (2) complete it correctly?\n\nint i;\nint a[9], x[10];\nfor(i = 0; i < 10; i++){\n   scanf(\"%d\", &x[i]);\n}\nfor(    (1)    ; i < 10; i++ ) { /* Blank (1) */\n    a[i-1] = x[i] +    (2)    ;  /* Blank (2) */\n}\nfor(i = 0; i < 9; i++){\n   printf(\"%d \",a[i]);\n}\nprintf(\"\\n\");",
+    "explanation": "The destination index is i−1, so start at i=1 to write a[0]. The two neighboring values are x[i] and x[i−1]. With i=9 the last write is to a[8] and the code never reads x[10]."
+  },
+  "7.10": {
+    "stem": "Which initialization fails to produce a properly terminated C string?",
+    "explanation": "Treat typographic quotes as ordinary code quotes. The word \"good!\" needs five characters plus one null terminator. C permits B as a five-element array initializer, but the resulting array is not a terminated string. The course question expects a complete string."
+  },
+  "8.7": {
+    "stem": "Which operation cannot be performed between two pointers of the same base type?",
+    "explanation": "Compatible pointer values can be assigned. Positions in the same array can also be compared and subtracted subject to the usual bounds. C allows a pointer plus an integer, but not a pointer plus a pointer."
+  },
+  "8.8": {
+    "stem": "Given the following definition, which expression does not yield the character o?\n\nchar s[20]=\"programming\",*ps=s;",
+    "explanation": "The expression ps+2 gives the address of the character. A dereference is still required. Both subscript expressions yield o. Option D first advances ps and then dereferences it."
+  },
+  "8.9": {
+    "stem": "What is printed after this fragment runs?\n\nchar a[] = \"language\", *p;\np = a;\nwhile ( *p != 'u' )\n{\n    printf( \"%c\", *p - 32 ); p++;\n}",
+    "explanation": "The loop visits l, a, n and g before reaching u. With ASCII, subtracting 32 converts each of these to uppercase. The condition fails at u, so only LANG is printed."
+  },
+  "8.10": {
+    "stem": "What is the output of this fragment?\n\nint a[]={10,9,8,7,6,5,4,3,2,1}, *p;\np=a;\nprintf(\"%d,%d\", *p+9, *(p+9) );",
+    "explanation": "The expression *p+9 adds 9 to the first value, 10, giving 19. In *(p+9) the pointer advances nine elements before the read, giving the last value 1. The output is 19,1."
+  },
+  "9.1": {
+    "stem": "Given the following definition, which statement prints the letter M?\nStruct person {\nChar name[10];\nint age;}\nc[10] = { “John”, 17, ”Paul”, 19, ”Mary”, 18, ”Adam”, 16 };",
+    "explanation": "Mary is the third record, at index 2. Its first character is at index 0, giving c[2].name[0]. To compile the original fragment, correct Struct and Char to lowercase and replace the typographic quotes."
+  },
+  "9.2": {
+    "stem": "For this array of structures, what does printf(\"%d, %s\",a[2].age, a[1].name) print?\n\nstruct stu\n{  char name[10]；\n   int age； \n}a[5]={\"ZHAO\",14, \"WANG\",15, \"LIU\",16, \"ZHANG\",17}；",
+    "explanation": "Index 2 refers to LIU, aged 16. Index 1 gives the name WANG. The format asks for the age followed by the name, so the output is 16, WANG. Treat the full-width semicolons as source typography."
+  },
+  "9.3": {
+    "stem": "Which assignments correctly set the birthday in structure variable s to March 1, 1981?\n\nstruct student\n{    \nint no; char name[20]; char sex;    \nstruct{        \nint year; int month; int day;    \n}birth;\n}s;",
+    "explanation": "The member birth belongs to s, and year, month and day belong to birth. Select each member in order starting from the actual object, as in s.birth.year."
+  },
+  "9.4": {
+    "stem": "Under the simplified layout assumed in this exercise, how much storage does a structure variable occupy?",
+    "explanation": "Each member of a structure needs storage. Option A is the simplified classroom answer. Real implementations can add alignment padding between members and at the end, making sizeof larger than the sum of the member sizes. Check the layout rules when computing an exact size.",
+    "options": [
+      "The sum of the storage requirements of the members",
+      "The storage needed for the first member",
+      "The storage needed for the last member",
+      "The storage needed for the largest member"
+    ]
+  },
+  "9.5": {
+    "stem": "When defining a constructed data type such as a structure, which action is not allowed?",
+    "explanation": "A complete structure declaration ends in a semicolon. It can also declare an object, specify a storage class for that object and provide an initializer where permitted.",
+    "options": [
+      "Declare variables",
+      "Specify a storage class for an object",
+      "Initialize an object",
+      "Omit the final semicolon"
+    ]
+  },
+  "9.7": {
+    "stem": "Given int a[5]={1, 2, 3, 4, 5}, *p, i; which statement fails to print all elements correctly?",
+    "explanation": "C advances both p and i. Because p[i] means *(p+i), iteration k starting at zero attempts to read offset 2k. It skips values and eventually goes out of bounds. Keep either the base pointer or the index fixed."
+  },
+  "9.8": {
+    "stem": "Which statement about this definition is incorrect?\nstruct teacher\n{int num;\n char sex;\n int age;\n}teacher1;",
+    "explanation": "The type is struct teacher, where teacher is the tag. The declarator teacher1 after the brace names an object. Use a dot to select its num, sex and age members.",
+    "options": [
+      "struct is the keyword for a structure type",
+      "struct teacher is a user-defined structure type",
+      "num, sex and age are members of teacher1",
+      "teacher1 is the name of a structure type"
+    ]
+  },
+  "9.9": {
+    "stem": "Which expression is invalid for these declarations?\n\nstruct student{\n   int num;\n   int age;\n};\nstruct student stu[3] = {{101, 20}, {102, 19}, {103, 20}}, *p = stu;",
+    "explanation": "The name stu denotes an array, so stu.age cannot select a member directly. Use &stu[0] for the address of a record and &stu[0].age for the address of its age member. These addresses have different pointer types."
+  },
+  "A1.2": {
+    "stem": "A switch statement can use or omit break as needed.",
+    "explanation": "Consecutive labels may share code without an intervening break. To keep cases independent, a break at the end of each block prevents accidental fallthrough.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "A2.2": {
+    "stem": "Which statement about the declaration int a, b = 0; is correct?",
+    "explanation": "For ordinary automatic variables declared inside a function, the initializer belongs only to b. The value of a is indeterminate. At file scope both variables would instead start at zero.",
+    "options": [
+      "a starts at zero and b is indeterminate",
+      "a is indeterminate and b starts at zero",
+      "Both start at zero",
+      "Both start with indeterminate values"
+    ]
+  },
+  "A2.3": {
+    "stem": "What does this code print?\n\nint main(void)\n{     \n      int x = 1, a = 0, b = 0;      \n      switch(x)        \n      {\n            case 0:   b++;\n            case 1:   a++;\n            case 2:   a++; b++;    \n      }\n      printf(\"a=%d,b=%d\\n\",a,b);        \n      return 0;\n}",
+    "explanation": "The value 1 selects case 1, which increments a. With no break, case 2 then increments both a and b. The result is a=2,b=1. Execution never enters case 0."
+  },
+  "A2.4": {
+    "stem": "Which expression represents the logical condition “a ≥ 10 or a ≤ 0” in ordinary C syntax?",
+    "explanation": "Either comparison can establish the condition, so use ||. Both comparisons fail strictly between 0 and 10. Each endpoint satisfies one of them."
+  },
+  "C2.3": {
+    "stem": "What does the following program print?\n\nint main(void) \n{\n      for(int i = 1; i < 6; i ++) {\n            if( i % 2 != 0) { \n                  printf(\"#\");\n                  continue;  \n            }\n      printf(\"*\");     \n      }\n      printf(\"\\n\");         \n      return 0;\n}",
+    "explanation": "The loop visits 1 through 5. Odd values print # and continue straight to the update, skipping the star. Even values print only *. A single newline follows the resulting #*#*#."
+  },
+  "C2.4": {
+    "stem": "What happens when the following loop runs?\n\nx = -1; \ndo { \n      x = x * x; \n} while (x == 0);",
+    "explanation": "The initial square changes x from −1 to 1 before the condition is checked. The test x==0 then fails, leaving exactly one execution of the body.",
+    "options": [
+      "The body executes once",
+      "The body executes twice",
+      "The body repeats forever",
+      "A syntax error is reported"
+    ]
+  },
+  "C2.5": {
+    "stem": "Assume s, a, b and c are int variables, with a and c initialized and c positive. Which assignment gives s the same final value?\n\ns = a;  \nfor(b = 1; b <= c; b++) \n      s = s + 1;",
+    "explanation": "The loop starts s at a and increments it once for every b from 1 through c. The final value of s is a+c. On normal exit b has already reached c+1."
+  },
+  "C2.7": {
+    "stem": "A while loop must echo input characters until it reads the letter N. Assuming the variables are properly declared, which fragment implements this rule?",
+    "explanation": "Enclose the assignment to ch in parentheses, then compare the saved value with 'N'. In D, ch would receive just the comparison result 0 or 1. A complete program should use int for ch and check EOF as well."
+  },
+  "C2.8": {
+    "stem": "Which of these loop fragments has a normal terminating path?",
+    "explanation": "A changes 100 to 1 first and then increments toward 100, where break executes. The others lack such a defined ordinary exit. Signed overflow cannot be assumed to wrap around. Read D as a loop header."
+  },
+  "E2.7": {
+    "stem": "Which of these loop fragments has a normal terminating path?",
+    "explanation": "A changes 100 to 1 first and then increments toward 100, where break executes. The others lack such a defined ordinary exit. Signed overflow cannot be assumed to wrap around. Read D as a loop header."
+  },
+  "D2.3": {
+    "stem": "What is the output of this program?\n\nfun(int a, int b, int c)\n{   c = a * b;  }\nint main(void)\n{\n      int c;\n      fun(2, 3, c);\n      printf(“%d\\n”, c);\n      return 0;\n}",
+    "explanation": "The local variable c in main is uninitialized when passed to fun, so the read cannot give a reliable result. Setting the parameter c to 6 cannot initialize the caller's variable. The source also uses an obsolete omitted return type and typographic quotes.",
+    "options": [
+      "0",
+      "1",
+      "6",
+      "Cannot be determined"
+    ]
+  },
+  "D2.5": {
+    "stem": "Which function header can correctly introduce a function definition?",
+    "explanation": "A includes a return type, name and two typed parameters and can be followed immediately by a body. C ends in a semicolon and is a declaration. B uses the wrong separator and D lacks a type for y."
+  },
+  "F2.1": {
+    "stem": "Assume each int occupies two bytes. How many bytes does int x[10]={0, 2, 4}; allocate for x?",
+    "explanation": "The size in brackets reserves ten elements. The seven omitted initializers produce zeros in their own positions. Ten elements at two bytes each require 20 bytes."
+  },
+  "F2.2": {
+    "stem": "What does this program print?\n\nint main(void)\n{\n      int aa[4][4]={ {1, 2, 3, 4}, {5, 6, 7, 8}, {3, 9, 10, 2}, {4, 2, 9, 6} };\n      int i, s=0;\n      for(i=0; i<4; i++)\n            s += aa[i][1];\n      printf(\"%d\\n\", s);\n     return 0;\n}",
+    "explanation": "The row index i changes while the column index stays at 1. The second elements of the rows are 2, 6, 9 and 2. Their sum is 19."
+  },
+  "F2.3": {
+    "stem": "How much space is occupied by char array[]=\"China\";?",
+    "explanation": "The inferred array length counts the five letters and the final null character. The six char elements occupy six bytes.",
+    "options": [
+      "4 bytes",
+      "5 bytes",
+      "6 bytes",
+      "7 bytes"
+    ]
+  },
+  "F2.4": {
+    "stem": "Which description of a C character array is incorrect?",
+    "explanation": "An assignment requires a modifiable left operand. An entire array cannot be assigned with =. Its contents can be set with an initializer, individual element writes or a suitable string copy function.",
+    "options": [
+      "A character array can store a string",
+      "A string in a character array can be read or printed as a whole",
+      "A character array can be assigned as a whole using the assignment operator =",
+      "Relational operators cannot directly compare the contents of strings in character arrays"
+    ]
+  },
+  "F2.5": {
+    "stem": "Given char x[]=\"abcdefg\"; and char y[]={'a', 'b', 'c', 'd', 'e', 'f', 'g'}; which statement is correct?",
+    "explanation": "The literal initializer includes a null character. This gives x eight elements. The brace list explicitly provides only seven characters, giving y seven elements.",
+    "options": [
+      "The arrays are equivalent",
+      "The arrays have the same number of elements",
+      "x has more elements than y",
+      "x has fewer elements than y"
+    ]
+  },
+  "F2.7": {
+    "stem": "Which statement both defines and initializes an array correctly?",
+    "explanation": "In D the rows are {1,2}, {34,0} and {0,0}. Missing elements receive zeros. A has no array initializer, B supplies an extra row and C omits the second dimension."
+  },
+  "F2.8": {
+    "stem": "What does this program print?\n\nint main(void)\n{\n      int  m[ ][3] = { 1, 4, 7, 2, 5, 8, 3, 6, 9 };\n      int  i, j, k=2;\n      for (i=0; i<3; i++)\n            printf (\"%d \", m[k][i]);\n      return 0;\n}",
+    "explanation": "The initializer fills three values per row. The fixed row index k=2 selects the third row, while the changing column index i reads 3, 6 and 9 in sequence."
+  },
+  "F2.10": {
+    "stem": "Which array definition is correct?",
+    "explanation": "B initializes all five elements to zero and was marked correct on the course page. Strictly, C also allows D as a five-character array, but it leaves no null terminator for use as a C string. A uses parentheses and C supplies too many initializers."
+  },
+  "E1.1": {
+    "stem": "A switch used for multiway selection in C must include a default label.",
+    "explanation": "The default label is optional. When no case matches and no default exists, the program skips the statements in the switch.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.2": {
+    "stem": "The following while statement enters an infinite loop.\n\nint a=0;\nwhile(a)\n{\n    a++;\n}",
+    "explanation": "The initial value is zero. The loop checks a before entering the body, so the first test fails. The increment is never executed and the loop body runs zero times.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.3": {
+    "stem": "In nested loops, executing a break in the inner loop exits all the loops.",
+    "explanation": "A break exits the nearest enclosing loop or switch. The rest of the outer body can execute after an inner loop ends, and the outer loop can continue.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.4": {
+    "stem": "A do-while loop runs at least once on entry.",
+    "explanation": "Control enters the body before evaluating the first condition. An initially false condition therefore ends the loop only after that first execution.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.5": {
+    "stem": "Defining a local variable with the same name as a global variable changes the global variable's value.",
+    "explanation": "The local name hides the global name in its scope. The two objects have separate storage. Changes to the local object do not automatically affect the global object.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.6": {
+    "stem": "A C function call can copy an argument value into a parameter and can also automatically copy the parameter value back to the argument.",
+    "explanation": "C copies the argument value into the parameter on a call. No automatic copy back occurs on return. Use a return value or write through a pointer to update the caller's object.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.7": {
+    "stem": "All formal parameters of a function are global variables.",
+    "explanation": "Parameter names in a function definition are available in that function's body. The objects belong to a particular call. Another function cannot directly access them by those names.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.8": {
+    "stem": "A C program file can contain only one definition of main.",
+    "explanation": "A normal hosted executable has one main definition. Its source may be split into multiple files. Files without the entry point can contain other function definitions.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.9": {
+    "stem": "Uppercase and lowercase letters are interchangeable in C identifiers.",
+    "explanation": "C is case-sensitive. The identifiers sum, Sum and SUM can name three different objects. Declarations and uses must agree in case.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E1.10": {
+    "stem": "With properly defined variables, ch=getchar()!='\\n' and (ch=getchar())!='\\n' have the same effect.",
+    "explanation": "The != operator binds more tightly than assignment. The first expression stores 0 or 1 in ch. The second stores the character result before comparing. With ASCII input A, ch normally becomes 1 in the first case and 65 in the second.",
+    "options": [
+      "True",
+      "False"
+    ]
+  },
+  "E2.1": {
+    "stem": "Which delimiters begin and end a compound statement, a sequence treated syntactically as one statement?",
+    "explanation": "Braces group several statements into a single block suitable for an if or while body. Parentheses group expressions and square brackets are commonly used for subscripts.",
+    "options": [
+      "/* and */",
+      "{ and }",
+      "[ and ]",
+      "( and )"
+    ]
+  },
+  "E2.2": {
+    "stem": "Given char c; int i; double x; what is the final type of c+5*i-x?",
+    "explanation": "The multiplication 5*i is integer arithmetic. The promoted c is added to that product. Subtraction of the double x converts the preceding result to double, making the entire expression double."
+  },
+  "E2.3": {
+    "stem": "Given int a=1, b=2, c=3, d=4, m=2, n=2; what is n after (m=a>b)&&(n=c>d)?",
+    "explanation": "The comparison 1>2 is false, so m receives 0. The left operand of && is false, which skips the assignment on the right. The original n remains 2."
+  },
+  "E2.4": {
+    "stem": "Which of the following statements is correct?",
+    "explanation": "A break is available inside a loop or switch. A case may omit it for deliberate fallthrough, and a final case can simply reach the closing brace.",
+    "options": [
+      "break is allowed only in switch statements",
+      "Every switch must use default",
+      "break must be paired with a case label",
+      "A switch can omit break statements"
+    ]
+  },
+  "E2.5": {
+    "stem": "Which value or range of values of ch causes the program to print YES?\n\nchar ch;\nscanf(\"%c\",&ch);\nif(ch>='A'&&ch<='Z')\nif(ch!='I'&&ch!='K')printf(\"NO\");\nelse printf(\"YES\");",
+    "explanation": "The outer test requires an uppercase letter. The else belongs to the inner test ch!='I' && ch!='K'. That test fails only for I or K, which are therefore the letters that produce YES.",
+    "options": [
+      "I or K",
+      "Uppercase letters other than I and K",
+      "All characters except uppercase letters",
+      "All uppercase letters"
+    ]
+  },
+  "E2.6": {
+    "stem": "In a nested if statement in C, which if is matched with an else?",
+    "explanation": "Find the closest preceding unmatched if that can legally take this else. Indentation helps a human reader, but braces and the grammar determine the actual association.",
+    "options": [
+      "The preceding if at the same indentation level",
+      "The nearest preceding if",
+      "The nearest preceding if that has no matching else",
+      "The first preceding if"
+    ]
+  },
+  "E2.8": {
+    "stem": "If i and j are int variables, how many times in total is the inner loop body executed?\n\nfor (i=5;i;i--)\n   for (j=0;j<4;j++) \n      {......} //Inner loop body",
+    "explanation": "The outer values 5, 4, 3, 2 and 1 give five iterations. Each time, j starts again at 0 and takes four values through 3. The total is 5 × 4 = 20."
+  }
+}

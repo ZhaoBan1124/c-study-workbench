@@ -1,0 +1,62 @@
+{
+  "1": [
+    "Your first C program",
+    "Edit a line, run it, and learn to read the first error message.",
+    "Write a complete C program from scratch and reproduce a short piece of text exactly."
+  ],
+  "2": [
+    "Values and expressions",
+    "Name the quantities in a problem and decide what to do with them.",
+    "Read the input, choose suitable types and print a result to the requested precision."
+  ],
+  "3": [
+    "Making decisions",
+    "Use if, switch and conditional expressions to choose what happens next.",
+    "Check that every boundary belongs to exactly one case, including zero and invalid input."
+  ],
+  "4": [
+    "Loops and algorithms",
+    "Count, accumulate, search and generate sequences.",
+    "Explain what changes on each pass through a loop and why it eventually stops."
+  ],
+  "5": [
+    "Writing functions",
+    "Give each function one job and a clear interface.",
+    "Use a prototype to implement a function that works with the caller’s code."
+  ],
+  "6": [
+    "Arrays and strings",
+    "Look up, reorder and summarize data. Work with full lines of text.",
+    "Find the last valid index and handle empty and single-element ranges correctly."
+  ],
+  "7": [
+    "Pointers and dynamic memory",
+    "Follow an address to its target and change a value through a pointer.",
+    "Explain what each pointer refers to, how long that object lasts and who frees it."
+  ],
+  "8": [
+    "Structures and records",
+    "Group the fields of one record and process a collection of them.",
+    "Read, filter and report records while keeping names, IDs and scores together."
+  ],
+  "9": [
+    "Recursion and returning pointers",
+    "Break a problem into smaller calls and trace the order in which they finish.",
+    "Choose a base case, prove that each call gets closer to it and return only valid pointers."
+  ],
+  "10": [
+    "How C programs work",
+    "Explore type limits, bitwise operations, scope and the build process.",
+    "Choose types that fit the calculation, organize source files and isolate a bug with a small test."
+  ],
+  "11": [
+    "Algorithms and data structures",
+    "Search and sort arrays, link nodes and manage a stack or queue.",
+    "Trace a data structure after each operation and explain how the cost changes as it grows."
+  ],
+  "12": [
+    "Files and final projects",
+    "Read a stream, validate records and build a small report from real input.",
+    "Divide a new task into functions, design boundary tests and check the answers independently."
+  ]
+}
