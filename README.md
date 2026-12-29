@@ -17,7 +17,9 @@
 
 内置题目共 **433 道**，课程、自测和个人导入的题目单独计算。随附 967 组编程样例及本地测试，本地结果仅作学习参考。
 
-**版本说明**　`test` 分支的源码为 v3.0.0-rc.3，下载链接仍指向已公开的 v3.0.0-rc.2。下列计分显示与统计修正在 RC 3 源码中。
+**版本说明**　`test` 分支的源码为 v3.0.0-rc.4，下载链接仍指向已公开的 v3.0.0-rc.2。RC 4 修复了订正后的章节显示、错题本空页提示和课程目录长标题。
+
+**订正与进度**　回到原章节时，已判分的题会同步最近一次答案。待批改的选择和填空仍保留。章节按题显示，统计页累计每次计分作答。例如两道题中一道首次答对，另一道答错后订正，章节显示最近答对 2/2，统计页显示累计答对 2/3（67%）。在“错题本 → 曾经出错”可回顾已订正的题。
 
 **如何看模考成绩**　满分 100 分，每题等权。答对题数除以整卷题数，再乘以 100，最后保留一位小数。例如 32 题中答对 1 题，得 3.1 分。题库中的原题分值仅供练习参考。未答不得分，在“学习记录 → 模考未答”中单独查看，不计作答错、已练或待订正。更新后保留原有考试成绩。
 
@@ -49,7 +51,9 @@
 
 **C Study Workbench** is an offline C17 learning environment for Windows x64. Its 72 lessons include runnable examples and self-checks. The built-in library has 319 theory questions, 78 complete programs and 36 function exercises, with a total of 967 sample and local test cases. Lessons and personal imports are counted separately. Local grading is for practice only.
 
-**Version information**　The `test` branch contains source for v3.0.0-rc.3. Download links still point to the published v3.0.0-rc.2. The scoring display and practice history changes below are in the RC 3 source.
+**Version information**　The `test` branch contains source for v3.0.0-rc.4. Download links still point to the published v3.0.0-rc.2. RC 4 updates chapter results after corrections, fixes the empty Mistakes view and wraps long chapter titles.
+
+**Corrections and progress**　Return to the chapter to see the latest graded answer for each question. Unsubmitted work stays in place. Stats counts attempts. If one question was correct on the first try and another took two tries, the chapter shows 2/2 correct while Stats shows 2/3 correct (67%). Choose **All past mistakes** in Mistakes to review corrected questions.
 
 **Reading an exam score**　Each question has equal weight. Divide the number correct by the total, multiply by 100 and round the final result to one decimal place. One correct answer out of 32 gives 3.1 points. Original question values apply only to the source material. Unanswered items earn no points. Open History and choose **Unanswered on exams** to see them. They do not count as attempts or mistakes. Previous scores stay unchanged.
 
