@@ -1,0 +1,126 @@
+/* Account tools use the active palette in both editions. */
+:where(.csLinks,.csWelcome,.csPanel){
+ --cs-paper:var(--paper,var(--card));--cs-text:var(--text,var(--ink));--cs-dim:var(--sub,var(--muted));
+ --cs-soft:var(--soft,var(--panel));--cs-tint:var(--pale,var(--tint));--cs-key:var(--blue,var(--accent));
+ --cs-strong:var(--on,var(--accent));--cs-fill:var(--solid,var(--ink));--cs-warn:var(--red,#ad342a);
+ --cs-stroke:color-mix(in srgb,var(--cs-key) 26%,var(--line));color:var(--cs-text);
+}
+:root:is([data-theme=dark],[data-mode=dark]) :where(.csLinks,.csWelcome,.csPanel){--cs-warn:#ffa499}
+.csBtn,.csChoice{min-width:0;max-width:100%;font:inherit;outline-offset:3px;cursor:pointer;white-space:normal;box-shadow:none;letter-spacing:normal;text-transform:none;transition:background .15s,border-color .15s,color .15s}
+.csBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;height:auto;padding:8px 14px;border:1px solid var(--line);border-radius:9px;color:var(--cs-text);background:var(--cs-paper);font-size:14px;font-weight:600;line-height:1.4;text-align:center}
+.csBtn svg,.csChoice svg,.csGlyph svg,.csCaution svg{flex:none}
+.csBtn:not(.csPrimary):enabled:is(:hover,:focus-visible),.csChoice:enabled:is(:hover,:focus-visible){border-color:var(--cs-stroke);color:var(--cs-strong);background:var(--cs-tint)}
+.csBtn.csQuiet{color:var(--cs-strong);background:transparent;border-color:transparent;padding-inline:6px}
+.csBtn.csPrimary{color:white;background:var(--cs-fill);border-color:transparent;box-shadow:0 2px 5px #15225816}
+.csBtn.csPrimary:enabled:is(:hover,:focus-visible){background:color-mix(in srgb,var(--cs-fill) 90%,black)}
+.csBtn:disabled,.csChoice:disabled{opacity:.58;cursor:not-allowed}
+.csLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:0 0 17px}
+.csLinks .csBtn{min-height:40px;font-size:13px;padding:8px 10px}
+.csWelcome{display:flex;align-items:center;gap:14px;padding:16px 20px;background:linear-gradient(105deg,var(--cs-tint),var(--cs-paper) 85%);border:1px solid var(--cs-stroke);border-radius:14px;margin:0 0 20px}
+.csWelcome .csGlyph{border:1px solid var(--line);background:var(--cs-paper)}
+.csWelcome strong{font-size:16px;line-height:1.5}
+.csWelcome p,.csPage p{margin:0;color:var(--cs-dim);line-height:1.68;font-size:14px;font-weight:400;letter-spacing:0}
+.csWelcomeActions{display:flex;gap:10px;align-items:center;margin-inline-start:auto;flex-shrink:0}
+dialog#modal.csPanel{width:min(628px,94vw);max-width:96vw;max-height:92dvh;border:1px solid var(--line);border-radius:17px;background:var(--cs-paper);color:var(--cs-text);box-shadow:0 25px 95px #10182b3b;padding:0;overflow:hidden}
+dialog#modal.csPanel[open]{display:flex;flex-direction:column}
+dialog#modal.csPanel.csTour{width:min(530px,94vw)}
+#modal.csPanel :is(.modalHead,.dialog-heading){padding:13px 19px 13px 24px;flex:none;min-height:57px;border-bottom:1px solid var(--line)}
+#modal.csPanel :is(.modalHead,.dialog-heading) h2{font-size:17px;line-height:1.5;margin:0}
+#modal.csPanel :is(.modalBody,.dialog-body){min-height:0;max-height:none;padding:0;overflow:auto;overscroll-behavior:contain}
+.csPage{padding:24px 26px 22px;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.csPage h3{margin:0;color:var(--cs-text);font-size:21px;line-height:1.42;letter-spacing:-.025em;font-weight:700}
+.csPage strong{color:var(--cs-text);font-size:15px;line-height:1.5;font-weight:650}
+.csPage .csFine{font-size:13px}
+.csGlyph{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--cs-tint);color:var(--cs-strong)}
+.csIdentity,.csIntro,.csCheck,.csRow,.csCopy,.csChoice,.csFooter,.csFooter>div,.csStep{display:flex;align-items:center;gap:13px}
+.csIntro,.csRow{align-items:flex-start}
+.csIntro>.csGlyph{width:46px;height:46px;margin-top:2px}
+.csIntro p,.csRow p,.csCheck p{margin-top:4px}
+.csIntro>div,.csCheck>div,.csRow>div,.csIdentity>div{min-width:0;flex:1}
+.csIdentity>svg,.csIdentity>img,.csIdentity>.csGlyph{width:57px;height:57px;flex:none}
+.csIdentity>.csGlyph svg{width:32px;height:32px}
+.csIdentity h3{font-size:22px}
+.csIdentity p,.csCheck p,.csLegal p,.csCopy code{font-size:13px}
+.csIdentity .csVersion{flex:none;display:grid;justify-items:end;gap:4px}
+.csVersion b{font:600 13px/1.6 var(--mono);white-space:nowrap}
+.csVersion span,.csStep>span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--cs-strong);background:var(--cs-tint);border-radius:6px;padding:3px 9px}
+.csUpdate,.csCopy{margin:22px 0 16px;background:var(--cs-soft);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.csCheck{gap:17px;justify-content:space-between}
+.csUpdateLink{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.csGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.csGrid .csBtn{justify-content:flex-start;text-align:left;min-height:45px}
+.csGrid .csBtn svg{color:var(--cs-strong)}
+.csLegal{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.csLegal strong{font-size:13px;font-weight:600}
+.csLegal p{margin:5px 0}
+.csLegal .csBtn{margin-left:-6px;font-size:13px}
+.csRows{margin-top:19px}
+.csRow{padding:16px 0;border-top:1px solid var(--line)}
+.csRow .csGlyph{width:35px;height:35px;border-radius:10px}
+.csFooter{margin:20px 0 0;border-top:1px solid var(--line);padding:17px 0 0;justify-content:space-between;flex-wrap:wrap;gap:9px}
+.csFooter>div{gap:8px;flex-wrap:wrap}
+.csFooter>.csQuiet:first-child{margin-inline-start:-6px}
+.csRows+.csFooter{margin-top:5px}
+.csCopy{justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;padding:9px 14px}
+.csCopy code{color:var(--cs-text);background:none;padding:0}
+.csTourVisual{display:grid;place-items:center;background:var(--cs-tint);border-radius:13px;min-height:152px;padding:20px 10px;border:1px solid var(--line)}
+.csExample{padding:12px 16px;min-width:min(100%,235px);border-radius:11px;background:var(--cs-paper);border:1px solid var(--line);box-shadow:0 4px 14px #0c25540b;font-family:var(--mono)}
+.csExample div,.csExample samp,.csFlow,.csStep div{display:flex;gap:6px;align-items:center}
+.csExample div{color:var(--cs-dim);font-size:12px}
+.csExample i{display:block;width:7px;height:7px;border-radius:50%;background:var(--cs-stroke)}
+.csExample span{margin-left:7px}
+.csExample code{display:block;font-size:15px;background:none;color:var(--cs-text);padding:12px 0}
+.csExample b{color:var(--cs-strong);font-weight:550}
+.csExample em{color:var(--green,var(--ok));font-style:normal}
+.csExample samp{font-family:inherit;font-size:13px;color:var(--cs-dim)}
+.csFlow{color:var(--cs-strong);gap:clamp(4px,2vw,14px)}
+.csFlow .csGlyph{width:clamp(42px,11vw,62px);height:clamp(42px,11vw,62px);border:1px solid var(--line);background:var(--cs-paper)}
+.csStep{justify-content:space-between;margin:21px 0 12px}
+.csStep i{display:block;height:5px;width:17px;border-radius:12px;background:var(--line)}
+.csStep i.active{background:var(--cs-key);width:30px}
+.csPage .csLesson{font-size:15px;min-height:54px;margin-top:9px}
+.csList,.csInputs{display:grid;gap:12px;margin:20px 0 14px}
+.csChoice{background:var(--cs-paper);text-align:left;width:100%;padding:17px 15px;border-radius:12px;border:1px solid var(--line);color:var(--cs-dim)}
+.csChoice>span:nth-child(2){flex:1}
+.csChoice small{display:block;line-height:1.6;font-size:13px;color:var(--cs-dim);margin:3px 0 0}
+.csField{display:grid;gap:7px;color:var(--cs-text);font-size:14px;font-weight:600}
+.csField input[type=password],.csField input[type=file]{color:var(--cs-text);font-size:14px;width:100%;height:auto;min-height:42px;max-width:100%;border:1px solid var(--line);border-radius:9px;background:var(--cs-soft);padding:9px 11px;font-weight:400}
+.csPicked{display:flex;align-items:center;min-height:44px;gap:12px;border:1px solid var(--line);background:var(--cs-soft);padding:6px 10px 6px 6px;border-radius:10px;color:var(--cs-dim);font-weight:400;position:relative;overflow:hidden}
+.csPicked>span:first-child{display:flex;flex:none;align-items:center;gap:7px;min-height:31px;cursor:pointer;font-size:13px;font-weight:600;padding:5px 10px;background:var(--cs-paper);color:var(--cs-strong);border:1px solid var(--cs-stroke);border-radius:7px}
+#chosenArchive{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csField .csPicked input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0}
+.csPicked:focus-within{outline:2px solid var(--cs-key);outline-offset:1px}
+.csPicked:hover>span:first-child{background:var(--cs-tint)}
+.csConsent,.csCaution{display:flex;align-items:flex-start;gap:10px}
+.csConsent{font-size:14px;cursor:pointer;margin-top:18px}
+.csConsent input{width:16px;height:16px;flex:none;margin:3px 0 0;accent-color:var(--cs-key)}
+.csPage .csCaution,.csPage #archiveError{background:color-mix(in srgb,var(--cs-warn) 6%,var(--cs-paper));color:var(--cs-warn);font-size:14px;line-height:1.65;border-radius:10px;padding:12px 14px}
+.csPage #archiveError:not([hidden]){margin-top:10px}
+.csCaution svg{margin-top:2px}
+.csTotals{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:18px 0}
+.csTotals>div{min-width:0;background:var(--cs-soft);padding:12px;border-radius:9px}
+.csTotals dt{font-size:12px;color:var(--cs-dim)}
+.csTotals dd{margin:4px 0 0;font-size:21px;font-weight:650}
+.csPage[aria-busy=true] :is(button,input){pointer-events:none}
+@media(max-width:710px){
+ .csWelcome{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:14px 16px}
+ .csWelcomeActions{grid-column:1/-1}
+}
+@media(max-width:540px){
+ .csPage{padding:19px 16px}
+ .csIdentity{gap:10px;align-items:center;flex-wrap:wrap}
+ .csIdentity .csVersion{width:100%;display:flex;gap:9px;align-items:center}
+ .csIdentity h3{font-size:20px}
+ .csCheck{display:grid;gap:10px}
+ .csTotals{grid-template-columns:repeat(2,1fr)}
+ .csChoice{gap:10px;padding:12px}
+ .csFooter>div{flex:1;justify-content:flex-end}
+ .csFooter>div .csBtn{font-size:13px;padding-inline:11px}
+ .csLinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal.csPanel :is(.modalHead,.dialog-heading){padding:10px 13px 10px 16px}
+}
+@media(max-width:400px){.csGrid{grid-template-columns:1fr}.csFooter>div{min-width:95%;width:100%}.csWelcomeActions{flex-wrap:wrap}}
+
+.csLinks{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modal.settings .csLinks{grid-template-columns:1.5fr 1fr 1fr .82fr}
+@media(max-width:755px){.csLinks,#modal.settings .csLinks{grid-template-columns:repeat(2,minmax(0,1fr))}}

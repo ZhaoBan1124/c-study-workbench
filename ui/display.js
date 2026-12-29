@@ -77,10 +77,11 @@ native?.addEventListener('message',async e=>{
     try{
       if(A.removing)await A.removing;
       else await saveWorkspace();
-      send('saved|'+values[0]);
+      await A.companion?.leave();
+      if(A.closing)send('saved|'+values[0]);
     }catch(err){A.closing=false;catchUI(err);send('saveError|'+values[0])}
   }
-  if(type==='cancelFlush')A.closing=false;
+  if(type==='cancelFlush'){A.closing=false;A.companion?.resume()}
 });
 system.addEventListener('change',()=>{repaint();A.updateTheme?.()});
 document.addEventListener('keydown',e=>{
@@ -96,7 +97,7 @@ actions.settings=()=>{
   const custom=!['auto','max',...dimensions].includes(p.window);
   const [w,h]=p.window.split('x').map(Number);
   const names=[L('Blue','蓝色'),L('Teal','青色'),L('Violet','紫色'),L('Rose','玫红'),L('Amber','琥珀'),L('Slate','灰蓝'),L('Sky','天蓝'),L('Leaf','草绿')];
-  showDialog(L('Settings','设置'),`
+  showDialog(L('Settings','设置'),`${A.companion?.panelLinks()||''}
     <label class="formRow">${L('Language','语言')}<select id="language">${option('zh','简体中文',p.language)+option('en','English',p.language)}</select></label>
     <label class="formRow">${L('Appearance','外观')}<select id="theme">${option('system',L('Use system setting','跟随系统'),p.theme)+option('light',L('Light','浅色'),p.theme)+option('dark',L('Dark','深色'),p.theme)}</select></label>
     <fieldset class="swatches"><legend>${L('Accent color','主题色')}</legend>
@@ -107,7 +108,8 @@ actions.settings=()=>{
     <div class="formRow"><span>${L('Zoom','界面缩放')}</span><div class="row">${button('zoomOut','−')}<span id="scaleValue">${actualZoom}%</span>${button('zoomIn','+')}</div></div>
     <label class="formRow">${L('Refresh rate','刷新率')}<select id="rate">${option(0,L('Automatic','自动')+(screenHz?' · '+Math.round(screenHz)+' Hz':''),p.hz)+rates.map(n=>option(n,n+' Hz',p.hz)).join('')}</select></label>
     <div class="row spread wrap"><label class="check"><input type="checkbox" id="smooth" ${p.smooth?'checked':''}>${L('Smooth scrolling','平滑滚动')}</label>${button('apply',L('Apply settings','应用设置'),'Check','primary')}</div>
-    ${!A.inPaper?`<div class="row wrap spread margin">${button('manageBanks',L('Manage libraries','题库管理'),'FolderOpen','small')}</div>`:''}`,'settings');
+    ${!A.inPaper?`<div class="row wrap spread margin">${button('manageBanks',L('Manage libraries','题库管理'),'FolderOpen','small')}</div>`:''}
+    `,'settings');
   const done=$('.dialog-heading [data-act=close]');
   done.className='btn primary small';done.title=done.textContent=L('Done','完成');done.setAttribute('aria-label',done.title);
   let confirming=false;

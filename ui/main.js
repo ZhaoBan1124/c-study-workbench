@@ -1,3 +1,4 @@
+import {connectCompanion} from './release-tools.js';
 import {releaseStage,branchPicker,emptyBranch,watchProfile,confirmProfileExit,importGuide,manageLibraries,searchPanel,removalDialog,installMenu,matchScore,queryParts,bestMatches,sevenDays,weeklyMarkup,clearIndex} from './study-tools.js';
 import {A,L,$,$$,api,saveWorkspace,main,top,modal,button,brand,tool,ic,esc,actions,heading,kindName,stamp,isTheory,isCode,qTitle,showDialog,confirmEdit,toast,catchUI} from './ui.js';
 import {shortcutGuide} from './shortcuts.js';
@@ -6,7 +7,7 @@ import {isDark,repaint,applyPrefs} from './display.js';
 import {choices,answerText,explanation,keyForQuestion,canSubmit,examSetup,reviewExam} from './quiz.js';
 import {message,workspace,mountCode,diagnose,progressHints,sampleMarkup,labels} from './coding.js';
 
-const version='v2.9.6-Demo';
+const version='v'+__STUDY_VERSION__;
 const navs=()=>[
   ['home','House',L('Home','首页')],['learn','GraduationCap',L('Learn','基础学习')],
   ['theory','BookOpen',L('Theory','理论练习')],['code','CodeXml',L('Code','编程练习')],
@@ -100,6 +101,7 @@ function dashboard(){
   const status=items.filter(q=>q.status==='passed').length;
   const onExam=A.home.exam;
   main.innerHTML=`<div class="wrap-page">
+    ${A.companion?.welcome()||''}
     <section class="intro">
       <div><div class="eyebrow">${ic('LibraryBig')} ${L('Study desk','学习空间')} · ${version}</div>
       <h1>${first?L('Set up your study desk','开始你的学习计划'):L('Welcome back, ','欢迎回来，')+esc(A.home.name)}</h1>
@@ -456,6 +458,7 @@ async function stats(){
 function developer(){
   const stage=releaseStage(version);
   const releases=[
+    [version.slice(1),L('Backups, recovery and a quick tour','备份、恢复与使用引导'),L('Export encrypted backups, restore your work or check for updates in Settings. A short tour helps you get started.','从设置中导出加密备份、恢复学习数据或手动检查更新。首次使用可跟随引导开始练习。')],
     ['2.9.6',L('Data choices during setup','更新时选择保留数据'),L('Updates keep all accounts and data by default. Deleting all accounts, settings and study records requires typed confirmation.','默认保留全部账号和数据。要清除本版本的所有账号及其设置和学习记录，需在更新时输入确认文字。')],
     ['2.9.5',L('Release stage','版本标记'),L('Switch between main and test here or in All commits. Both views show the selected branch.','在页面或“全部提交”中切换 main 和 test，两处显示同一分支的记录。')],
     ['2.9.4',L('Exams and profiles','考试与账号切换'),L('Leave the exam before switching profiles. Your progress is saved and the timer continues. Submit the exam before deleting the profile.','暂离后可切换账号，进度会保存，计时继续。请先交卷再删除账号。')],
@@ -471,7 +474,7 @@ function developer(){
     ['2.7.3',L('Offline workspace','离线工作区'),L('Import a local library, create profiles and test C17 programs offline.','导入本机资料、创建独立账号并离线测试 C17 程序。')]
   ];
   const logs=__REVIEW_LOG__;
-  let branch=A.reviewBranch||(stage.label==='Demo'?'test':'main');
+  let branch=A.reviewBranch||(stage.label==='Main'?'main':'test');
   let log=logs[branch]||[];
   const picker=()=>branchPicker(branch,ic,A.lang==='en');
   const items=n=>commits(n)||emptyBranch(branch,ic,A.lang==='en');
@@ -480,7 +483,7 @@ function developer(){
     <span class="itemTitle"><strong>${esc(L(c.en,c.zh))}</strong>
     <small><time datetime="${esc(c.stamp)}">${esc(c.stamp.slice(0,16).replace('T','  '))}</time> · ${fileCount(c.files.length)}</small></span>
     <code>${c.hash.slice(0,7)}</code></button>`).join('');
-  const road=n=>releases.slice(0,n).map(([v,t,s])=>`<section class="update"><small>v${v}-Demo</small><h3>${t}</h3><p>${s}</p></section>`).join('');
+  const road=n=>releases.slice(0,n).map(([v,t,s])=>`<section class="update"><small>v${v===version.slice(1)?v:v+'-Demo'}</small><h3>${t}</h3><p>${s}</p></section>`).join('');
   main.innerHTML=`<div class="wrap-page">
     <div class="row spread wrap">${brand()}<span class="tag">${version}</span></div>
     <h1 class="margin">${L('Contributors','项目成员')}</h1>
@@ -493,7 +496,7 @@ function developer(){
         <div class="branchList">${items(5)}</div>
         ${button('commitLog',L('All commits','全部提交'),'ArrowRight','ghost footAction')}</section>
     </div>
-    <footer>© 2026 ZhaoBan · C Study Workbench · ${button('licenseInfo','Apache-2.0','Info','ghost small')} · ${L('Original software only. Third-party components retain their own terms.','仅项目自有软件适用。第三方组件保留各自许可。')}</footer>
+    <footer>© 2026 ZhaoBan · C Study Workbench · ${button('appAbout',L('About','关于软件'),'Info','ghost small')} · ${button('licenseInfo','Apache-2.0','Info','ghost small')} · ${L('Original software only. Third-party components retain their own terms.','仅项目自有软件适用。第三方组件保留各自许可。')}</footer>
   </div>`;
   actions.roadLog=()=>showDialog(L('Release history','版本路线'),road(releases.length));
   actions.commitLog=()=>showDialog(L('Commit history','全部提交'),`<div class="branchLogHead">
@@ -529,6 +532,8 @@ function userGuide(){
     [L('Search and filter','搜索和筛选'),L('Press Ctrl+K and search by keyword, Chinese pinyin or initials. Filter by category and use Expand search for more room.','按 Ctrl+K 输入关键词、拼音或首字母。可按功能、课程、理论和编程筛选，用右上角按钮放大搜索。')],
     [L('Right-click actions','右键菜单'),L('Save all saves the current code, input and notes. Ctrl+S saves the active editor. Print uses your selection or the current content. Right-click a blank area to refresh. Search the web appears only for selected text. It opens Bing in your default browser. Avoid private information.','右键点编辑区，选择“保存全部”可保存当前代码、输入和笔记。Ctrl+S 保存当前编辑区。可打印所选文字或当前内容，右键点空白处可以刷新。选中文字后才会显示“网页搜索”，点击后用默认浏览器打开必应。请勿选择私人内容。')],
     [L('Switch profiles','切换账号'),L('Leave the exam or submit it before signing out or switching profiles. The timer keeps running while you are away. Sign back in before the deadline to continue. Submit your exam before deleting the profile. Let any active run or grading finish. If saving fails, keep the window open and retry.','答题时，先暂离考试或交卷。暂离后可以退出或切换账号，计时仍会继续。请在截止前重新登录原账号继续答题。未交卷时不能删除账号。运行、交卷或评测期间，请先等待操作完成。保存失败时，先保留窗口并重试。')],
+    [L('Take your progress with you','导出与恢复'),L('Use Backup and restore in Settings to save an encrypted copy. Check the destination profile before replacing its records. Your backup password cannot be recovered.','在设置中打开“备份与恢复”，导出加密副本。恢复前请核对目标账号，当前记录会被替换。备份密码无法找回。')],
+    [L('Updates and feedback','更新和反馈'),L('Use Settings → About to check for updates or open the feedback page. After an unexpected exit you can return to your last saved activity.','在“设置 → 关于软件”中手动检查更新或打开反馈页。异常退出后可以回到上次保存的位置。')],
     [L('Delete an account','删除账号'),L('Open Profile, choose Delete account and enter your password. Confirm only after saving anything you need elsewhere. The account, its imported material and its study data cannot be restored after deletion. Other accounts and original files are unaffected.','打开个人中心，点“删除账号”并输入当前密码。请先把需要的内容另存。确认后当前账号、导入的资料和学习数据将一并删除，无法撤销。其他账号和原始文件不受影响。')],
     [L('Copy AI prompt','复制 AI 提示词'),L('Select Ask AI to add missing explanations before copying the prompt if you want them. Original explanations are always kept. Check all generated content before importing.','在导入窗口，可先勾选“缺少解析时让 AI 补充”再复制提示词。已有解析会保留，缺少解析时显示“无”。请核对答案和解析后再导入。')],
     [L('Manage libraries','题库管理'),L('In Manage libraries, select a library name to see its contents. Before you delete a library, check its name, number and item count. This removes items unique to that library and their practice records. Shared items and other profiles are unaffected.','在“题库管理”中，点题库名查看内容。核对题库名称、编号和删除数量后再确认。只在这份题库中的题目及相关练习记录会一并删除。共用题目和其他账号的数据不受影响。')],
@@ -562,9 +567,15 @@ function find(initial=''){
     ['notebook','NotebookPen',L('Notebook','草稿本'),'草稿本 构思 我的构思 笔记 notes plan draft notebook','#notes'],
     ['wrapControl','WrapText',L('Word wrap','自动换行'),'自动换行 折行 word wrap lines','[data-act=wrap]'],
     ...(A.home.items.some(isTheory)?[['gradeControl','CheckCheck',L('Grading mode','判分方式'),'判分方式 批改 统一判分 即时判分 grade answers grading mode','#grading']]:[]),
+    ['appAbout','Info',L('About','关于软件'),'关于 版本 版权 about version'],
+    ['backupWizard','DatabaseBackup',L('Backup and restore','备份与恢复'),'备份 恢复 导出 数据迁移 还原 backup restore export transfer'],
+    ['quickTour','GraduationCap',L('Quick tour','使用引导'),'新手 引导 快速上手 tour onboarding'],
+    ['sendFeedback','MessageSquareText',L('Feedback','意见反馈'),'意见反馈 建议 问题 GitHub Issues feedback'],
+    ['releaseNotes','ListChecks',L('What’s new','本版更新'),'本版更新 更新日志 更新内容 新功能 changes changelog'],
+    ['updateCheck','RefreshCw',L('Check for updates','检查更新'),'检查更新 版本 更新 update version'],
     ['licenseInfo','Info',L('Software license','软件许可'),'软件许可 开源协议 版权 许可证 许可范围 license copyright apache 2.0'],
     ['roadLog','Layers3',L('Release history','版本路线'),'版本路线 全部版本 版本历史 更新日志 releases changelog'],
-    ['commitLog','Clock3',L('Commit history','全部提交'),'更新内容 本版更新 代码变更 提交记录 提交历史 commits changes updates'],
+    ['commitLog','Clock3',L('Commit history','全部提交'),'代码变更 提交记录 提交历史 commits changes'],
     ['help','CircleHelp',L('User guide','使用教程'),'使用教程 教程 帮助 快捷键 help guide shortcuts'],
     ['scratch','Terminal',L('Scratchpad','自由编程'),'自由编程 编辑器 scratchpad editor'],
     ['manageBanks','FolderOpen',L('Manage libraries','题库管理'),'管理题库 查看题库 删除题库 导入记录 我的题库 题库列表 manage libraries delete library question bank'],
@@ -679,9 +690,11 @@ async function go(page,id=null,resume=false,changeBank=null){
     else if(page==='stats')await stats();
     else dashboard();
     main.scrollTop=0;restorePosition(previous);
+    A.companion?.mark({page,id:id||''}).catch(()=>{});
   }finally{
     main.inert=false;main.removeAttribute('aria-busy');
     top.inert=false;A.leaving=false;
+    if(A.page==='home'&&A.home.signed)A.companion?.ready();
   }
 }
 A.go=go;A.refresh=()=>go(A.page,A.id,true);A.sequence=[];
@@ -849,10 +862,25 @@ $('#libraryFile').onchange=async e=>{
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.key.toLowerCase()==='k'&&A.home?.signed&&!A.leaving&&!main.inert&&!modal.open){e.preventDefault();find()}
 });
+A.companion=connectCompanion({
+  A,modal,root:main,actions,ic,esc,api,dialog:showDialog,toast,version:__STUDY_VERSION__,
+  personal:false,english:()=>A.lang==='en',catchUI,flush:saveWorkspace,
+  logo:()=>'<span class="csGlyph">'+ic('CodeXml',32)+'</span>',
+  start:()=>go('code','@scratch'),
+  history:async()=>{if(A.page!=='team')await go('team');if(A.page==='team')actions.roadLog()},
+  license:()=>showDialog(L('Software licenses','软件许可'),'<pre>'+esc(__PROJECT_NOTICE__)+'</pre>'),
+  resume:({page,id})=>{
+    const destination=navs().some(n=>n[0]===page)?page:'home';
+    const valid=['learn','code','theory','star','wrong'].includes(destination)&&(id==='@scratch'||A.home.items.some(item=>item.id===id));
+    return go(destination,valid?id:null);
+  }
+});
 async function boot(){
   A.home=await api('home');A.lang=A.home.prefs?.language||A.home.language||'en';
   repaint(true);
-  if(A.home.signed)await go('home');else showAuth();
+  if(A.home.signed){
+    await A.companion.enter();await go('home');A.companion.ready();
+  }else showAuth();
 }
 installMenu({icon:ic,english:()=>A.lang==='en',history:menuHistory,notify:toast,
  signed:()=>!!A.home?.signed&&!A.closing&&!A.leaving&&!A.removing,exam:()=>!!A.inPaper,

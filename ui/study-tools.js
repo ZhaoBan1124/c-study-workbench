@@ -1016,7 +1016,8 @@ export function confirmProfileExit({modal,open,en,icon,esc,name,switching,paused
 
 // Product stage and source branch are independent. Both labels are read-only.
 export function releaseStage(version){
-  return /-demo$/i.test(version)?{label:'Demo',icon:'Tag'}:{label:'Main',icon:'Tag'};
+  const rc=/-rc\.([1-9]\d*)$/i.exec(version);
+  return {label:rc?'RC '+rc[1]:/-demo$/i.test(version)?'Demo':'Main',icon:'Tag'};
 }
 
 // The same two controls appear above the preview and the full history.
