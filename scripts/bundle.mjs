@@ -15,6 +15,7 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "核对两种公开署名和同一 GitHub 隐私邮箱": "Verify both public names against the same GitHub no-reply identity",
   "同步 Windows 应用和安装程序的版本信息": "Align Windows application and installer versions",
   "完善离线资料的读取与显示": "Improve offline resource handling",
   "优化了一些内容": "Improve the interface",

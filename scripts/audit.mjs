@@ -134,7 +134,9 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true,maxBuffer:16*1024*1024});
 const list=(...args)=>git(...args).trimEnd().split('\n').filter(Boolean);
 const valid=(flag,rule)=>{if(!flag)throw Error('Source review failed. '+rule)};
-const identity=/^(?:ZhaoBan1124\t(?:[0-9]+\+)?ZhaoBan1124@users\.noreply\.github\.com|GitHub\tnoreply@github\.com)$/i;
+// The account may use its handle or its public display name. Both must
+// match the same GitHub-assigned numeric no-reply identity.
+const identity=/^(?:ZhaoBan(?:1124)?\t188008569\+ZhaoBan1124@users\.noreply\.github\.com|GitHub\tnoreply@github\.com)$/i;
 const reviewed=new Set();
 function inspect(bytes,file){
   if(images.has(file)){
