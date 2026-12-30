@@ -4,6 +4,7 @@ import {A,root,$,ic,act,esc,tool,actions,dialog,copyText,close} from './ui.js';
 
 import {curriculum} from '../engine/course-data.mjs';
 import {palettes} from './colors.mjs';
+import {requestPaint,cancelPaint} from './frame.js';
 
 
 const release=__STUDY_VERSION__;
@@ -19,7 +20,8 @@ const picker=()=>branchPicker(branch,ic,english);
 const rowList=limit=>commits(entries.slice(0,limit))||emptyBranch(branch,ic,english);
 const subject=c=>c.title;
 const milestones=[
- [release,'关闭确认与备份重试','关闭前可确认是否退出。取消保存备份后，可在当前窗口直接重试。','settings','打开设置'],
+ [release,'界面与题目来源','优化了一些内容，补齐中英文显示和题目来源入口。','theory','去练理论题'],
+ ['3.0.0','关闭确认与备份重试','关闭前可确认是否退出。取消保存备份后，可在当前窗口直接重试。','settings','打开设置'],
  ['3.0.0-rc.4','错题订正与章节进度','订正后回到原章节即可查看新答案。统计页同时保留每次作答的记录。','wrong','查看错题本'],
  ['3.0.0-rc.3','模考计分与未答记录','每题等权，交卷后可查看换算过程。未答题单独记录，不计入练习或错题。','exam','查看模考'],
  ['3.0.0-rc.2','离线练习与自选安装目录','打开内置题库和配套课程，或用自由编程试写一段 C 代码。安装时可自行选择目录。','code','去练编程题'],
@@ -48,7 +50,66 @@ const milestones=[
  ['2.2.1','高刷新率适配','平滑滚动支持自动跟随，应用内上限 320 Hz。','display','查看滚动设置'],
  ['2.2.0','离线安装','将 WebView2、.NET 和 C 编译器纳入离线安装包。','about','查看运行环境']
 ];
+const members=[['ZhaoBan','member-a.jpg','项目发起人','“背信弃义的人，不配期待重逢。”'],['Codex','member-b.png','AI 开发助手','“我能看懂你写的圣诞树，却猜不到她的下一行。”']];
+const photo=(name,src)=>`<img class="devPhoto" src="${src}" width="76" height="76" alt="${name} 的头像" ${name==='Codex'?'data-agent title="Codex · OpenAI"':''}>`;
 const stamp=entry=>`<time datetime="${esc(entry.stamp)}">${esc(entry.stamp.slice(0,10))}　${esc(entry.stamp.slice(11,16))}</time>`;
+function member([name,src,role,motto]){
+ const opens=name==='ZhaoBan';
+ return `<button type="button" class="devProfile" ${opens?'data-act="memberDetail" aria-haspopup="dialog"':'data-act="memberFeedback"'}>
+   ${photo(name,src)}<span class="bio"><span class="profileName">${esc(name)}</span>
+   <span class="profileRole">${esc(role)}</span><span class="profileMotto">${esc(motto)}</span></span>
+ </button>`;
+}
+actions.memberDetail=()=>{
+ dialog('开发者',`<div class="memberScene"><figure><img class="sceneArt" alt="" width="259" height="224" src="member-card.png">
+   <figcaption>马上考试了还有空来这里？</figcaption></figure></div>`,'memberView');
+};
+// One pass per explicit activation, including the loading and fading phases.
+actions.memberFeedback=async button=>{
+ if(!button.isConnected||button.hasAttribute('data-playing'))return;
+ button.setAttribute('data-playing','');
+ let sheet,canvas,job,finished=false;
+ const release=()=>{
+    if(finished)return;
+    finished=true;
+    cancelPaint(job);
+    document.removeEventListener('visibilitychange',release);
+    sheet?.close();
+    canvas?.remove();
+    button.removeAttribute('data-playing');
+ };
+ try{
+    const response=await fetch('member-frames.png',{signal:AbortSignal.timeout(5000)});
+    if(response.status!==200||!button.isConnected)return release();
+    sheet=await createImageBitmap(await response.blob());
+    const size=192,columns=15,frames=180,fps=60;
+    if(sheet.width!==columns*size||sheet.height!==frames/columns*size||!button.isConnected||document.hidden)return release();
+    canvas=document.createElement('canvas');
+    canvas.width=canvas.height=size;
+    canvas.className='memberMotion';
+    canvas.setAttribute('aria-hidden','true');
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return release();
+    button.append(canvas);
+    const fadeIn=140,playback=frames*1000/fps,fadeOut=200,end=fadeIn+playback+fadeOut;
+    let start,last=-1;
+    const present=now=>{
+       start??=now;
+       const time=now-start;
+       if(!button.isConnected||time>=end)return release();
+       const index=Math.min(frames-1,Math.floor(Math.max(0,time-fadeIn)*fps/1000));
+       if(index!==last){
+          ctx.clearRect(0,0,size,size);
+          ctx.drawImage(sheet,index%columns*size,Math.floor(index/columns)*size,size,size,0,0,size,size);
+          last=index;
+       }
+       canvas.style.opacity=Math.min(1,time/fadeIn,(end-time)/fadeOut);
+       job=requestPaint(present);
+    };
+    document.addEventListener('visibilitychange',release);
+    job=requestPaint(present);
+ }catch{release()}
+};
 function road(full=false){
  return `<ol class="roadList">${milestones.slice(0,full?milestones.length:3).map(([version,title,info,dest,label],i)=>`<li>
  <div class="row wrap"><b>v${version}</b><span>${title}</span>${!i?'<small class="currentTag">当前</small>':''}</div>
@@ -73,11 +134,8 @@ export function developers(){
  root.innerHTML=`<div class="scrollPage"><div class="devPage wide">
   <div class="devCrumb row">${ic('BookMarked',19)}${act('nav','C 语言复习','link','data-nav="home"')}<span>/</span><strong>开发者</strong><span class="repoTag">v${release}</span></div>
   <section class="devSection devPanel">
-   <div class="row spread devBand"><h1 class="devSub">${ic('UsersRound',17)} 项目成员</h1></div>
-   <div class="projectPeople">
-    <div><span>${ic('UserRound',26)}</span><div><b>ZhaoBan</b><small>项目发起人</small></div></div>
-    <div><span>${ic('CodeXml',26)}</span><div><b>Codex</b><small>AI 开发助手</small></div></div>
-   </div>
+   <div class="row spread devBand"><h1 class="devSub">${ic('UsersRound',17)} 项目成员 <span>${members.length}</span></h1></div>
+   <div class="peopleGrid">${members.map(member).join('')}</div>
   </section>
   <section class="devPanels">
    <article class="devPanel">
@@ -94,7 +152,7 @@ export function developers(){
      ${act('devChanges','全部提交'+ic('ArrowRight',14),'allCommits link','aria-haspopup="dialog"')}
    </article>
   </section>
-  <p class="devCopyright"><span class="holder">© 2026 ZhaoBan · C Study Workbench</span><span>${act('appAbout','关于软件','link')} · ${act('licenseInfo','Apache-2.0','link')} · 仅限自有软件。题库、课程和第三方资源保留原有权利。</span></p>
+  <p class="devCopyright"><span class="holder">© 2026 ZhaoBan · C Study Workbench</span><span>${act('appAbout','关于软件','link')} · ${act('licenseInfo','Apache-2.0','link')} · 仅限自有软件。题库、课程、头像与第三方素材保留原有权利。</span></p>
  </div></div>`;
 }
 actions.devOpen=el=>{

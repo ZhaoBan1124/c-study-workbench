@@ -1,4 +1,4 @@
-import {track} from './ui.js';
+import {track,sourceLink} from './ui.js';
 import {matchScore,queryParts,bestMatches} from './study-tools.js';
 import {bindText,forgetEdits} from './editing.js';
 import {assumption} from './assumptions.mjs';
@@ -321,7 +321,7 @@ actions.theoryNote=async()=>{
  el.focus({preventScroll:true});
 };
 actions.source=()=>{
- const q=current();dialog('题目来源',`<div class="about"><h3>${esc(q.source)}</h3><p>原题号　${esc(q.no)}　·　原题分值 ${wording.points(q.points)}</p><p>作者　${esc(q.author)}</p><p>${sourceNote(q)}</p><p>复习解析在本地使用，练习记录只写入本机。</p></div><div class="dialogFoot">${act('close','确定','btn primary')}</div>`)
+ const q=current();dialog('题目来源',`<div class="about"><h3>${esc(q.source)}</h3><p>原题号　${esc(q.no)}　·　原题分值 ${wording.points(q.points)}</p><p>作者　${esc(q.author)}</p><p>${sourceNote(q)}</p><p>复习解析在本地使用，练习记录只写入本机。</p></div><div class="dialogFoot">${sourceLink(q)?act('copySource','复制题集链接','btn','data-id="'+esc(q.id)+'"'):''}${act('close','确定','btn primary')}</div>`)
 };
 actions.restart=()=>{close();reset(session.group,session.type,session.scope,session.random);session.fresh=true;stash();paint();toast('已重开本轮练习，历史记录保留')};
 function regroup(g=session.group,t=session.type,r=session.random){reset(g,t,session.scope,r);stash();paint()}
