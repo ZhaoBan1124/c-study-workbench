@@ -15,6 +15,13 @@ const put=(name,bytes)=>{
 // Include only recognized public subjects. A local build must never add
 // personal branch names, remotes, unreviewed messages, paths or author data.
 const translations=new Map(Object.entries({
+  "同步 Windows 应用和安装程序的版本信息": "Align Windows application and installer versions",
+  "完善离线资料的读取与显示": "Improve offline resource handling",
+  "优化了一些内容": "Improve the interface",
+  "完善中英文界面与离线使用检查": "Extend offline checks for both languages",
+  "完善程序文件核验和构建检查": "Improve file and build verification",
+  "更新 Windows 发布流程的版本核对": "Update Windows release version checks",
+  "准备 C Study Workbench v3.0.1": "Prepare C Study Workbench v3.0.1",
   "更新 Windows 主程序和安装程序的正式版本信息": "Update Windows application and installer versions for the stable release",
   "首次使用正式便携版时保留原账号和学习记录": "Keep existing profiles and study records on the first stable portable launch",
   "更新中英文版本记录、退出提示和备份说明": "Update bilingual release notes, exit and backup guidance",
@@ -148,9 +155,9 @@ function publicChanges(){
   const current=git('branch','--show-current').trim();
   for(const name of ['main','test']){
     // Freeze the stable timeline at the reviewed tree. The test tab retains
-    // the history through the final RC, independent of subsequent branch moves.
-    const cutoff='bae2d08b1a413c4fb33ceb7ec5dd8e03e9c727dc';
-    const stable=settings.version==='3.0.0'&&git('rev-list','HEAD').split('\n').includes(cutoff);
+    // the snapshot prior to this maintenance release, independent of subsequent branch moves.
+    const cutoff='a1668b4fdb838de20e4f5fe93252097fbe679f8b';
+    const stable=settings.version==='3.0.1'&&git('rev-list','HEAD').split('\n').includes(cutoff);
     const ref=stable?(name==='main'?'HEAD':cutoff):
       current===name||!current&&process.env.GITHUB_REF==='refs/heads/'+name?'HEAD':
       ['refs/heads/'+name,'refs/remotes/origin/'+name].find(x=>refs.has(x));
@@ -188,7 +195,30 @@ const language=englishPlugin({
   'lessons.mjs':fromMap('lessons',en.lessons),
   'course-paths.mjs':fromMap('plans',en.plans)
 },labels);
-const define={__STUDY_VERSION__:JSON.stringify(settings.version),__REVIEW_LOG__:JSON.stringify(publicChanges()),
+function sourceEntries(){
+  const rows=Object.create(null);
+  for(const file of ['theory','problems']){
+    const text=readFileSync('engine/'+file+'.json','utf8'),bank=JSON.parse(text);
+    const lines=text.split(/\r?\n/),starts=[];
+    lines.forEach((l,i)=>{if(l==='  {')starts.push(i)});
+    if(starts.length!==bank.length)throw Error('Review the library line index.');
+    bank.forEach((q,i)=>{
+      const start=starts[i],end=starts[i+1]??lines.length;
+      if(!lines.slice(start,end).includes('    "id": '+JSON.stringify(q.id)+','))throw Error('Invalid library ID locator');
+      const entry=rows[q.id]=[file,start+1];
+      if(q.testSources?.length){
+        entry.push({});
+        for(const t of q.testSources){
+          const j=lines.slice(start,end).findIndex(l=>l.trim()==='"lab": '+t.lab+',');
+          if(j<0)throw Error('Missing exercise group locator');
+          entry[2][t.lab]=start+j+1;
+        }
+      }
+    });
+  }
+  return rows;
+}
+const define={__SOURCE_LINES__:JSON.stringify(sourceEntries()),__STUDY_VERSION__:JSON.stringify(settings.version),__REVIEW_LOG__:JSON.stringify(publicChanges()),
  __PROJECT_NOTICE__:JSON.stringify(['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md'].map(name=>readFileSync(name,'utf8')).join('\n\n'))};
 const base={define,entryPoints:['ui/main.js'],bundle:true,platform:'browser',format:'iife',target:'edge110',
  treeShaking:true,minify:true,legalComments:'inline',charset:'utf8',sourcemap:false,write:false,metafile:true};
@@ -202,10 +232,13 @@ put('english.html',html.replace('lang="zh-CN"','lang="en"').replace('C 语言复
  .replace('正在读取本地题库…','Loading your offline library…').replace('src="app.js"','src="english.js"'));
 put('style.css',['style','learn','navigation','locale','release-tools','workbench'].map(n=>readFileSync('ui/'+n+'.css','utf8')).join('\n'));
 put('mark.svg',readFileSync('ui/mark.svg'));
+for(const asset of ['member-a.jpg','member-b.png','member-card.png','member-frames.png']){
+  put(asset,readFileSync('ui/'+asset));
+}
 put('mono.woff2',readFileSync('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'));
 const libraries=new Set(['node_modules/@fontsource-variable/jetbrains-mono']);
 for(const k of new Set([...Object.keys(result.metafile.inputs),...Object.keys(translated.metafile.inputs)])){
-  if(['engine/course-data.mjs','engine/exam-pool.mjs'].includes(k)||k.startsWith('ui/')||k==='<define:__REVIEW_LOG__>'||k==='<define:__STUDY_VERSION__>')continue;
+  if(['engine/course-data.mjs','engine/exam-pool.mjs'].includes(k)||k.startsWith('ui/')||k==='<define:__SOURCE_LINES__>'||k==='<define:__REVIEW_LOG__>'||k==='<define:__STUDY_VERSION__>')continue;
   if(!k.startsWith('node_modules/'))throw Error('Unexpected module');
   const pieces=k.split('/');
   libraries.add(pieces.slice(0,pieces[1].startsWith('@')?3:2).join('/'));

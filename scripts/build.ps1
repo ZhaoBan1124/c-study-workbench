@@ -8,7 +8,7 @@ $Root = (Get-Item -LiteralPath $PSScriptRoot).Parent.FullName
 Set-Location -LiteralPath $Root
 if (-not $IsWindows -or -not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 is required.' }
 $version = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
-if ($version -cne '3.0.0') { throw 'Expected the reviewed stable version.' }
+if ($version -cne '3.0.1') { throw 'Expected the reviewed stable version.' }
 if (!(Select-String -LiteralPath 'engine/companion.mjs' -SimpleMatch "releaseVersion='$version'")){throw 'Check the release version.'}
 $Build = Join-Path $Root 'build'
 $App = Join-Path $Build 'payload'
@@ -87,7 +87,7 @@ foreach ($name in @('library','store','server','judge','compiler','runner','comp
 foreach ($name in @('problems.json','theory.json')) {
     Copy-Checked "engine/$name" (Join-Path $App "engine/$name")
 }
-foreach ($name in @('app.js','index.html','style.css','english.js','english.html','mark.svg','mono.woff2')) {
+foreach ($name in @('app.js','index.html','style.css','english.js','english.html','mark.svg','mono.woff2','member-a.jpg','member-b.png','member-card.png','member-frames.png')) {
     Copy-Checked "web/$name" (Join-Path $App "web/$name")
 }
 # Keep the three project documents separate from unmodified upstream licensing

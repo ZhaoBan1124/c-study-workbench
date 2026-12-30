@@ -7,11 +7,18 @@ const root=join(base,'payload');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const inputs=JSON.parse(readFileSync('scripts/runtime-pins.json','utf8'));
 const bin='node_modules/@yowasp/clang/';
+const reviewedImages={
+  "web/member-a.jpg": "5363edca96d4abcd82cbc828764b908a43d8b0a4b5149b1db8eee8f1afe92651",
+  "web/member-b.png": "b45359d98553406d60c45e699cbe80de6fe733d51661a317ca37b41632b58823",
+  "web/member-card.png": "c473cfc2867137b37e8a432646c29e185f225ea8fa2e358ee522769764dcad4b",
+  "web/member-frames.png": "4e8fbb0022baa3741fb55e5e732a00a151aeaa8b09e74754391e8f48db37b3f7"
+};
 const expected=[
   'CStudyWorkbench.exe','CStudyWorkbench.exe.config','node.exe',
   'WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
   ...['library','store','server','judge','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition'].map(name=>'engine/'+name+'.mjs'),
   'engine/theory.json','engine/problems.json','web/app.js','web/english.js','web/style.css','web/index.html','web/english.html','web/mono.woff2','web/mark.svg',
+  'web/member-a.jpg','web/member-b.png','web/member-card.png','web/member-frames.png',
   'notices/frontend.txt','notices/WebView2-License.txt','notices/WebView2-Notice.txt',
   'LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','CONTENT_NOTICE.md',
   ...['llvm.txt','node.txt','yowasp.txt','yowasp-runtime.txt','toolchain.txt'].map(name=>'notices/'+name),
@@ -44,6 +51,7 @@ const hashes=expected.map(name=>{
   const bytes=readFileSync(join(root,name));
   const digest=sha(bytes);
   if(!bytes.length||!name.match(/^[\w@./-]+$/))throw Error('Invalid file');
+  if(Object.hasOwn(reviewedImages,name)&&reviewedImages[name]!==digest)throw Error('Unreviewed image data');
   if(name==='node.exe'&&inputs[name].sha256!==digest)throw Error('Node mismatch');
   if(name.startsWith('notices/')&&inputs[name.slice(8)]?.sha256&&inputs[name.slice(8)].sha256!==digest)throw Error('License mismatch');
   if(name.startsWith('engine/')||name.startsWith('web/')||name.startsWith(bin+'gen/')){

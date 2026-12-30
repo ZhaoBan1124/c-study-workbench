@@ -90,6 +90,10 @@ const files=[
   "ui/login.js",
   "ui/main.js",
   "ui/mark.svg",
+  "ui/member-a.jpg",
+  "ui/member-b.png",
+  "ui/member-card.png",
+  "ui/member-frames.png",
   "ui/motion.js",
   "ui/navigation.css",
   "ui/paper.js",
@@ -107,6 +111,12 @@ const files=[
   "ui/workbench.css",
   "ui/workbook.js"
 ];
+const images=new Map(Object.entries({
+  "ui/member-a.jpg": "5363edca96d4abcd82cbc828764b908a43d8b0a4b5149b1db8eee8f1afe92651",
+  "ui/member-b.png": "b45359d98553406d60c45e699cbe80de6fe733d51661a317ca37b41632b58823",
+  "ui/member-card.png": "c473cfc2867137b37e8a432646c29e185f225ea8fa2e358ee522769764dcad4b",
+  "ui/member-frames.png": "4e8fbb0022baa3741fb55e5e732a00a151aeaa8b09e74754391e8f48db37b3f7"
+}));
 const course=new Map(Object.entries({
   "engine/theory.json": "630942b178872da1a1c047a53284a7e80e35f8e472c653403c945c4f1f5c2f98",
   "engine/problems.json": "88a3f725d68983d2ec9d8ba2b8051bdbb21fd750fe7803e478738fdcb4bb5d09",
@@ -127,6 +137,10 @@ const valid=(flag,rule)=>{if(!flag)throw Error('Source review failed. '+rule)};
 const identity=/^(?:ZhaoBan1124\t(?:[0-9]+\+)?ZhaoBan1124@users\.noreply\.github\.com|GitHub\tnoreply@github\.com)$/i;
 const reviewed=new Set();
 function inspect(bytes,file){
+  if(images.has(file)){
+    valid(bytes.length<=4*1024*1024&&digest(bytes)===images.get(file),'An image needs explicit review.');
+    return;
+  }
   const value=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
   valid(bytes.length>0&&bytes.length<(course.has(file)?512000:160000)&&!value.includes('\0'),'Unexpected file size or encoding.');
   valid(!/(?:file:\/\/\/|[a-z]:[\\/]+users[\\/]|\/home\/[^\s/]+\/|\/Users\/[^\s/]+\/|ssh-rsa\s+AAAA|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i.test(value),'A local path or private key was found.');
@@ -144,9 +158,10 @@ function tree(rev){
     valid(m&&files.includes(m[2]),'Unexpected file, mode or link.');
     const [,hash,file]=m;
     names.push(file);
-    if(!reviewed.has(hash)){
-      const blob=execFileSync('git',['cat-file','blob',hash],{stdio:['ignore','pipe','pipe'],windowsHide:true});
-      inspect(blob,file);reviewed.add(hash);
+    const key=file+'@'+hash;
+    if(!reviewed.has(key)){
+      const blob=execFileSync('git',['cat-file','blob',hash],{maxBuffer:4*1024*1024,stdio:['ignore','pipe','pipe'],windowsHide:true});
+      inspect(blob,file);reviewed.add(key);
     }
     if(!rev){
       const info=lstatSync(file);
@@ -194,7 +209,7 @@ const actions=[...workflow.matchAll(/^\s*(?:-\s*)?uses:\s+([^\s]+)\s*/gm)].map(m
 valid(actions.length===6&&actions.every(s=>/^(actions\/(?:checkout|setup-node|upload-artifact|download-artifact|attest)|sigstore\/cosign-installer)@[0-9a-f]{40}$/.test(s)),'Unexpected action or mutable action pin.');
 valid(!/pull_request_target|workflow_run|self-hosted|actions\/cache|secrets\./.test(workflow),'Unexpected trigger, cache or credential.');
 valid(workflow.includes('branches: [test, main]')&&workflow.includes('--latest --title')&&workflow.includes('persist-credentials: false')&&
-  workflow.includes("github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0' && github.ref == 'refs/heads/main'")&&
+  workflow.includes("github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.1' && github.ref == 'refs/heads/main'")&&
   workflow.includes('run-id: ${{ inputs.candidate }}')&&workflow.includes('echo "$REVIEW_DIGEST  SHA256SUMS.txt" | sha256sum --check --strict')&&
   workflow.includes('--source-ref refs/heads/main --source-digest "$GITHUB_SHA"')&&!workflow.includes('--prerelease'),
   'Stable releases require a verified candidate, explicit approval and main.');
@@ -204,7 +219,7 @@ const fixed=[...theory,...programs];
 valid(theory.length===319&&programs.length===114&&new Set(fixed.map(q=>q.id)).size===433,'Unexpected number of questions.');
 valid(fixed.every(q=>q.author&&q.explanation&&!q.url&&!q.imported&&!q.batch&&!q.portable&&!q.id.startsWith('u-')),'Only built-in questions are permitted.');
 valid(programs.reduce((sum,q)=>sum+q.samples.length+q.tests.length,0)===967,'Check the test inventory.');
-valid(lock.version==='3.0.0'&&lock.version===lock.packages[''].version&&lock.version===JSON.parse(readFileSync('package.json')).version,'Expected synchronized release versions.');
+valid(lock.version==='3.0.1'&&lock.version===lock.packages[''].version&&lock.version===JSON.parse(readFileSync('package.json')).version,'Expected synchronized release versions.');
 valid(readFileSync('engine/companion.mjs','utf8').includes("releaseVersion='"+lock.version+"'"),'Mismatch between update checks and package version.');
 const manifest=files.map(file=>createHash('sha256').update(readFileSync(file)).digest('hex')+'  '+file);
 console.log('Reviewed '+files.length+' files and '+commits.length+' commits.');
