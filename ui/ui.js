@@ -189,6 +189,19 @@ export function close(){
  }
  modal.close();
 }
+// Links target versioned public entries. Personal assignments and imports
+// are never added to the built-in link index or sent to an external service.
+const sourceEntries=__SOURCE_LINES__;
+export function sourceLink(q,source=q){
+ if(!q||q.imported||q.scratch||!Object.hasOwn(sourceEntries,q.id))return '';
+ const row=sourceEntries[q.id];
+ const line=source?.lab&&row[2]?.[source.lab]||row[1];
+ return 'https://github.com/ZhaoBan1124/c-study-workbench/blob/v'+__STUDY_VERSION__+'/engine/'+row[0]+'.json#L'+line;
+}
+actions.copySource=button=>{
+ const href=sourceLink(A.byId.get(button.dataset.id));
+ if(href)return copyText(href);
+};
 export async function copyText(s){
  try{await navigator.clipboard.writeText(s);toast('已复制到剪贴板')}
  catch{dialog('复制内容','<textarea readonly class="copyFallback">'+esc(s)+'</textarea>');$('.copyFallback').select()}

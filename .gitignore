@@ -30,7 +30,7 @@
 !/NOTICE
 !/THIRD_PARTY_NOTICES.md
 !/ui/*.mjs
-# Reviewed course resources only. No additional JSON, images or local data.
+# Reviewed course resources only. No local data.
 !/engine/problems.json
 !/engine/theory.json
 !/ui/en-chapters.json
@@ -42,3 +42,9 @@
 !/ui/en-theory.json
 !/ui/mark.svg
 !/CONTENT_NOTICE.md
+
+# Individually reviewed media, also pinned by digest in the build.
+!/ui/member-a.jpg
+!/ui/member-b.png
+!/ui/member-card.png
+!/ui/member-frames.png

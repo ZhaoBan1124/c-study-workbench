@@ -139,7 +139,8 @@ export function connectCompanion(ctx){
  }
  function news(){
     body(t('本版更新','What’s new'),section(product()+' · v'+version,'Tag',
-      t('离线学习 72 课，练习 433 道题，也可以在自由编程中运行自己的 C 程序。','Study 72 lessons and 433 exercises offline, or run your own C programs in the scratchpad.'))+
+      t('优化了一些内容，改进了中英文界面。','This update improves the interface in both languages.'))+
+      section(t('题目来源','Question sources'),'BookOpen',t('在内置理论题的来源窗口或编程题的题目描述下方，可以复制公开题库中对应条目的链接。','Copy a link to the public library from the source dialog of a built-in theory question or below a programming exercise.'))+
       section(t('退出前确认','Confirm before exiting'),'Power',t('点击窗口 × 或按 Alt+F4 时可取消退出。在设置中可以为当前账号重新开启提示。','Cancel closing the app after pressing × or Alt+F4. You can turn the prompt back on in Settings for this profile.'))+
       section(t('重试保存备份','Retry a backup'),'DatabaseBackup',t('取消选择保存位置后，可在当前导出窗口直接重试。关闭导出窗口后需要重新输入备份密码。','If you cancel the file picker, retry in the same export window. Closing that window clears both password fields.'))+
       section(t('按题看进度','Progress by question'),'ListChecks',t('章节页按每题最近一次判分显示结果，尚未提交的答案保留原样。','The chapter shows the most recent grade for each question. Work you have not submitted stays as you left it.'))+

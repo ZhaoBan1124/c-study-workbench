@@ -464,7 +464,6 @@
   "AI 开发助手": "AI development assistant",
   "{1} 项目进度": "{1} Project progress",
   "{1} 提交记录": "{1} Commits",
-  "{1} · {2} · 仅限自有软件。题库、课程和第三方资源保留原有权利。": "{1} · {2} · Original software only. Course materials, questions and third-party assets retain their own rights.",
   "版本路线": "Release history",
   "代码变更": "Changes",
   "次提交": "commits",
@@ -1458,5 +1457,16 @@
   "点击窗口关闭按钮或按 Alt+F4 时询问。仅对当前账号生效。": "Ask before closing the window with × or Alt+F4. Applies only to this profile.",
   "打开设置": "Open settings",
   "关闭确认与备份重试": "Exit confirmation and backup retries",
-  "关闭前可确认是否退出。取消保存备份后，可在当前窗口直接重试。": "Confirm before closing the app. If you cancel saving a backup, retry from the same window."
+  "关闭前可确认是否退出。取消保存备份后，可在当前窗口直接重试。": "Confirm before closing the app. If you cancel saving a backup, retry from the same window.",
+  "{1} 的头像": "{1} avatar",
+  "“背信弃义的人，不配期待重逢。”": "“Those who betray others have no right to expect a reunion.”",
+  "“我能看懂你写的圣诞树，却猜不到她的下一行。”": "“I can read the code behind your Christmas tree, but I can’t guess her next line.”",
+  "马上考试了还有空来这里？": "Exams are almost here. What are you doing here?",
+  "{1} · {2} · 仅限自有软件。题库、课程、头像与第三方素材保留原有权利。": "{1} · {2} · Original software only. Questions, lessons, avatars and third-party assets retain their own terms.",
+  "界面与题目来源": "Interface and source links",
+  "优化了一些内容，补齐中英文显示和题目来源入口。": "Improved Chinese and English labels and restored source links for exercises.",
+  "去练理论题": "Practise theory",
+  "复制题集链接": "Copy set link",
+  "复制题目来源链接 {1}": "Copy problem link {1}",
+  "复制题目来源链接": "Copy problem link"
 }

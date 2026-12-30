@@ -11,7 +11,7 @@ import {indentUnit} from '@codemirror/language';
 import {indentWithTab,isolateHistory} from '@codemirror/commands';
 import {cpp} from '@codemirror/lang-cpp';
 import {oneDark} from '@codemirror/theme-one-dark';
-import {A,dismissRail,$,$$,ic,act,esc,tool,actions,inputs,root,modal,dialog,close,choose,pref,api,toast,sync,drawNav,bar,empty,listTitle,span,status,stateIcon,badge,rich,highlight,favBtn,updateProgress,catchUI,dateStr,dur,timeStr,copyText,verdicts,english} from './ui.js';
+import {A,sourceLink,dismissRail,$,$$,ic,act,esc,tool,actions,inputs,root,modal,dialog,close,choose,pref,api,toast,sync,drawNav,bar,empty,listTitle,span,status,stateIcon,badge,rich,highlight,favBtn,updateProgress,catchUI,dateStr,dur,timeStr,copyText,verdicts,english} from './ui.js';
 import {history,historyFor,summary} from './reports.js';
 import {guide,withDiagnostics} from './hints.mjs';
 import {resetTool} from './ui.js';
@@ -297,7 +297,7 @@ function sourceArea(){
    <div><b>出题信息</b><span>${esc(currentSource().author)}</span></div>
    <div><b>题目集</b><span>${esc(currentSource().source)}</span></div></div>
    <p class="disclaimer">题面按课程页面整理。自编数据仅供本地测试，不是 PTA 官方测试数据。${q.strictEnd?'请严格保留题目要求的行尾空格或换行。':'内部空格和换行按题面比较，允许末尾相差一个换行。'}</p>
-`;
+   ${sourceLink(q,currentSource())?`<button type="button" class="fine row originalLink" data-act="copyCodeOrigin" data-id="${esc(q.id)}">复制题目来源链接 ${ic('Copy',14)}</button>`:''}`;
  }
  el.scrollTop=0;
 }
@@ -453,6 +453,11 @@ actions.clearInput=()=>replaceText($('#stdin'),'');
 actions.sourceTab=el=>{if(note&&section==='notebook')saveNotebook().catch(catchUI);clearTimeout(checkingTimer);clearTimeout(hintTimer);section=el.dataset.tab;sourceArea()};
 actions.copyRef=()=>copyText(q.reference);
 actions.copyCode=()=>copyText(getSource());
+actions.copyCodeOrigin=button=>{
+ if(button.dataset.id!==q?.id)return;
+ const href=sourceLink(q,currentSource());
+ if(href)return copyText(href);
+};
 actions.expandEditor=()=>{
  if(!editor||!$('#codingApp'))return;
  expanded=!expanded;$('#codingApp').classList.toggle('editorMax',expanded);const el=$('#expandEditor');el.innerHTML=ic(expanded?'Minimize2':'Maximize2');editor.requestMeasure()

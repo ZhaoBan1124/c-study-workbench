@@ -16,7 +16,9 @@ const base=path.dirname(fileURLToPath(import.meta.url)),web=path.join(base,'../w
 const bank=['theory','problems'].flatMap(name=>JSON.parse(fs.readFileSync(path.join(base,name+'.json'),'utf8')));
 if(bank.length!==433||new Set(bank.map(q=>q.id)).size!==433)throw Error('The built-in library is incomplete.');
 const kind='suite';
-const allowed=new Map([['','text/html; charset=utf-8'],['index.html','text/html; charset=utf-8'],['app.js','text/javascript; charset=utf-8'],['english.js','text/javascript; charset=utf-8'],['style.css','text/css; charset=utf-8'],['mark.svg','image/svg+xml'],['mono.woff2','font/woff2']]);
+const allowed=new Map([['','text/html; charset=utf-8'],['index.html','text/html; charset=utf-8'],['app.js','text/javascript; charset=utf-8'],['english.js','text/javascript; charset=utf-8'],['style.css','text/css; charset=utf-8'],['mark.svg','image/svg+xml'],['mono.woff2','font/woff2'],
+  ['member-a.jpg','image/jpeg'],['member-b.png','image/png'],
+  ['member-card.png','image/png'],['member-frames.png','image/png']]);
 
 export async function start(folder,language='en'){
  const dataDir=path.resolve(folder);

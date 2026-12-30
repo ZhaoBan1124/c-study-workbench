@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish the approved v3.0.0 packages from main as Latest'
+        description: 'Publish the approved v3.0.1 packages from main as Latest'
         type: boolean
         default: false
         required: true
@@ -50,7 +50,7 @@ jobs:
           node scripts/audit.mjs
           if ($LASTEXITCODE) { throw 'Source validation failed.' }
           $v = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
-          if ($v -cne '3.0.0') { throw 'Expected the reviewed stable version.' }
+          if ($v -cne '3.0.1') { throw 'Expected the reviewed stable version.' }
           "version=$v" >> $env:GITHUB_OUTPUT
       - name: Restore locked dependencies without lifecycle scripts
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -67,10 +67,10 @@ jobs:
         shell: pwsh
         run: ./tests/desktop.ps1
       - name: Retain the exact packages for desktop acceptance
-        if: github.event_name == 'push' && github.ref == 'refs/heads/test' && steps.version.outputs.version == '3.0.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test' && steps.version.outputs.version == '3.0.1'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Windows-v3.0.0-x64
+          name: Windows-v3.0.1-x64
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -82,7 +82,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.0' && github.ref == 'refs/heads/main' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.1' && github.ref == 'refs/heads/main' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -101,7 +101,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$VERSION" = "3.0.0"
+          test "$VERSION" = "3.0.1"
           [[ "$REVIEW_RUN" =~ ^[1-9][0-9]{0,18}$ ]]
           [[ "$REVIEW_DIGEST" =~ ^[0-9a-f]{64}$ ]]
           repo="repos/$GITHUB_REPOSITORY"
@@ -126,7 +126,7 @@ jobs:
         if: steps.gate.outputs.publish == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: Windows-v3.0.0-x64
+          name: Windows-v3.0.1-x64
           path: release
           github-token: ${{ github.token }}
           run-id: ${{ inputs.candidate }}
@@ -139,7 +139,7 @@ jobs:
           test -z "$(find . -type l -print -quit)"
           echo "$REVIEW_DIGEST  SHA256SUMS.txt" | sha256sum --check --strict
           test "$(wc -l < SHA256SUMS.txt)" -eq 3
-          test "$(wc -l < APP-SHA256SUMS.txt)" -eq 47
+          test "$(wc -l < APP-SHA256SUMS.txt)" -eq 51
           base="C-Study-Workbench-v$VERSION"
           for f in "$base-Setup-x64.exe" "$base-Windows-x64.zip" APP-SHA256SUMS.txt; do
             test -f "$f"
@@ -198,15 +198,13 @@ jobs:
 
           ## 简体中文
           - 推荐下载 **[离线安装包](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Setup-x64.exe)**。也可下载 **[便携 ZIP](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Windows-x64.zip)**，完整解压后运行 CStudyWorkbench.exe。
-          - 离线学习 72 课，练习 319 道理论题和 114 道编程及函数题。支持自由编程、模拟考试、题库管理和中英文界面。
-          - 正常关闭旧版，选择原安装位置并勾选“保留全部账号和数据”。换目录时可复制资料。便携版首次升级会保留原目录，复制已有资料后请重新登录。
-          - 关闭程序前可确认退出，提示开关按账号保存。在系统保存框中取消备份后，可直接重试。
+          - 优化了一些内容，修复了部分中英文界面及离线资源显示问题。
+          - 升级前关闭程序，选择原安装位置，保持“保留全部账号和数据”勾选。
 
           ## English
           - Download the **[offline installer](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Setup-x64.exe)** or extract the **[portable ZIP](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Windows-x64.zip)** in full. The ZIP requires .NET Framework 4.8 and WebView2.
-          - Study 72 lessons, 319 theory questions and 114 programming exercises offline. Use the scratchpad, timed mock exams and your own libraries in Chinese or English.
-          - Close the old app before upgrading. Keep all accounts and data selected or copy your profiles when moving. The portable version copies earlier profiles on first use. Sign in again after migration.
-          - Set exit confirmation per profile and retry a backup after cancelling in the file picker.
+          - Improved Chinese and English interface details and fixed issues with offline resources.
+          - Close the app before upgrading, select its existing location and leave **Keep all accounts and data** selected.
 
           [使用与校验 / Guide](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/README.md) · [资料署名 / Materials](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/CONTENT_NOTICE.md)"
           gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isPrerelease,isDraft,assets \

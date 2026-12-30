@@ -730,7 +730,12 @@ dialog.webLookup{width:min(445px,94vw);border-radius:16px;padding:0;border:1px s
 .devSection .bio{min-width:0;display:grid;gap:2px;justify-items:start}
 .devSection .bio .profileName{font:670 21px/1.18 "Segoe UI",var(--mainfont);letter-spacing:-.025em}
 .devSection .profileRole{color:var(--sub);font-size:13px;line-height:1.42}
+.devSection .profileMotto{font-size:13.5px;line-height:1.52;color:var(--sub);margin:3px 0 0;overflow-wrap:anywhere;text-wrap:balance;font-weight:450}
 .devSection .devProfile:is(:hover,:focus-visible) .profileName{color:var(--on)}
+.devSection .devProfile[data-act=memberFeedback]{--slot:80px;padding-inline-end:calc(14px + var(--slot))}
+.devSection .memberMotion{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:var(--slot);height:var(--slot);pointer-events:none;opacity:0}
+@media(max-width:1020px){.devSection .devProfile[data-act=memberFeedback]{--slot:66px}}
+@media(max-width:720px){.devSection .devProfile[data-act=memberFeedback]{--slot:clamp(45px,15vw,72px)}}
 #modal.memberView{width:min(880px,92vw);max-width:96vw;max-height:91dvh;border-radius:17px;overflow:hidden;padding:0;background:var(--paper);color:var(--ink);box-shadow:0 24px 90px #0c20442b}
 #modal.memberView::backdrop{background:rgba(15,27,53,.37);backdrop-filter:blur(2.5px)}
 .memberView .memberScene{height:min(570px,78dvh);position:relative;display:grid;place-items:center;background:radial-gradient(ellipse 49% 65% at 50% 43%,color-mix(in srgb,#5dd7f0 10%,transparent),transparent);padding:44px 20px 34px}
@@ -742,6 +747,7 @@ dialog.webLookup{width:min(445px,94vw);border-radius:16px;padding:0;border:1px s
 .memberScene figure{width:100%;min-width:0;display:grid;justify-items:center;gap:clamp(10px,2.2dvh,20px);margin:0;text-align:center}
 .memberScene img{display:block;width:min(430px,78vw,57dvh);height:auto;max-width:100%;object-fit:contain}
 .memberScene figcaption{font-size:clamp(23px,3vw,42px);line-height:1.46;font-weight:650;letter-spacing:.01em;text-wrap:balance;max-width:min(100%,740px)}
+@media(max-width:1020px){.devSection .devProfile{padding-inline:20px;gap:13px}.devSection .bio .profileName{font-size:19px}.devSection .profileMotto{font-size:13px}}
 @media(max-width:720px){
  .devSection .peopleGrid{grid-template-columns:1fr;gap:6px;padding:9px 0}
  .devSection .devProfile{padding:10px 21px;min-height:90px;display:flex;align-items:center;flex-direction:row;text-align:left;gap:14px}
