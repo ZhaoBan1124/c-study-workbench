@@ -39,12 +39,40 @@ async function run(lang){
   assert.deepEqual(await b.allTextContents(),['test','main']);
   assert.equal(await b.last().getAttribute('aria-pressed'),'true');
   assert.equal((await item('.releaseStage').innerText()).trim(),'Main');
+  assert.match(await item('#roadPreview').innerText(),/v3\.0\.1\s/);
   assert.match(await item('#roadPreview').innerText(),/v3\.0\.0\s/);
   assert.match(await item('#roadPreview').innerText(),/v3\.0\.0-rc\.4/);
   assert.match(await item('#roadPreview').innerText(),lang==='zh'?/关闭确认与备份重试/:/Exit confirmation and backup retries/);
   assert.match(await item('.projectNumbers').innerText(),/72[\s\S]*319[\s\S]*114/);
+  const people=page.locator('.devSection .devProfile');
+  assert.equal(await people.count(),2);
+  await people.evaluateAll(nodes=>Promise.all(nodes.map(n=>n.querySelector('img').decode())));
+  assert.deepEqual(await people.evaluateAll(nodes=>nodes.map(n=>n.querySelector('img').naturalWidth)),[322,256]);
+  const captions=await people.locator('.profileMotto').allTextContents();
+  assert(captions.every(v=>/^“.*”$/.test(v)));
+  assert.equal(captions.filter(v=>/\p{Script=Han}/u.test(v)).length,lang==='en'?0:2);
+  await people.first().click();await wait('#modal.memberView[open] .sceneArt');
+  await item('.sceneArt').evaluate(e=>e.decode());
+  assert.match(await item('.memberScene figcaption').innerText(),lang==='en'?/Exams are almost here/:/马上考试了还有空来这里/);
+  assert.equal(await item('.sceneArt').evaluate(el=>el.naturalWidth),259);
+  await shot('panel');
+  await page.keyboard.press('Escape');await page.waitForSelector('#modal[open]',{state:'hidden'});
+  await people.first().click();await close();
+  const feedback=people.last(),motion=feedback.locator('canvas');
+  await feedback.focus();await page.keyboard.press('Enter');await motion.waitFor({state:'visible'});
+  await page.waitForFunction(()=>Number(document.querySelector('.memberMotion')?.style.opacity)>.9);
+  const firstCanvas=await motion.elementHandle();
+  await feedback.click();assert.equal(await motion.count(),1);
+  assert(await motion.evaluate((n,x)=>n===x&&n.getContext('2d').getImageData(0,0,n.width,n.height).data.some(v=>v>0),firstCanvas));
+  assert(!await item('#modal').isVisible());
+  await shot('active');await motion.waitFor({state:'detached',timeout:7000});
+  assert(!await feedback.evaluate(e=>e.hasAttribute('data-playing')));
+  await feedback.click();await motion.waitFor({state:'visible'});
+  assert(await motion.evaluate((n,x)=>n!==x,firstCanvas));
+  await firstCanvas.dispose();
   for(const width of [1536,1024,890,390,320]){
      await page.setViewportSize({width,height:width>1024?890:734});
+     assert(await people.evaluateAll(rows=>rows.every(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1)));
      for(const branch of ['main','test']){
         await item('.devPanels [data-branch="'+branch+'"]').click();
         await wait('.devPanels [data-branch="'+branch+'"][aria-pressed=true]');
@@ -59,6 +87,24 @@ async function run(lang){
   await item('#modal [data-branch=main]').click();assert.equal(await b.last().getAttribute('aria-pressed'),'true');
   await item('#modal [data-branch=test]').click();
   assert.equal(await b.first().getAttribute('aria-pressed'),'true');await close();
+  stage='Built-in references';
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async link=>{window.testSource=link}}}));
+  async function checkLink(action,bank){
+    const button=item('[data-act="'+action+'"]');await button.waitFor({state:'visible'});
+    const key=await button.getAttribute('data-id');
+    await button.click();
+    const link=await page.evaluate(()=>window.testSource);
+    const prefix='https://github.com/ZhaoBan1124/c-study-workbench/blob/v3.0.1/engine/'+bank+'.json#L';
+    assert(link.startsWith(prefix));const line=Number(link.slice(prefix.length));
+    const lines=readFileSync(new URL('../engine/'+bank+'.json',import.meta.url),'utf8').split(/\r?\n/);
+    assert(Number.isInteger(line)&&line>0&&lines[line-1]==='  {');
+    assert(lines.slice(line,line+15).some(s=>s.includes('"id": "'+key+'"')));
+  }
+  await nav('code');await wait('#statement');
+  await checkLink('copyCodeOrigin','problems');
+  await nav('theory');await wait('.question');await act('source');await checkLink('copySource','theory');await close();
+  await page.evaluate(()=>delete navigator.clipboard);
+  console.log('PASS offline component checks',lang,'member cards, keyboard, single playback, repeat, source links');
   stage='Scratchpad';
   await nav('home');await act('scratchpad');await wait('#editor .cm-content');
   await shot('scratch');
