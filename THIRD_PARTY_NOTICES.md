@@ -31,3 +31,11 @@ These components are distributed under their own terms. Keep the applicable noti
 The application folder contains LICENSE, NOTICE and this file. The notices directory contains bundled front-end and installer notices, the full Node.js text, the WebView2 SDK license and notice, compiler notices and the combined WASI license texts. The build validates each pinned input before packaging.
 
 项目自有软件采用 Apache-2.0。第三方软件、标识、字体及用户导入的内容保留各自的权利和使用条件。请保留随附的许可文本与署名。
+
+## Visual materials / 视觉素材
+
+The project contributor supplied the profile artwork and illustration. The OpenAI mark identifies the AI development assistant. OpenAI retains its trademark and artwork rights. C Study Workbench is independently developed, with no sponsorship or endorsement implied. See [OpenAI brand guidelines](https://openai.com/brand/).
+
+The included animation artwork is by Telegram. The bundled raster frames reproduce the original 180-frame sequence from the [Telemoji archive maintained by Saeed Tahmtan](https://github.com/saeedtahmtan/telemoji/tree/4f45fca016c71de9d2a9e15c07ae1fe3d8327a28). Artwork and trademarks remain subject to their respective owners’ terms. The Apache-2.0 license for the source code does not license these materials.
+
+成员图像和插图由项目方提供。OpenAI 标志用于标识开发中使用的 AI 助手，图形和商标权归 OpenAI 所有。本项目独立开发，不表示获得官方背书。动画原作为 Telegram，来源见上方存档。相关素材保留各自权利，不适用本项目源码的 Apache-2.0 许可。
