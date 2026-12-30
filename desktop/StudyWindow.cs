@@ -10,12 +10,12 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("C Study Workbench")]
-[assembly: AssemblyInformationalVersion("3.0.0")]
+[assembly: AssemblyInformationalVersion("3.0.1")]
 [assembly: AssemblyProduct("C Study Workbench")]
 [assembly: AssemblyCopyright("© 2026 ZhaoBan · C Study Workbench")]
 [assembly: AssemblyDescription("C Study Workbench · Apache-2.0 · original software")]
-[assembly: AssemblyFileVersion("3.0.0.5")]
-[assembly: AssemblyVersion("3.0.0.5")]
+[assembly: AssemblyFileVersion("3.0.1.0")]
+[assembly: AssemblyVersion("3.0.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 sealed class StudyWindow : Form
 {
@@ -103,7 +103,7 @@ sealed class StudyWindow : Form
         english=en&&kind=="suite";
         origin = address;
         mode = kind;
-        Text = "C Study Workbench · v3.0.0";
+        Text = "C Study Workbench · v3.0.1";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Color.FromArgb(243,246,251);
         StartPosition = FormStartPosition.CenterScreen;
@@ -334,7 +334,7 @@ sealed class StudyWindow : Form
                 try{ msg=a.TryGetWebMessageAsString(); }catch{return;}
                 if(mode=="suite"&&(msg=="language|en"||msg=="language|zh-CN")){
                     english=msg=="language|en";
-                    Text=(english?"C Study Workbench":"C 语言复习")+" · v3.0.0";
+                    Text=(english?"C Study Workbench":"C 语言复习")+" · v3.0.1";
                     return;
                 }
                 if(msg=="studyTools"){core.PostWebMessageAsString("studyToolsReady");return;}
