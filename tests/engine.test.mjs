@@ -11,6 +11,7 @@ import {Desk} from '../engine/store.mjs';
 import {Study} from '../engine/storage.mjs';
 import {convertWorkbench} from '../engine/transition.mjs';
 import {examScore,examTotals} from '../engine/exam-pool.mjs';
+import {submissionChecks} from '../engine/checkpoints.mjs';
 import {Judge,compare} from '../engine/judge.mjs';
 import {parseLibrary,grade} from '../engine/library.mjs';
 import {FrameClock} from '../ui/frame.js';
@@ -891,4 +892,106 @@ test('reconciliation follows the item ID and keeps ordered arrays and pending bl
  db.removeLibrary({id:first.id,exclusive:first.items.length,confirmed:true});
  assert.equal(db.practiceSession(),null);
  assert.equal(db.history({}).count,0);
+});
+
+const programs302=JSON.parse(readFileSync(new URL('../engine/problems.json',import.meta.url),'utf8'));
+const byID=id=>programs302.find(q=>q.id===id);
+const cmain=body=>'#include <stdio.h>\nint main(void){'+body+' return 0;}';
+const digitsShortcut=cmain('printf("152 = 2 + 5*10 + 1*100");');
+const hardcoded=id=>cmain('puts('+JSON.stringify(byID(id).tests[0].output)+');');
+
+test('fixed calculations require value-dependent output, literal printing remains valid where requested',async t=>{
+ const j=new Judge();t.after(()=>j.close());
+ const q=byID('2_7_2');
+ assert.deepEqual(submissionChecks(q,digitsShortcut),submissionChecks(q,digitsShortcut.replaceAll('\n','\r\n')));
+ const broken=[
+   digitsShortcut,
+   cmain('/* int n=152; printf("%d",n%10); */ puts("152 = 2 + 5*10 + 1*100");'),
+   cmain('int n=152; if(n!=152)return 1; printf("%d = 2 + 5*10 + 1*100",n);'),
+   cmain('int x=152; printf("%d = %d + %d*10 + %d*100",x,2,5,1);'),
+   cmain('puts("152 = " "2 + 5*10 + 1*100");'),
+   cmain('int n=152;printf("%d = %d + %d*10 + %d*100",n,n%10,5,n/100);'),
+   cmain('int n=152; printf("%d = %d + %d*10 + %d*100",n,n%10,n/10%10,1);')
+ ];
+ for(const code of broken){
+   const r=await j.run(q,code);
+   assert.equal(r.verdict,'WA');assert.equal(r.total,4);assert.equal(r.passed,1);
+   assert(r.cases.slice(1).every(c=>c.hidden&&c.check==='recalculate'&&!('output' in c)&&!('stdout' in c)));
+ }
+ const variants=[
+   cmain('int n=152;printf("152 = %d + %d*10 + %d*100",n%10,n/10%10,n/100);'),
+   cmain('/* 中文注释 */ int a=0x98,b=a/100; printf("%d = %d + %d*10 + %d*100",a,a%10,(a-b*100)/10,b);'),
+   '#define NUM 0230U\n'+cmain('unsigned x=NUM;printf("%u = %u + %u*10 + %u*100",x,x%10,x/10%10,x/100);'),
+   'static int ones(int x){return x-10*(x/10);}\n'+cmain('const int n=152;printf("%d = %d + %d*10 + %d*100",n,ones(n),ones(n/10),n/100);'),
+   cmain('char a[]="152";printf("%s = %c + %c*10 + %c*100",a,a[2],a[1],a[0]);')
+ ];
+ for(const code of variants){
+   const r=await j.run(q,code);assert.equal(r.verdict,'AC',JSON.stringify(r));assert.equal(r.passed,4);
+ }
+ for(const id of ['2_7_1','2_7_3'])assert.equal((await j.run(byID(id),hardcoded(id))).verdict,'WA');
+ for(const id of ['1_7_1','1_7_2','1_7_3'])assert.equal((await j.run(byID(id),hardcoded(id))).verdict,'AC');
+ for(const mode of ['custom','sample']){
+   const r=await j.run(q,digitsShortcut,mode);
+   assert.equal(r.verdict,'OK');assert.equal(r.total,1);assert.equal(r.cases[0].stdout,q.tests[0].output);
+ }
+ assert.equal((await j.run(q,digitsShortcut,'inspect')).verdict,'CHECKED');
+ await assert.rejects(j.run({samples:[],tests:[]},digitsShortcut,'judge'));
+});
+
+test('driver completion, function contracts and explicit rules are enforced at grading time',async t=>{
+ const j=new Judge();t.after(()=>j.close());
+ const square=byID('5_6_4'),rev=byID('7_6_10');
+ const invalid=[
+   ['5_6_4','int IsSquare(int n){if(n<0)return 0;for(int k=0;k<=46340;k++)if(k*k==n)return 2;return 0;}'],
+   ['5_6_11','double fact(int n){double x=2;while(n>1)x*=n--;return x;}'],
+   ['5_6_8','#include <stdlib.h>\nint max(int x,int y){printf("max = %d\\n",x>y?x:y);exit(0);}'],
+   ['7_6_10','#include <string.h>\nvoid f(char *p){int n=strlen(p);for(int i=0;i<n/2;i++){char t=p[i];p[i]=p[n-i-1];p[n-i-1]=t;}}'],
+   ['7_6_10','void f(char *p){typedef char Text[20];Text a;int n=0;while(p[n]){a[n]=p[n];n++;}for(int i=0;i<n;++i)p[i]=a[n-1-i];}'],
+   ['7_6_10','void f(char*p){int n=0;while(p[n])n++;while(n)putchar(p[--n]);*p=0;}'],
+   ['7_6_4','#include <stdlib.h>\nint cmp(const void*x,const void*y){return *(const int*)x-*(const int*)y;}void sort(int a[],int n){qsort(a,n,sizeof(int),cmp);}'],
+   ['2_7_14',cmain('int n;scanf("%d",&n);int a[]={2,6,14,30,62,126,254,510,1022,2046};printf("result = %d",a[n-1]);')],
+   ['2_7_14',cmain('int n;scanf("%d",&n);int a[]={0,2,6,14,30,62,126,254,510,1022,2046};printf("result = %d",a[n]);')]
+ ];
+ for(const [id,code] of invalid){
+   const r=await j.run(byID(id),code);
+   assert.equal(r.verdict,'WA',id+' '+JSON.stringify(r));assert(r.passed<r.total);
+   assert(r.cases.some(t=>t.issue==='method'||t.issue==='contract'||t.issue==='driver'));
+ }
+ const indexed='void f(char *p){/* strlen and char temp[20] are forbidden */int n=0;while(p[n])n++;for(int i=0;i<n/2;i++){char t=p[i];p[i]=p[n-i-1];p[n-i-1]=t;}}';
+ assert.equal((await j.run(rev,indexed)).verdict,'AC');
+ assert.equal((await j.run(square,square.reference)).verdict,'AC');
+});
+
+test('withheld inputs and expected values never appear in results, attempts or progress',async t=>{
+ const j=new Judge(),q=byID('2_7_4');
+ const db=new Study(':memory:',[q],'suite');t.after(()=>{j.close();db.close()});
+ const sample=cmain('int a,b,c,d;scanf("%d%d%d%d",&a,&b,&c,&d);printf("Sum = 10; Average = 2.5");');
+ const only=await j.run(q,sample,'sample');db.logCode(q.id,'sample',sample,only);
+ assert.equal(db.progress().stats.length,0);
+ const r=await j.run(q,sample);
+ assert.equal(r.verdict,'WA');assert.equal(r.total,11);
+ const id=db.logCode(q.id,'judge',sample,r);
+ assert.equal(db.progress().stats[0].ok,0);
+ const v=db.detail(id).details;
+ assert.equal(v.cases[0].output,q.samples[0].output);
+ assert(v.cases.slice(1).every(c=>c.hidden&&['input','output','stdout','stderr','alternatives'].every(k=>!(k in c))));
+ const snapshot=db.state().bank[0];assert(!('tests' in snapshot));assert.equal(snapshot.testCount,10);
+ assert.throws(()=>db.logCode(q.id,'judge',sample,{...r,verdict:'AC'}));
+ const valid=await j.run(q,q.reference);
+ db.logCode(q.id,'judge',q.reference,valid);assert.equal(db.progress().stats[0].ok,1);
+});
+
+test('exam submission uses identical calculation checks and preserves earlier scores',async t=>{
+ const j=new Judge(),q=byID('2_7_2'),db=new Study(':memory:',[q],'suite');
+ t.after(()=>{j.close();db.close()});
+ const submit=async code=>{
+   const ex=db.startExam({includeCode:true,includeTheory:false,codeCount:1});
+   db.saveExam({id:ex.id,qid:q.id,value:code},true);
+   return db.gradePending(ex.id,j);
+ };
+ const bad=await submit(digitsShortcut);
+ assert.equal(bad.score,0);assert.equal(bad.keys[q.id],'WA');assert.equal(bad.codeResults[q.id].total,4);
+ const good=await submit(q.reference);
+ assert.equal(good.score,100);assert.equal(good.codeResults[q.id].passed,4);
+ assert.equal(db.exam(bad.id).score,0);
 });
