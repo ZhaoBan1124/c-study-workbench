@@ -139,13 +139,10 @@ export function connectCompanion(ctx){
  }
  function news(){
     body(t('本版更新','What’s new'),section(product()+' · v'+version,'Tag',
-      t('优化了一些内容，改进了中英文界面。','This update improves the interface in both languages.'))+
-      section(t('题目来源','Question sources'),'BookOpen',t('在内置理论题的来源窗口或编程题的题目描述下方，可以复制公开题库中对应条目的链接。','Copy a link to the public library from the source dialog of a built-in theory question or below a programming exercise.'))+
-      section(t('退出前确认','Confirm before exiting'),'Power',t('点击窗口 × 或按 Alt+F4 时可取消退出。在设置中可以为当前账号重新开启提示。','Cancel closing the app after pressing × or Alt+F4. You can turn the prompt back on in Settings for this profile.'))+
-      section(t('重试保存备份','Retry a backup'),'DatabaseBackup',t('取消选择保存位置后，可在当前导出窗口直接重试。关闭导出窗口后需要重新输入备份密码。','If you cancel the file picker, retry in the same export window. Closing that window clears both password fields.'))+
-      section(t('按题看进度','Progress by question'),'ListChecks',t('章节页按每题最近一次判分显示结果，尚未提交的答案保留原样。','The chapter shows the most recent grade for each question. Work you have not submitted stays as you left it.'))+
-      section(t('按次看统计','Stats by attempt'),'History',t('答错再订正会留下两次作答记录。统计页会同时显示累计作答和答对次数。','An incorrect answer followed by a correction counts as two attempts. Stats shows both the total and the number correct.'))+
-      section(t('完整章节名','Full chapter titles'),'BookOpen',t('课程目录中的长标题会自动换行。错题本清空后也能找到以前订正过的题。','Long titles wrap in the course list. Once you finish reviewing, you can still find corrected questions in All past mistakes.'))+
+      t('编程练习和模考现在使用相同的完整判题规则。','Coding and mock exams now use the same full grading rules.'))+
+      section(t('换数复算','Checking calculations'),'CodeXml',t('无输入计算题会在副本中更换题给数，核对计算结果。只要求输出文字或图案的题仍可直接打印。','Fixed calculations are checked with other numbers in temporary copies. Literal output is fine for text and pattern tasks.'))+
+      section(t('隐藏测试','Hidden tests'),'ShieldCheck',t('样例匹配不计入进度。完整判题还会检查额外输入、函数返回值或题目指定的写法。','Matching the sample does not earn a pass. Full grading also checks additional inputs, function results and selected method requirements.'))+
+      section(t('保留历史成绩','Keeping your results'),'History',t('旧记录与草稿保留。重新判题即可按当前规则验证答案。','Previous results and drafts are kept. Run all tests again to check your answer under the new rules.'))+
       footer(action('history',t('全部版本','Release history'),'Clock3','csQuiet')+action('close',t('知道了','Got it'),'Check','csPrimary','data-start')),'news');
  }
  function tour(step=0){

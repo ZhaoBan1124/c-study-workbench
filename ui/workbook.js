@@ -1,3 +1,4 @@
+import {caseAdvice,judgeText} from './judge-view.mjs';
 import {wrapButton} from './paper.js';
 import {createCodeEditor,disposeCodeEditor,editTools,bindText,replaceText} from './editing.js';
 import {requestPaint} from './frame.js';
@@ -48,6 +49,8 @@ function feedback(r,mark,source,unit){
  return head+(translated.advice?tipBox(translated):note?tipBox(note):tip?`<p class="benchTip">${tip}</p>`:'')+(r.log?value(r.log):'')+
   (mark&&r.verdict==='AC'?'<p class="passNote">本课编程自测已通过。试着关掉提示，隔一天从空白重写一遍。</p>':'')+
   r.cases.map(x=>{
+   if(x.hidden||x.issue)return `<details class="benchCase" ${x===first?'open':''}><summary>${esc(judgeText[x.check]||judgeText.check)} ${badge(x.verdict)}<span>${dur(x.ms)}</span></summary>
+    <p class="benchTip">${esc(caseAdvice(x,unit))}</p></details>`;
    const content=`${mark?ioPair(x):''}${block('实际输出',x.stdout)}${x.verdict==='WA'?mismatch(x.stdout,x.output):''}${x.error?block('错误信息',x.error):''}${x.stderr?block('标准错误',x.stderr):''}`;
    if(!mark)return content;
    return `<details class="benchCase" ${x===first?'open':''}><summary>${esc(x.name)} ${badge(x.verdict)}<span>${dur(x.ms)}</span></summary>${content}</details>`;
@@ -57,7 +60,7 @@ function modeButton(){
  const level=[1,2].includes(A.ui.cAssist)?A.ui.cAssist:0;
  return act('courseAssist',ic('Braces',15)+['补全关','补全','增强'][level],'btn plain small '+(level?'isBlue':''),'title="跟编程练习共用设置。依次切换为 Enter 补全、增强提示、关闭。"');
 }
-export function benchHTML(u,d){
+export function benchHTML(u,d,judgePlan){
  const task=d.tab==='work',input=task?d.input:d.demoIn;
  const lines=Math.min(18,Math.max(task?13:7,(task?d.code:d.demo).trimEnd().split('\n').length));
  return `<section class="bench" aria-label="${task?'独立练习编辑器':'可编辑示例'}">
@@ -68,7 +71,7 @@ export function benchHTML(u,d){
     <div class="benchInputs ${task?'one':''}"><div class="benchEntry"><label for="benchIn"><small>${task?'自定义输入':'示例输入 · 可修改'}</small></label><div class="textPad benchPad"><textarea id="benchIn"  spellcheck="false" placeholder="${task?'按题意填写，或留空':u.demo.input?'输入测试数据':'本例无需输入'}" rows="${Math.min(5,Math.max(2,input.split('\n').length))}">${esc(input)}</textarea>${editTools('benchIn')}</div></div>
     ${task?'':block('原示例预期输出',u.demo.output)}</div>
     <div class="row spread wrap benchBtns">
-     <span class="fine">${task?wording.checks(u.cases.length):'Ctrl + Enter'}</span>
+     <span class="fine">${task?wording.checks(u.cases.length+(judgePlan?.added||0)):'Ctrl + Enter'}</span>
      <div class="row wrap">${act('courseRun',ic('Play',15)+(task?'自定义运行':'运行示例'),'btn '+(task?'':'primary'),'data-run="'+(task?'custom':'demo')+'" title="Ctrl + Enter"')}
      ${task?act('courseRun',ic('CheckCheck',16)+'提交自测','btn primary','data-run="judge" title="Ctrl + Shift + Enter"'):''}
      ${act('courseStop',ic('Square',14)+'停止','btn danger','hidden')}</div>

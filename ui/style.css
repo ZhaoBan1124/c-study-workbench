@@ -409,7 +409,15 @@ summary{cursor:pointer;color:var(--sub);font-weight:550}
 .resultHeadline>.row{column-gap:9px;row-gap:3px}
 .resultHeadline .iconBtn{width:28px;height:26px}
 .resultFine{color:var(--muted);font-size:12px;margin-top:4px}
-.caseTabs{display:flex;align-items:center;gap:6px;margin:11px 0;overflow:auto;padding-bottom:4px;min-height:34px}
+.caseTabs{position:relative;display:flex;align-items:center;gap:6px;margin:11px 0;overflow:auto;padding-bottom:4px;min-height:34px}
+.judgeNote{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:9px;background:var(--pale);color:var(--sub);font-size:13px;line-height:1.7;margin:11px 0;overflow-wrap:anywhere}
+.judgeNote .ic{margin-top:3px;flex:none;color:var(--blue)}
+.judgeNote small{white-space:nowrap;margin-left:auto;align-self:center}
+.judgeNote b{color:var(--blue);margin-right:5px}
+.judgeNote.failed{background:var(--red-bg);color:var(--red)}
+.judgeNote.verified{background:var(--green-bg);color:var(--green)}
+.judgeNote.failed .ic,.judgeNote.verified .ic{color:inherit}
+.priorMark{color:var(--amber);display:inline-flex;gap:5px;align-items:center}
 .caseButton{flex:none;min-height:28px;background:var(--soft);border:1px solid var(--line);border-radius:6px;color:var(--sub);padding:3px 10px;white-space:nowrap;font-size:12px}
 .caseOk{background:var(--green-bg);color:var(--green);border-color:transparent}
 .caseFail{background:var(--red-bg);color:var(--red);border-color:transparent}

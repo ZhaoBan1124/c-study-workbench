@@ -1,4 +1,7 @@
 {
+  "公开样例可对比输出，用眼睛图标查看空白。隐藏测试只显示结果和提示，可用自定义输入复查。": "Compare output on public samples. Reveal whitespace with the eye icon. For hidden cases, use the hint and try your own input.",
+  "编程判题与复算": "Stronger grading checks",
+  "计算题会换数复算。样例只核对输出，完整判题还会验证隐藏测试和函数要求。": "Fixed calculations are tested with other values. Full grading checks hidden cases and function requirements beyond the examples.",
   "显示密码": "Show password",
   "隐藏密码": "Hide password",
   "登录 · C 语言复习": "Sign in · C Study Workbench",
@@ -632,7 +635,8 @@
   "已通过": "Passed",
   "按练习进度筛选": "Filter by progress",
   "标有实验编号的题目共用原题和进度。": "A lab tag links to the same problem, draft and progress.",
-  "累计通过": "Total passed",
+  "当前通过": "Currently passed",
+  "按每道题最后一次完整判题统计，保留历史成绩。": "Based on the most recent full grade for each problem. Past results are kept.",
   "{1} 同题来源": "{1} Also in",
   "跳转到学习": "Go to lesson",
   "（空）": "(empty)",

@@ -1,3 +1,4 @@
+import {policy,judgeText} from './judge-view.mjs';
 import {matchScore,queryParts} from './study-tools.js';
 import {bindText,editTools} from './editing.js';
 import {english as enUI} from './locale.mjs';
@@ -93,7 +94,7 @@ function restore(data){
  const d={tab:'read',plan:'',demo:u.example,code:'',demoIn:u.demo.input,input:u.cases[0].input,step:0,...data.draft};
  if(u.alternateExample&&d.demo===u.alternateExample)d.demo=u.example;
  if(!Number.isInteger(d.step)||d.step<0||d.step>=u.walk.length)d.step=0;
- Object.assign(W,{u,d,stats:new Map(data.progress.map(z=>[z.lesson,z])),notes:new Set(data.plans),steps:0,plan:null,rev:0,saved:0});
+ Object.assign(W,{u,d,judgePlan:data.judgePlan,stats:new Map(data.progress.map(z=>[z.lesson,z])),notes:new Set(data.plans),steps:0,plan:null,rev:0,saved:0});
 }
 function update(r){
  if(!r||!W)return;
@@ -196,6 +197,7 @@ function practice(){
   <section class="studyChunk" id="courseQuiz">${quizHTML()}</section>
   <section class="studyChunk"><div class="row spread wrap"><h3>${ic('CodeXml')} 独立编程</h3><span class="pill">${u.driver?'只提交函数':'完整程序'}</span></div>
    <p>${inline(u.task)}</p>
+   ${W.judgePlan?.added?`<div class="judgeNote">${ic('ShieldCheck',16)}<span><b>${esc(judgeText.points(W.judgePlan.added))}</b> ${esc(policy(W.judgePlan)||judgeText.description)}</span></div>`:''}
    ${u.driver?highlight(u.prototype)+'<details class="helpFold"><summary>查看配套裁判 · 已提供 main</summary>'+highlight(u.driver,true)+'</details>':''}
    <div class="row spread wrap caseTitle"><h4>本地自测样例</h4><span class="fine">教程自编</span></div>
    ${ioPair(u.cases[0])}
@@ -209,7 +211,7 @@ function practice(){
     <div class="refCode"></div></details>
    </section>
   </div>
-  <div class="studyStation">${benchHTML(u,d)}
+  <div class="studyStation">${benchHTML(u,d,W.judgePlan)}
    <p class="benchNote">${ic('Info',14)}<span>知识检查答对且编程自测通过即完成本课。自测只检查输出，不计入实验成绩或错题本。Ctrl + Shift + Enter 提交。</span></p>
   </div></div>`;
 }
@@ -220,7 +222,7 @@ function article(){
    <div class="studyChunk articleText">${u.body.map(([title,t],i)=>`<section><h3><i>${i+1}</i>${inline(title)}</h3><p>${inline(t)}</p></section>`).join('')}</div>
    <section class="studyChunk traceBlock" id="courseTrace">${traceSummary(u,d.step)}</section>
   </div>
-  <div class="studyStation">${benchHTML(u,d)}
+  <div class="studyStation">${benchHTML(u,d,W.judgePlan)}
     <p class="benchNote">${ic('PenLine',15)}<span>可以直接改代码或输入。修改会自动保存，点击编辑器右上角的恢复按钮可回到初始示例。</span></p>
     <div class="row spread demoEnd">${act('courseTraceJump',ic('Layers',15)+'手算推演'+ic('Expand',14),'btn small plain','aria-haspopup="dialog" title="对照代码，逐步推算示例结果"') }${courseTab('work','去独立练习'+ic('ArrowRight',15),'btn tint small')}</div>
   </div>

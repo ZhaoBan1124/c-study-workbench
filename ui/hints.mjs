@@ -1,3 +1,4 @@
+import {caseAdvice,judgeText} from './judge-view.mjs';
 import {taskProfile,inspectIntent,detailStages,factorialAdvice} from './coach.mjs';
 import {wording} from './locale.mjs';
 import {label as localLabel} from './locale.mjs';
@@ -73,6 +74,8 @@ function diagHelp(log){
 function failedCase(q,r){
  const bad=r.cases.find(t=>!['OK','AC'].includes(t.verdict));
  if(!bad)return null;
+ if(bad.hidden||bad.issue)return {title:judgeText[bad.check]||judgeText.check,
+    advice:caseAdvice(bad,q),evidence:wording.passedRatio(r.passed,r.total)};
  const prefix=localLabel(bad.source)+' · '+localLabel(bad.name);
  if(bad.verdict==='TLE')return {title:'找出没有结束的路径',advice:'写出循环的初值、继续条件和每轮变化。检查 continue 之前是否漏了更新、读入失败后是否继续循环，递归是否越来越接近出口。',evidence:prefix+' 超过本地时间限制。',test:bad};
  if(bad.verdict==='RE'){
@@ -198,12 +201,17 @@ export function guide(q,src,previous=null,caret=src.length){
   [[main?'已找到 main':'',facts.read?'已看到读取输入':'',facts.write?'已看到输出':''].filter(Boolean).join('，')].filter(Boolean).map(x=>x+'。').join('');
  const out=(title,advice,extra={})=>make(title,advice,{evidence,...extra,
     order:extra.done||extra.shell||extra.blank||extra.intent||extra.partial?'':flow.order});
+ if(fresh?.mode==='judge'&&!fresh.judgeVersion&&q.judgePlan?.added)
+  return out(judgeText.previous,judgeText.legacy);
  if(fresh?.mode==='judge'&&fresh.verdict==='AC'){
   stages.forEach(row=>row[1]=true);
   const constraint=q.id==='7_6_10'&&facts.calls.some(c=>/^str/.test(c.name))?'虽然输出匹配，但题目不允许调用字符串处理函数。请改用指针逐个查找结束符。':
     lesson.kind==='recursive'&&!facts.calls.some(c=>names.some(n=>n.name===c.name))?'输出已经匹配。题目建议用递归，再试着找出函数可以直接返回的最小输入。':
     '试着不用参考代码讲清关键步骤，再手算下面的边界。输出通过后也要对照题目要求的写法。';
   return out('这份代码已通过本地测试',constraint,{evidence:wording.passed(fresh.total),done:true});
+ }
+ if(fresh?.mode==='judge'&&fresh.cases?.some(t=>t.issue||t.hidden&&t.verdict!=='AC')){
+   const fail=failedCase(q,fresh);if(fail)return make(fail.title,fail.advice,fail);
  }
  const drafting=unfinished(q,src,caret);
  const intent=inspectIntent(q,src,facts,profile,lesson);
@@ -256,7 +264,7 @@ export function guide(q,src,previous=null,caret=src.length){
  if(!flow.logicSeen&&lesson.kind!=='fixed'&&!(q.lab===1&&facts.write))return out('下一步检查'+action,lesson.method,{evidence:evidence+'若用了其他写法，可直接测试。'});
  if(missingReturn)return out(`检查 ${missingReturn.name} 的返回值`,'这个函数需要返回结果。检查所有正常路径能否把算出的数值交回调用者，而不只是在屏幕上打印。',{line:found[names.indexOf(missingReturn)].line});
  if(!result)return out(needsPrint?'补全输出':'检查返回结果',needsPrint?'还没看到常用输出调用，按题面核对这一部分。'+q.output:'检查是否把结果真正写回到调用者可见的位置。'+lesson.method);
- if(fresh?.verdict==='AC')return out('样例已通过，接下来验证边界',lesson.probe,{evidence:'当前代码通过了样例或固定测试。还可以点击本地判题。'});
+ if(fresh?.verdict==='AC'||fresh?.mode==='sample'&&fresh.verdict==='OK')return out('样例已通过，接下来验证边界',lesson.probe,{evidence:'当前代码通过了样例或固定测试。还可以点击本地判题。'});
  if(fresh?.verdict==='OK')return out('自定义运行已完成','自定义运行只检验能否执行。先将输出与手算结果对照，再运行样例和完整本地测试。');
  return out('可以开始验证了',lesson.probe,{evidence:evidence+'还需实际运行确认结果。'});
 }

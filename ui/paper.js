@@ -1,3 +1,4 @@
+import {policy,judgeText} from './judge-view.mjs';
 // Exam-only controls. No practice draft or assistance is mounted in an exam.
 import {A,$,$$,act,actions,savePref,tool,ic,esc,badge,highlight,rich,resetTool,catchUI,toast} from './ui.js';
 import {english as en,label,wording,serviceText} from './locale.mjs';
@@ -150,6 +151,7 @@ export function codeQuestion(q,ex,review,pos){
  ${review?'':resetTool('exam',q.id)}</div>
  <div class="paperSplit"><section class="qScroll">
  ${rich(q.task)}
+ ${policy(q.judgePlan)?`<div class="judgeNote">${ic('ShieldCheck',16)}<span><b>${esc(judgeText.check)}</b> ${esc(policy(q.judgePlan))}</span></div>`:''}
  ${q.prototype?'<h4>'+t('函数接口','Function signature')+'</h4>'+highlight(q.prototype):''}
  ${q.driver?'<details><summary>'+t('裁判示例','Sample driver')+'</summary>'+highlight(q.driver,true)+'</details>':''}
  ${q.note?'<p class="textNote">'+esc(q.note)+'</p>':''}

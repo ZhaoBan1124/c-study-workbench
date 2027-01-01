@@ -1,3 +1,4 @@
+import {policy,judgeText,caseAdvice} from './judge-view.mjs';
 import {wrapButton} from './paper.js';
 import {createCodeEditor,disposeCodeEditor,stepCode,editTools,bindText,replaceText} from './editing.js';
 import {isTest,setTitle,setName,setRows,sourceNumber,allSources,fromSet} from './collections.mjs';
@@ -201,7 +202,7 @@ function railHTML(){
  <div class="codeCatalog seg">${lane(!testsOpen,enUI?'Labs':'实验','labs')}${lane(testsOpen,'测试','tests')}</div>
  <div class="progFilter">${choose('pFilter',[['','全部题目'],['rest','待完成'],['tried','未通过'],['ok','已通过']],filter,'按练习进度筛选')}</div>
  <div class="railBody pBody">${testsOpen?'<div class="sourceNote">标有实验编号的题目共用原题和进度。</div>':''}${entries||'<div class="padded fine">没有匹配的题目</div>'}</div>
- <div class="labTotal"><div class="row spread"><span>累计通过</span><span><b>${done}</b> / ${A.bank.length}</span></div>${bar(done,A.bank.length)}</div>`;
+ <div class="labTotal"><div class="row spread"><span title="按每道题最后一次完整判题统计，保留历史成绩。">当前通过</span><span><b>${done}</b> / ${A.bank.length}</span></div>${bar(done,A.bank.length)}</div>`;
 }
 function otherOrigins(){
  if(!q.testSources?.length)return '';
@@ -218,11 +219,24 @@ function rail(ensure=false){
    if(btn){const box=$('.pBody'),r=btn.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.bottom>b.bottom||r.top<b.top)btn.scrollIntoView({block:'nearest'})}
  });
 }
+function passMark(){
+ if(status(q.id)!=='good')return '';
+ const previous=A.stats[q.id]?.total;
+ if(q.judgePlan?.added&&Number.isInteger(previous)&&previous<q.samples.length+q.testCount)
+    return '<span class="priorMark">'+ic('History',14)+esc(judgeText.previous)+'</span>';
+ return '<span class="good">'+ic('CircleCheck',14)+' 已通过</span>';
+}
+function ruleNote(p){
+ const plan=p.judgePlan;
+ if(!plan)return p.imported?'<div class="inlineHint">'+ic('Info',15)+esc(judgeText.listing)+'</div>':'';
+ const message=policy(plan);
+ return message?'<div class="judgeNote">'+ic('ShieldCheck',16)+'<span><b>'+esc(judgeText.check)+'</b> '+esc(message)+'</span></div>':'';
+}
 function statementHeader(){
  if(q.scratch)return `<div class="row pTitle"><h2>自由编程</h2></div>`;
  const s=currentSource();
  return `<div class="row spread pTitle"><h2>${esc(currentSource().no+' '+q.title)}</h2><div class="row titleActions"><span id="resetSlot">${status(q.id)!=='empty'||currentResult()?resetTool('code',q.id):''}</span>${favBtn(q.id)}</div></div>
- <div class="qmeta row wrap"><span class="pill">${esc(localLabel(q.type))}</span><span>${wording.points(s.points)}</span><span>${esc(q.topic)}</span>${A.suite&&!q.imported?act('studyProblem',ic('GraduationCap',15)+'跳转到学习','link problemLesson','data-id="'+q.id+'"'):''}${status(q.id)==='good'?'<span class="good">'+ic('CircleCheck',14)+' 已通过</span>':''}</div>${otherOrigins()}`;
+ <div class="qmeta row wrap"><span class="pill">${esc(localLabel(q.type))}</span><span>${wording.points(s.points)}</span><span>${esc(q.topic)}</span>${A.suite&&!q.imported?act('studyProblem',ic('GraduationCap',15)+'跳转到学习','link problemLesson','data-id="'+q.id+'"'):''}${passMark()}</div>${otherOrigins()}`;
 }
 const box=(t,cls='')=>`<pre class="ioBox ${cls}">${t===''?'<i>（空）</i>':esc(t)}</pre>`;
 function sampleBlock(d,i){
@@ -267,7 +281,7 @@ function sourceArea(){
  }else if(q.imported){
     el.innerHTML=statementHeader()+(section==='solution'?
        `<h3 class="subheading">参考解析</h3><p class="solutionText">${esc(q.explanation||'无')}</p>${q.reference?highlight(q.reference,true):''}`:
-       `<div class="statementText">${esc(q.task)}</div>
+       `<div class="statementText">${esc(q.task)}</div>${ruleNote(q)}
        ${q.driver?highlight(q.driver,true):''}
        ${q.hints?.map((v,i)=>'<details class="scratchGuide"><summary>'+esc(String(i+1))+ '</summary><p>'+esc(v)+'</p></details>').join('')||''}
        ${q.lesson?'<p class="statementText">'+esc(q.explanation||'')+'</p>':q.samples.map(sampleBlock).join('')}`);
@@ -281,10 +295,10 @@ function sourceArea(){
     ${A.suite?act('related',ic('BookOpenText',16)+'关联理论练习','btn small related','data-id="'+q.id+'"'):''}
     <h3 class="subheading">练习要点</h3>
     <p>${esc(q.prototype?'先核对参数与返回类型，再写最小输入和边界输入的处理。':'先用一组输入手算，再运行代码。试着写出会走另一条分支或触发边界的输入。')}</p>
-    <p class="fine">判题比较程序结果。题目要求的算法、递归或禁用函数等写法限制，请自行对照代码。</p>`;
+    ${ruleNote(q)}<p class="fine">${esc(judgeText.description)}</p>`;
  }else{
    const hasSamples=q.samples.length;
-   el.innerHTML=statementHeader()+`<div class="statementText">${esc(q.task)}</div>${q.tableExample?box(q.tableExample,'tableExample'):''}
+   el.innerHTML=statementHeader()+`<div class="statementText">${esc(q.task)}</div>${ruleNote(q)}${q.tableExample?box(q.tableExample,'tableExample'):''}
    ${driverBlock()}
    <h3 class="subheading">输入格式</h3><p>${esc(q.input)}</p>
    <h3 class="subheading">输出格式</h3><p>${esc(q.output.split('\n')[0])}</p>${q.output.includes('\n')?box(q.output.split('\n').slice(1).join('\n')):''}
@@ -293,7 +307,7 @@ function sourceArea(){
    <div class="pFacts">
    <div><b>题面限制</b><span>${esc(currentSource().pageLimit)}</span></div>
    <div><b>${wording.limits}</b><span>1200 ms / 例　64 MiB　源码 16 KiB</span></div>
-   <div><b>用例组成</b><span>${wording.cases(q.samples.length,q.testCount)}</span></div>
+   <div><b>用例组成</b><span>${q.judgePlan&&q.samples.length?judgeText.breakdown(q.samples.length,q.testCount):wording.cases(q.samples.length,q.testCount)}${q.judgePlan?.kind==='exhaustive'?' · '+judgeText.available:''}</span></div>
    <div><b>出题信息</b><span>${esc(currentSource().author)}</span></div>
    <div><b>题目集</b><span>${esc(currentSource().source)}</span></div></div>
    <p class="disclaimer">题面按课程页面整理。自编数据仅供本地测试，不是 PTA 官方测试数据。${q.strictEnd?'请严格保留题目要求的行尾空格或换行。':'内部空格和换行按题面比较，允许末尾相差一个换行。'}</p>
@@ -350,28 +364,47 @@ function firstMismatch(a,b,needNL=false){
  const describe=c=>c===undefined?'结束':c===' '?'空格':c==='\n'?'换行':c==='\t'?'制表符':'“'+c+'”';
  return '首个差异在第 '+head.length+' 行、第 '+(Array.from(head.at(-1)).length+1)+' 列。预期 '+describe(b[i])+'，实际 '+describe(a[i])+'。';
 }
-function outputDetail(t,strict){
+function outputDetail(t,strict,p,sampleOnly){
+ if(t.hidden){
+   const msg=caseAdvice(t,p),heading=judgeText[t.check]||judgeText.hidden;
+   return `<div class="judgeNote ${t.verdict==='AC'?'verified':'failed'}">
+      ${ic(t.verdict==='AC'?'CircleCheck':'Lightbulb',16)}<span><strong>${esc(heading)}</strong> · ${esc(msg)}</span>
+      ${t.ms>0?'<small>'+dur(t.ms)+'</small>':''}</div>`;
+ }
  const f=t.input??'';
  const custom=t.output===undefined;
- return `<div class="testLine"><div class="row wrap">${badge(t.verdict,true)}<small>${esc(localLabel(t.source))} · ${esc(localLabel(t.name))}</small></div><span class="fine">${dur(t.ms)}</span></div>
+ return `<div class="testLine"><div class="row wrap">${sampleOnly&&t.verdict==='AC'?'<span class="pill">'+esc(judgeText.matched)+'</span>':badge(t.verdict,true)}<small>${esc(localLabel(t.source))} · ${esc(localLabel(t.name))}</small></div><span class="fine">${dur(t.ms)}</span></div>
  ${t.error?'<div class="caseError">'+esc(t.error)+'</div>':''}
- ${t.verdict==='WA'?'<div class="caseError">'+esc(firstMismatch(t.stdout,t.output,strict))+'</div>':''}
+ ${t.issue?'<div class="judgeNote failed">'+ic('Lightbulb',16)+'<span>'+esc(caseAdvice(t,p))+'</span></div>':t.verdict==='WA'?'<div class="caseError">'+esc(firstMismatch(t.stdout,t.output,strict))+'</div>':''}
  <div class="ioResult"><div><label>输入</label>${box(markWhitespace(f))}</div>${custom?'':`<div><label>预期输出</label>${box(markWhitespace(t.output))}</div>`}
  <div><label>实际输出</label>${box(markWhitespace(t.stdout))}</div></div>
- ${t.alternatives?'<p class="fine">本地也接受 '+esc(t.alternatives.join('、'))+'（半分边界）。</p>':''}
+ ${t.alternatives?.length?'<p class="fine">本地也接受 '+esc(t.alternatives.join('、'))+'（半分边界）。</p>':''}
  ${t.stderr?'<label>标准错误</label>'+box(t.stderr):''}`;
+}
+function revealSelectedCase(root){
+ const item=root?.querySelector('.caseTabs .chosen');
+ if(!item)return;
+ const tabs=item.parentElement;
+ tabs.scrollLeft=Math.max(0,item.offsetLeft-(tabs.clientWidth-item.offsetWidth)/2);
 }
 function resultX(r,sel,target,p){
  let t=r.cases[sel];
  let ce=r.verdict==='CE';
  let meta=wording.result(r.mode,r.passed,r.total);
- return `<div class="resultHeadline row spread"><div class="row wrap">${badge(r.verdict)}<b>${esc(enUI?r.verdict:english[r.verdict]||r.verdict)}</b>
- <span>${meta}</span></div>${!ce?tool(target+'Space','Eye','显示或隐藏空格与换行符',space?'starred':''):''}</div>
+ const matched=r.mode==='sample'&&['AC','OK'].includes(r.verdict);
+ const prior=r.mode==='judge'&&!r.judgeVersion&&p.judgePlan?.added;
+ const title=matched?judgeText.matched:(enUI?r.verdict:english[r.verdict]||r.verdict);
+ const category=(d,i)=>d.hidden?judgeText.case(d.check,['varied','local'].includes(d.check)?i+1-p.samples.length:r.cases.slice(0,i+1).filter(x=>x.check===d.check).length):
+   (d.source==='页面样例'?'样例 ':d.source==='自定义'?'输入':'本地 ')+(d.source==='自定义'?'':d.source==='页面样例'?i+1:i+1-p.samples.length);
+ return `<div class="resultHeadline row spread"><div class="row wrap">${badge(matched?'OK':r.verdict)}<b>${esc(title)}</b>
+ <span>${meta}</span></div>${!ce&&!t?.hidden?tool(target+'Space','Eye','显示或隐藏空格与换行符',space?'starred':''):''}</div>
+ ${prior||matched?'<div class="judgeNote">'+ic('Info',15)+'<span>'+esc(prior?judgeText.legacy:judgeText.sample)+'</span></div>':''}
  <div class="resultFine">编译 ${r.compileMs} ms　${ce?'':('运行 '+dur(r.ms)+'　单例上限 '+r.limitMs+' ms')}${r.cases.length>0&&r.cases.length<r.total?'　已中止后续测试':''}</div>
  ${r.log?`<details class="diagnostics" ${ce||!t?'open':''}><summary>${ce?'编译诊断':'编译信息'}${ce&&target==='live'?act('locate','定位行号','link',r.source===getSource()?'':'disabled title="代码已修改，请重新编译"'):''}</summary>${box(r.log,'compileLog')}</details>`:''}
- ${t?`<div class="caseTabs">${r.cases.map((d,i)=>act(target+'Case',(d.source==='页面样例'?'样例 ':d.source==='自定义'?'输入':'本地 ')+(d.source==='自定义'?'':d.source==='页面样例'?i+1:i+1-p.samples.length),'caseButton '+(d.verdict==='AC'||d.verdict==='OK'?'caseOk':'caseFail')+(sel===i?' chosen':''),'data-index="'+i+'" title="'+esc(localLabel(d.name))+'"')).join('')}</div>${outputDetail(t,p.strictEnd)}`:''}`;
+ ${t?`<div class="caseTabs">${r.cases.map((d,i)=>act(target+'Case',category(d,i),'caseButton '+(d.verdict==='AC'||d.verdict==='OK'?'caseOk':'caseFail')+(sel===i?' chosen':''),'data-index="'+i+'" title="'+esc(d.hidden?judgeText[d.check]:localLabel(d.name))+'"')).join('')}</div>${outputDetail(t,p.strictEnd,p,r.mode==='sample')}`:''}`;
 }
 function consolePanel(){
+ requestAnimationFrame(()=>revealSelectedCase($('#consoleBody')));
  const head=$('#consoleHead');if(!head)return;
  let r=currentResult();
  const detail=q.samples.length?q.samples[sample]:q.tests?.[0];
@@ -420,7 +453,7 @@ async function execute(mode){
    const v=x.result.verdict;
    if(v==='AC'&&mode==='judge')toast(currentSource().no+' 本地测试全部通过');
    if(section==='past')await loadRuns();
-   if($('#statement .qmeta')){$('.qmeta')?.querySelector('.good')?.remove();if(status(id)==='good')$('.qmeta')?.insertAdjacentHTML('beforeend','<span class="good">'+ic('CircleCheck',14)+' 已通过</span>')}
+   if($('#statement .qmeta')){$('.qmeta')?.querySelector('.good,.priorMark')?.remove();$('.qmeta')?.insertAdjacentHTML('beforeend',passMark())}
    rail();
  }catch(e){toast(e.message||String(e),true)}
  finally{run=null;stopRequested=null;drawActions();consolePanel();if(section==='hints')paintHints(true)}
@@ -528,6 +561,7 @@ function snapshot(){
  ${r?resultX(r,storedPos,'past',q):''}<div class="row spread solTitle"><h3>当时的代码</h3>${act('pastCopy',ic('Copy',14)+'复制','btn small')}</div>
  ${highlight(stored.answer,true)}
  <div class="dialogFoot">${act('close','关闭','btn')}${act('pastLoad','载入该次代码','btn primary')}</div></div>`,'recordModal');
+ requestAnimationFrame(()=>revealSelectedCase($('#pastDetail')));
 }
 A.showCodeDetail=(r,p)=>{stored=r;storedPos=Math.max(0,r.details?.cases.findIndex(c=>c.verdict!=='AC')??0);snapshot()};
 actions.pastCopy=()=>copyText(stored.answer);
@@ -572,7 +606,8 @@ async function jump(id,sourceSet){
  if(draft.feedback&&!results.has(id))results.set(id,{...draft.feedback,source:draft.code});
  A.prefs.editor={id,set:currentSet};pref('editor',A.prefs.editor);
  A.companion?.mark({page:'code',id}).catch(()=>{});
- section='statement';folded=false;consoleTab='custom';sample=caseIndex=0;
+ section='statement';folded=false;consoleTab='custom';sample=0;
+ caseIndex=Math.max(0,currentResult()?.cases?.findIndex(t=>!['OK','AC'].includes(t.verdict))??0);
  if(A.returnState?.view==='code'){
     const previous=A.returnState;
     if(['statement','solution','hints','past','notebook'].includes(previous.section))section=previous.section;
