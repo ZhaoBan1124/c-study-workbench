@@ -1,4 +1,6 @@
 {
+  "没有可用的测试数据。": "No test cases are available.",
+  "评测未完成，请重新判题。": "Grading was incomplete. Please run all tests again.",
   "密码请使用 8 至 128 个字符。": "Use a password of 8 to 128 characters.",
   "账号名限 1 至 24 个字符，可用中文、字母、数字、空格、点、横线和下划线。": "Use 1 to 24 letters, digits, spaces, dots, hyphens or underscores in the account name.",
   "请输入有效密码。": "Enter a valid password.",

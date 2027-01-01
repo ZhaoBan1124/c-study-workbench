@@ -1,7 +1,7 @@
 // Tiny, capability-limited Preview 1 adapter. No host files, processes, sockets or environment.
 import {performance} from 'node:perf_hooks';
 const MAXIO=128*1024;
-function execute(mod,input) {
+function execute(mod,input,driver) {
   let guest, offset=0, count=0, errCount=0, error='', exit=0;
   const data=Buffer.from(input,'utf8'), out=Buffer.alloc(MAXIO), errors=Buffer.alloc(MAXIO);
   const done=Symbol(), range=()=>{throw Error('程序越界访问了内存。')};
@@ -57,7 +57,8 @@ function execute(mod,input) {
     }
   }
   if(exit&&!error)error='程序返回了非零退出码 '+exit+'。';
-  return {ms:+(performance.now()-before).toFixed(3),exit,stdout:out.toString('utf8',0,count),
+  const completed=!driver||(!error&&guest?.exports.__cs_completed?.()===1);
+  return {completed,read:offset,ms:+(performance.now()-before).toFixed(3),exit,stdout:out.toString('utf8',0,count),
           stderr:errors.toString('utf8',0,errCount),error,memoryKiB:guest?.exports.memory?.buffer.byteLength/1024||0};
 }
 if(!process.send)throw Error('runner requires IPC');
@@ -69,6 +70,6 @@ process.on('message',m=>{
       mod=new WebAssembly.Module(m.wasm);
       if(WebAssembly.Module.imports(mod).length>96)throw Error('导入数量超过本地上限。');
       process.send({ready:true});
-    }else process.send(execute(mod,m.input));
+    }else process.send(execute(mod,m.input,m.driver));
   }catch(e){process.send({error:String(e.message||e).slice(0,300),ms:0,stdout:'',stderr:''})}
 });

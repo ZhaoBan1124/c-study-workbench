@@ -1,6 +1,6 @@
 # C Study Workbench
 
-[简体中文](#简体中文) · [English](#english) · [Windows x64](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.1) · [Build checks](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml)
+[简体中文](#简体中文) · [English](#english) · [Windows x64](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.2) · [Build checks](https://github.com/ZhaoBan1124/c-study-workbench/actions/workflows/release.yml)
 
 ## 简体中文
 
@@ -15,9 +15,15 @@
 | 模拟考试 | 按题型和范围组卷。暂离后继续计时，交卷后统一查看结果与解析。 |
 | 全局搜索 | Ctrl+K 查找课程、题目或设置，支持拼音和首字母。 |
 
-内置题目共 **433 道**，课程、自测和个人导入的题目单独计算。随附 967 组编程样例及本地测试，本地结果仅作学习参考。
+内置题目共 **433 道**，课程、自测和个人导入的题目单独计算。保留 967 组编程样例及本地测试，新增隐藏测试、换数复算和指定写法检查。结果仅供练习使用。
 
-**v3.0.1 正式版**　[下载离线安装包](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.1/C-Study-Workbench-v3.0.1-Setup-x64.exe) · [下载便携 ZIP](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.1/C-Study-Workbench-v3.0.1-Windows-x64.zip) · [下载校验值](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.1/SHA256SUMS.txt)
+**如何判题**　“运行代码”用自己的输入，“测试样例”和“固定测试”只核对展示的结果。“本地判题”与模考交卷使用同一套规则，必须通过全部测试点才算答对。同题同一份代码使用相同的补充数据。“当前通过”按每题最近一次完整判题统计，历史成绩保留，可重新判题验证旧代码。
+
+- 实验 1 的文字和图案题可以直接打印。实验 2 的前三题请把题给数写在变量初值或计算表达式里。判题器会在内存副本中换数复算，原稿不变。其他等价写法若未使用题给数，可能无法通过这项本地检查。
+- 函数题应把控制权交还裁判，按接口返回结果或写回参数。隐藏测试只显示状态和提示。程序仍可用自定义输入调试。
+- 个人题库使用导入文件提供的测试。离线判题不使用 PTA 私有测试点，也无法证明所有算法要求或杜绝所有针对已知数据的特判。
+
+**v3.0.2 正式版**　[下载离线安装包](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.2/C-Study-Workbench-v3.0.2-Setup-x64.exe) · [下载便携 ZIP](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.2/C-Study-Workbench-v3.0.2-Windows-x64.zip) · [下载校验值](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.2/SHA256SUMS.txt)
 
 **题目来源**　在内置理论题的来源窗口或编程题的描述末尾，可以复制公开题库中相应条目的链接。此操作只写入剪贴板。个人导入内容和课程作业地址不会加入公开链接。
 
@@ -29,7 +35,7 @@
 
 ### 在 Windows 上安装
 
-1. 从[发布页](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.1)下载 `C-Study-Workbench-v3.0.1-Setup-x64.exe`。已有 .NET Framework 4.8 和 Microsoft Edge WebView2 时，也可以将 `C-Study-Workbench-v3.0.1-Windows-x64.zip` 完整解压后打开 `CStudyWorkbench.exe`。
+1. 从[发布页](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.2)下载 `C-Study-Workbench-v3.0.2-Setup-x64.exe`。已有 .NET Framework 4.8 和 Microsoft Edge WebView2 时，也可以将 `C-Study-Workbench-v3.0.2-Windows-x64.zip` 完整解压后打开 `CStudyWorkbench.exe`。
 2. 在安装首页选择是否创建桌面快捷方式。在“选择安装目录”中输入父目录或点击“浏览”。例如选择 `D:\学习软件`，安装器会新建 `D:\学习软件\C Study Workbench`，并显示实际安装位置。也可直接选择已有安装目录。已含产品名的目录不会重复嵌套。路径支持中文、空格和本地盘符，最终长度不超过 170 个字符。程序文件位于新文件夹中的 `app` 目录，打开根目录中的 `C Study Workbench` 快捷方式即可启动。
 3. 覆盖更新请先正常关闭应用，核对目标目录。首次安装或没有旧数据时，“账号和数据”页的保留选项置灰。检测到原安装和账号数据时，默认勾选“保留全部账号和数据”。返回上一步或取消清除确认均恢复默认选择。静默更新保留账号。
 4. 首次启动可在登录页选择简体中文。创建本机账号后可跳过引导。以后从“设置”打开使用引导或关于软件。
@@ -54,9 +60,15 @@
 
 ## English
 
-**C Study Workbench** is an offline C17 learning environment for Windows x64. Its 72 lessons include runnable examples and self-checks. The built-in library has 319 theory questions, 78 complete programs and 36 function exercises, with a total of 967 sample and local test cases. Lessons and personal imports are counted separately. Local grading is for practice only.
+**C Study Workbench** is an offline C17 learning environment for Windows x64. Its 72 lessons include runnable examples and self-checks. The built-in library has 319 theory questions, 78 complete programs and 36 function exercises, with 967 original examples and local cases plus extra tests and method checks. Lessons and personal imports are counted separately. Local grading is for practice only.
 
-**v3.0.1**　[Offline installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.1/C-Study-Workbench-v3.0.1-Setup-x64.exe) · [Portable ZIP](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.1/C-Study-Workbench-v3.0.1-Windows-x64.zip) · [Checksums](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.1/SHA256SUMS.txt)
+**Grading**　Custom runs and sample checks do not count as passes. Practice submissions and exams require all checks to pass. Submitting the same code for the same problem repeats the same extra cases. “Currently passed” counts the last full grade per problem. Older results stay in History. Run all tests again to verify previous code.
+
+- The three introductory printing tasks allow literal output. In the first three Lab 2 calculations, use the given numbers as initializers or operands. The judge substitutes other numbers in temporary copies. A solution that never uses the given number may not satisfy this local requirement.
+- Functions must return to the driver and supply the required values. Hidden tests report results and hints. Use custom input to debug.
+- Imported problems rely on their supplied tests. These local checks do not use private PTA data, prove every algorithmic requirement or rule out all special cases.
+
+**v3.0.2**　[Offline installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.2/C-Study-Workbench-v3.0.2-Setup-x64.exe) · [Portable ZIP](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.2/C-Study-Workbench-v3.0.2-Windows-x64.zip) · [Checksums](https://github.com/ZhaoBan1124/c-study-workbench/releases/download/v3.0.2/SHA256SUMS.txt)
 
 **Source links**　Copy a link to a built-in question from its source dialog or the end of the programming description. The link points to the versioned public catalogue. Copying works offline and excludes personal imports and private assignments.
 
@@ -68,7 +80,7 @@
 
 ### Install and start
 
-- Choose the [x64 installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.1) for offline installation. The alternative portable ZIP needs .NET Framework 4.8 and WebView2. Extract it completely before starting `CStudyWorkbench.exe`.
+- Choose the [x64 installer](https://github.com/ZhaoBan1124/c-study-workbench/releases/tag/v3.0.2) for offline installation. The alternative portable ZIP needs .NET Framework 4.8 and WebView2. Extract it completely before starting `CStudyWorkbench.exe`.
 - Choose whether to create a desktop shortcut. Select **Next**, then type a parent directory or use **Browse**. For example, selecting `D:\Apps` creates `D:\Apps\C Study Workbench`. Review the preview before installing. An existing installation or a directory already named C Study Workbench is used directly. The full local path must fit in 170 characters and may contain spaces and Chinese text. The product folder includes a shortcut to `app\CStudyWorkbench.exe`.
 - Close the application before an upgrade. Review the destination. On a first installation or without previous data, the retention checkbox is disabled. With an existing installation and account database, **Keep all accounts and data** is selected by default. Going back, cancelling the confirmation or using silent setup keeps the data.
 - Clearing this option requires typing **I CONFIRM DELETION OF ALL ACCOUNTS AND DATA**. A confirmed reset permanently removes all accounts, preferences, imports, explanations, activity, favorites, mistakes, drafts, notes, exam records, unfinished answers and internal backups in the indicated profile location after a successful update. Exported copies and original source files are unaffected.
@@ -127,11 +139,11 @@ The bundled materials are separate from account libraries. The app never publish
 Compare the installer and ZIP with `SHA256SUMS.txt`. Check the extracted application against `APP-SHA256SUMS.txt`. The release provides Sigstore bundles and a build attestation. These are separate from a Windows Authenticode publisher signature.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\C-Study-Workbench-v3.0.1-Setup-x64.exe
-gh attestation verify .\C-Study-Workbench-v3.0.1-Setup-x64.exe --repo ZhaoBan1124/c-study-workbench --source-ref refs/heads/main
+Get-FileHash -Algorithm SHA256 -LiteralPath .\C-Study-Workbench-v3.0.2-Setup-x64.exe
+gh attestation verify .\C-Study-Workbench-v3.0.2-Setup-x64.exe --repo ZhaoBan1124/c-study-workbench --source-ref refs/heads/main
 ```
 
-校验安装包与便携 ZIP 时，使用同一发布页的 `SHA256SUMS.txt`。解压后的 51 个文件对应 `APP-SHA256SUMS.txt`。签名与来源证明可用于核验下载件。Windows 文件属性中的发布者签名属于另一套机制。
+校验安装包与便携 ZIP 时，使用同一发布页的 `SHA256SUMS.txt`。解压后的 54 个文件对应 `APP-SHA256SUMS.txt`。签名与来源证明可用于核验下载件。Windows 文件属性中的发布者签名属于另一套机制。
 
 ### Build and test
 
@@ -147,7 +159,7 @@ npm run package:win
 pwsh -NoProfile -File tests/desktop.ps1
 ```
 
-The `test` workflow packages a reviewed build for desktop testing. After approval, the release workflow on `main` verifies the merge tree, the original build run and the accepted checksum manifest before signing those exact packages. The app shows a local snapshot of source history. In v3.0.1, `test` shows the snapshot through the preceding stable release and `main` includes the changes prepared for the stable release.
+The `test` workflow packages a reviewed build for desktop testing. After approval, the release workflow on `main` verifies the merge tree, the original build run and the accepted checksum manifest before signing those exact packages. The app shows a local snapshot of source history. In v3.0.2, `test` shows the snapshot through the preceding stable release and `main` includes the changes prepared for the stable release.
 
 ### License / 许可
 

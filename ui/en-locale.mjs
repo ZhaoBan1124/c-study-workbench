@@ -85,7 +85,8 @@ export const userGuide=[
     ['Keep a plan','Open Notes beside History. The same plan is available for that task in Learn. Press Ctrl+S to save the active field. The bent arrow above the editor toggles word wrap.'],
     ['Complete a call','The split button cycles through completion, enhanced hints and off. Enter accepts a suggestion. In enhanced mode, Tab inserts a call template.'],
     ['Try a small input','Enter your own data and choose Run code. Use Run samples to check the examples in the problem. If there are no samples, use Check output.'],
-    ['Check your solution','Choose Run all tests to include the extra local cases. Only a full test run changes your pass status. Open History beside Solution to compare previous submissions.']
+    ['Check your solution','Only Run all tests updates your pass status. Open History beside Solution to compare previous submissions.'],
+    ['Hidden tests','Additional inputs check boundary cases. For fixed calculations the judge changes the given numbers in copies of your code, keeping the original draft intact. You may print text and patterns directly where that is the entire task.']
   ],tip:'Drag a divider to resize the panes. Double-click it to restore the default split.'},
  {key:'keys',label:'Editing shortcuts',icon:'Keyboard',title:'Work in the active editor',intro:'Click in your code, test input or notes first. These commands affect only the active field. Other apps keep their own shortcuts.',go:'code',goText:'Start coding',
     steps:[],tip:'Search tries exact text before suggesting similar matches. Only exact text can be replaced. Use Aa for case-sensitive matching. To undo a bulk replacement, press Esc to return to the editor, then Ctrl+Z.'},
@@ -93,7 +94,7 @@ export const userGuide=[
   intro:'Select the first test that failed. Reproduce the problem with a small input before you change the code.',
   go:'records',goText:'Open History',steps:[
     ['AC · Accepted','Your program passed the local checks. If the task calls for a particular technique such as recursion, make sure your code uses it.'],
-    ['WA · Wrong Answer','Compare the expected and actual output. The eye icon reveals spaces, tabs and line breaks. Check punctuation and decimal places too.'],
+    ['WA · Wrong Answer','Compare output on public samples. The eye icon reveals whitespace. For hidden tests, read the hint and try a custom input.'],
     ['CE · Compilation Error','Start with the first error and choose Go to line. Look at the previous line as well. A missing semicolon there can cause several later errors.'],
     ['RE · Runtime Error','Check array bounds, pointer targets, divisors and the return value from main. The runner has no access to files on your computer.'],
     ['TLE · Time Limit Exceeded','Trace one loop iteration or recursive call. Does it move closer to stopping? If it does, estimate the work needed for the largest input.']

@@ -20,7 +20,8 @@ const picker=()=>branchPicker(branch,ic,english);
 const rowList=limit=>commits(entries.slice(0,limit))||emptyBranch(branch,ic,english);
 const subject=c=>c.title;
 const milestones=[
- [release,'界面与题目来源','优化了一些内容，补齐中英文显示和题目来源入口。','theory','去练理论题'],
+ [release,'编程判题与复算','计算题会换数复算。样例只核对输出，完整判题还会验证隐藏测试和函数要求。','code','去练编程题'],
+ ['3.0.1','界面与题目来源','优化了一些内容，补齐中英文显示和题目来源入口。','theory','去练理论题'],
  ['3.0.0','关闭确认与备份重试','关闭前可确认是否退出。取消保存备份后，可在当前窗口直接重试。','settings','打开设置'],
  ['3.0.0-rc.4','错题订正与章节进度','订正后回到原章节即可查看新答案。统计页同时保留每次作答的记录。','wrong','查看错题本'],
  ['3.0.0-rc.3','模考计分与未答记录','每题等权，交卷后可查看换算过程。未答题单独记录，不计入练习或错题。','exam','查看模考'],

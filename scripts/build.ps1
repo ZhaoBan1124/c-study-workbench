@@ -8,7 +8,7 @@ $Root = (Get-Item -LiteralPath $PSScriptRoot).Parent.FullName
 Set-Location -LiteralPath $Root
 if (-not $IsWindows -or -not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 is required.' }
 $version = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).version
-if ($version -cne '3.0.1') { throw 'Expected the reviewed stable version.' }
+if ($version -cne '3.0.2') { throw 'Expected the reviewed stable version.' }
 if (!(Select-String -LiteralPath 'engine/companion.mjs' -SimpleMatch "releaseVersion='$version'")){throw 'Check the release version.'}
 $Build = Join-Path $Root 'build'
 $App = Join-Path $Build 'payload'
@@ -81,7 +81,7 @@ function Invoke-Compile([string]$Path,[string[]]$Options) {
 }
 & node scripts/bundle.mjs
 if ($LASTEXITCODE) { throw 'UI build failed.' }
-foreach ($name in @('library','store','server','judge','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition')) {
+foreach ($name in @('library','store','server','judge','checkpoints','lesson-points','requirements','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition')) {
     Copy-Checked "engine/$name.mjs" (Join-Path $App "engine/$name.mjs")
 }
 foreach ($name in @('problems.json','theory.json')) {

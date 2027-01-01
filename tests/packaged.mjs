@@ -46,6 +46,18 @@ try{
   const pin=qs.find(q=>q.no==='pin');
   assert.equal((await call('run',{id:pin.id,code:pin.reference,mode:'judge',input:''})).result.verdict,'AC');
   assert.equal((await call('answer',{id:qs.find(q=>q.no==='ink').id,value:'B'})).pass,true);
+  const digits=bank.find(q=>q.id==='2_7_2');
+  const answer='#include <stdio.h>\nint main(void){printf("152 = 2 + 5*10 + 1*100");return 0;}';
+  for(const [mode,code,verdict,passed] of [['sample',answer,'OK',1],['judge',answer,'WA',1],['judge',digits.reference,'AC',4]]){
+    const r=await call('run',{id:digits.id,code,mode,input:''});
+    assert.equal(r.result.verdict,verdict);
+    assert.equal(r.result.passed,passed);
+    if(mode==='judge'){
+      assert.equal(r.result.total,4);
+      assert.equal(r.progress.stats.find(row=>row.qid===digits.id).ok,verdict==='AC'?1:0);
+    }else assert(!r.progress.stats.some(row=>row.qid===digits.id));
+  }
+  console.log('Packaged calculator: demonstration only, literal answer rejected, computed answer accepted.');
   await call('workspace/seen');await call('workspace/leave');
   console.log('Packaged engine passed 433 built-ins, scratchpad, import, function and quiz checks.');
   if(process.argv.includes('--native')){

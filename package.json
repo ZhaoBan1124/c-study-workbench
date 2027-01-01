@@ -1,7 +1,7 @@
 {
   "license": "Apache-2.0",
   "name": "c-study-workbench",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "An offline C17 course, question bank and programming workbench for Windows",
   "private": true,
   "type": "module",

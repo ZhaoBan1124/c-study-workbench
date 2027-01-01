@@ -22,6 +22,10 @@ const translations=new Map(Object.entries({
   "完善中英文界面与离线使用检查": "Extend offline checks for both languages",
   "完善程序文件核验和构建检查": "Improve file and build verification",
   "更新 Windows 发布流程的版本核对": "Update Windows release version checks",
+  "准备 C Study Workbench v3.0.2": "Prepare C Study Workbench v3.0.2",
+  "加强本地判题、函数检查与模考计分": "Improve local grading, function checks and exam results",
+  "补充中英文判题反馈与回归测试": "Add bilingual grading feedback and regression tests",
+  "更新 Windows 安装与发布校验": "Update Windows packaging and release verification",
   "准备 C Study Workbench v3.0.1": "Prepare C Study Workbench v3.0.1",
   "更新 Windows 主程序和安装程序的正式版本信息": "Update Windows application and installer versions for the stable release",
   "首次使用正式便携版时保留原账号和学习记录": "Keep existing profiles and study records on the first stable portable launch",
@@ -157,8 +161,8 @@ function publicChanges(){
   for(const name of ['main','test']){
     // Freeze the stable timeline at the reviewed tree. The test tab retains
     // the snapshot prior to this maintenance release, independent of subsequent branch moves.
-    const cutoff='a1668b4fdb838de20e4f5fe93252097fbe679f8b';
-    const stable=settings.version==='3.0.1'&&git('rev-list','HEAD').split('\n').includes(cutoff);
+    const cutoff='f645045adc94398ae0d21e8870c0aeb2d9408aa2';
+    const stable=settings.version==='3.0.2'&&git('rev-list','HEAD').split('\n').includes(cutoff);
     const ref=stable?(name==='main'?'HEAD':cutoff):
       current===name||!current&&process.env.GITHUB_REF==='refs/heads/'+name?'HEAD':
       ['refs/heads/'+name,'refs/remotes/origin/'+name].find(x=>refs.has(x));

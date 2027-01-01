@@ -16,7 +16,7 @@ const reviewedImages={
 const expected=[
   'CStudyWorkbench.exe','CStudyWorkbench.exe.config','node.exe',
   'WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
-  ...['library','store','server','judge','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition'].map(name=>'engine/'+name+'.mjs'),
+  ...['library','store','server','judge','checkpoints','lesson-points','requirements','compiler','runner','companion','accounts','storage','course-data','course','exam-pool','transition'].map(name=>'engine/'+name+'.mjs'),
   'engine/theory.json','engine/problems.json','web/app.js','web/english.js','web/style.css','web/index.html','web/english.html','web/mono.woff2','web/mark.svg',
   'web/member-a.jpg','web/member-b.png','web/member-card.png','web/member-frames.png',
   'notices/frontend.txt','notices/WebView2-License.txt','notices/WebView2-Notice.txt',
