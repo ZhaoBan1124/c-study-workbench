@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish the approved v3.0.1 packages from main as Latest'
+        description: 'Publish the approved v3.0.2 packages from main as Latest'
         type: boolean
         default: false
         required: true
@@ -50,7 +50,7 @@ jobs:
           node scripts/audit.mjs
           if ($LASTEXITCODE) { throw 'Source validation failed.' }
           $v = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
-          if ($v -cne '3.0.1') { throw 'Expected the reviewed stable version.' }
+          if ($v -cne '3.0.2') { throw 'Expected the reviewed stable version.' }
           "version=$v" >> $env:GITHUB_OUTPUT
       - name: Restore locked dependencies without lifecycle scripts
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -67,10 +67,10 @@ jobs:
         shell: pwsh
         run: ./tests/desktop.ps1
       - name: Retain the exact packages for desktop acceptance
-        if: github.event_name == 'push' && github.ref == 'refs/heads/test' && steps.version.outputs.version == '3.0.1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test' && steps.version.outputs.version == '3.0.2'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Windows-v3.0.1-x64
+          name: Windows-v3.0.2-x64
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -82,7 +82,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.1' && github.ref == 'refs/heads/main' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && needs.build.outputs.version == '3.0.2' && github.ref == 'refs/heads/main' && github.repository == 'ZhaoBan1124/c-study-workbench' && !github.event.repository.private && github.actor == 'ZhaoBan1124'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -101,7 +101,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$VERSION" = "3.0.1"
+          test "$VERSION" = "3.0.2"
           [[ "$REVIEW_RUN" =~ ^[1-9][0-9]{0,18}$ ]]
           [[ "$REVIEW_DIGEST" =~ ^[0-9a-f]{64}$ ]]
           repo="repos/$GITHUB_REPOSITORY"
@@ -126,7 +126,7 @@ jobs:
         if: steps.gate.outputs.publish == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: Windows-v3.0.1-x64
+          name: Windows-v3.0.2-x64
           path: release
           github-token: ${{ github.token }}
           run-id: ${{ inputs.candidate }}
@@ -139,7 +139,7 @@ jobs:
           test -z "$(find . -type l -print -quit)"
           echo "$REVIEW_DIGEST  SHA256SUMS.txt" | sha256sum --check --strict
           test "$(wc -l < SHA256SUMS.txt)" -eq 3
-          test "$(wc -l < APP-SHA256SUMS.txt)" -eq 51
+          test "$(wc -l < APP-SHA256SUMS.txt)" -eq 54
           base="C-Study-Workbench-v$VERSION"
           for f in "$base-Setup-x64.exe" "$base-Windows-x64.zip" APP-SHA256SUMS.txt; do
             test -f "$f"
@@ -198,12 +198,12 @@ jobs:
 
           ## 简体中文
           - 推荐下载 **[离线安装包](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Setup-x64.exe)**。也可下载 **[便携 ZIP](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Windows-x64.zip)**，完整解压后运行 CStudyWorkbench.exe。
-          - 优化了一些内容，修复了部分中英文界面及离线资源显示问题。
+          - 加强编程题、函数题和课程自测的本地判题。无输入计算题将换数复算，更多题目增加隐藏测试。样例匹配不计入通过进度。
           - 升级前关闭程序，选择原安装位置，保持“保留全部账号和数据”勾选。
 
           ## English
           - Download the **[offline installer](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Setup-x64.exe)** or extract the **[portable ZIP](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$base-Windows-x64.zip)** in full. The ZIP requires .NET Framework 4.8 and WebView2.
-          - Improved Chinese and English interface details and fixed issues with offline resources.
+          - Improved grading for programs, functions and lesson exercises. Fixed calculations are checked with different values. New hidden cases help catch sample-only answers. Sample runs do not count as passes.
           - Close the app before upgrading, select its existing location and leave **Keep all accounts and data** selected.
 
           [使用与校验 / Guide](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/README.md) · [资料署名 / Materials](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/CONTENT_NOTICE.md)"
