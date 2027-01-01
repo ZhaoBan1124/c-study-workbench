@@ -3,7 +3,7 @@ import {createCipheriv,createDecipheriv,randomBytes,randomUUID,scrypt} from 'nod
 import {promisify} from 'node:util';
 import {gzipSync,gunzipSync} from 'node:zlib';
 
-export const releaseVersion='3.0.1';
+export const releaseVersion='3.0.2';
 export const maxArchive=64*1024*1024;
 export const maxRequest=Math.ceil(maxArchive/3)*4+8192;
 const maxContent=192*1024*1024;

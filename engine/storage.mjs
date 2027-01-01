@@ -1,3 +1,4 @@
+import {profile,fullCount} from './checkpoints.mjs';
 import {parseLibrary,courseItem,storedCourseItem,scratchpad,InputError} from './library.mjs';
 import {table,capture,replaceTables,plain,requireData,isRow,validateTables,profileSession} from './companion.mjs';
 import {examPool,programPool,balancedPick,examScore} from './exam-pool.mjs';
@@ -543,6 +544,7 @@ export class Study {
   }
   logCode(id,mode,code,r){
     const pass=mode==='judge'?r.verdict==='AC':null;
+    if(pass)valid(r.mode==='judge'&&r.total>0&&r.passed===r.total&&r.total===fullCount(this.get(id))&&r.cases.length===r.total&&r.cases.every(t=>t.verdict==='AC'),'评测未完成，请重新判题。');
     return this.record(id,mode,code,pass,r.verdict,r.ms,r.passed,r.total,null,r);
   }
   resetQuestion(id){
@@ -564,7 +566,7 @@ export class Study {
     });
   }
   progress(){
-    const stats=this.all("WITH s AS (SELECT qid,COUNT(*) tries,SUM(ok) wins,MAX(ts) recent,MAX(id) lastid FROM current_attempts WHERE ok IS NOT NULL GROUP BY qid) SELECT s.*,a.ok,a.verdict FROM s JOIN attempts a ON a.id=s.lastid");
+    const stats=this.all("WITH s AS (SELECT qid,COUNT(*) tries,SUM(ok) wins,MAX(ts) recent,MAX(id) lastid FROM current_attempts WHERE ok IS NOT NULL GROUP BY qid) SELECT s.*,a.ok,a.verdict,a.total FROM s JOIN attempts a ON a.id=s.lastid");
     return {stats,seen:this.all("SELECT DISTINCT qid FROM current_attempts WHERE verdict='DISCUSSION'").map(r=>r.qid),stars:this.all('SELECT qid FROM flags WHERE starred=1 ORDER BY stamp DESC').map(r=>r.qid),
       days:this.all("SELECT date(ts/1000,'unixepoch','localtime') day,COUNT(*) n,SUM(ok) pass, SUM(mode='judge' OR (mode='exam' AND total IS NOT NULL)) programs, SUM(CASE WHEN mode='judge' OR (mode='exam' AND total IS NOT NULL) THEN ok ELSE 0 END) programPass FROM current_attempts WHERE ok IS NOT NULL GROUP BY day ORDER BY day DESC LIMIT 60"),
       courseDays:this.all('SELECT day,COUNT(DISTINCT lesson) n FROM study_days GROUP BY day ORDER BY day DESC LIMIT 8'),
@@ -600,7 +602,7 @@ export class Study {
     if(prefs.session)this.practiceSession(prefs.session);
     return {kind:this.kind,bank:this.bank.map(q=>{
       const {localDriver,extraDriver,tests,portable,...view}=q;
-      return tests?{...view,testCount:tests.length,localDriver:localDriver!==view.driver+'\n'?localDriver:undefined,extraDriver}:view;
+      return tests?{...view,testCount:fullCount(q)-q.samples.length,judgePlan:profile(q),localDriver:localDriver!==view.driver+'\n'?localDriver:undefined,extraDriver}:view;
     }),prefs,
       progress:this.progress(),active,exams:this.examList(),now:Date.now()};
   }
@@ -721,11 +723,11 @@ export class Study {
         const q=this.get(id),v=ex.answers[id],skip=q.lab?!v?.trim():!complete(q,v);
         const result=results?.get(id);
         if(q.lab&&!skip)valid(result,'试卷正在评测。');
-        const ok=!skip&&(q.lab?result.verdict==='AC':correct(q,v)===true);
+        const ok=!skip&&(q.lab?result.verdict==='AC'&&result.total===fullCount(q)&&result.passed===result.total:correct(q,v)===true);
         if(ok)ex.right++;if(skip)ex.skips++;
         ex.keys[id]=skip?'SKIP':ok?'AC':result?.verdict||'WA';
-        const attempt=this.record(id,'exam',v??'',skip?null:ok,ex.keys[id],result?.ms||0,q.lab?result?.passed||0:null,q.lab?result?.total??(q.samples.length+q.tests.length):null,ex.id,result);
-        if(q.lab)ex.codeResults[id]={attempt,passed:result?.passed||0,total:q.samples.length+q.tests.length,log:result?.log?.slice(0,3000)||''};
+        const attempt=this.record(id,'exam',v??'',skip?null:ok,ex.keys[id],result?.ms||0,q.lab?result?.passed||0:null,q.lab?result?.total??fullCount(q):null,ex.id,result);
+        if(q.lab)ex.codeResults[id]={attempt,passed:result?.passed||0,total:result?.total??fullCount(q),log:result?.log?.slice(0,3000)||''};
       }
       ex.score=examScore(ex.right,ex.ids.length);
       this.run('UPDATE exams SET info=?,finished=1 WHERE id=?',txt(ex),ex.id);
@@ -742,7 +744,7 @@ export class Study {
       for(const qid of ex.ids){
         const q=this.get(qid),source=ex.answers[qid];
         if(!q.lab||!source?.trim())continue;
-        const r=Buffer.byteLength(source)>16384?{mode:'judge',verdict:'CE',log:'Source exceeds the 16 KiB limit.',passed:0,total:q.tests.length+q.samples.length,cases:[],ms:0,compileMs:0}:await judge.run(q,source,'judge');
+        const r=Buffer.byteLength(source)>16384?{mode:'judge',verdict:'CE',log:'Source exceeds the 16 KiB limit.',passed:0,total:fullCount(q),cases:[],ms:0,compileMs:0}:await judge.run(q,source,'judge');
         results.set(qid,r);
       }
       return this.finish(ex,ex.timeout,results);

@@ -1,3 +1,4 @@
+import {fullCount,profile} from './checkpoints.mjs';
 // Local workbook. Quiz and mini-program progress never enters attempts or exam pools.
 import {curriculum,unitByKey} from './course-data.mjs';
 const requireValue=(ok,msg='无效的课程数据。')=>{if(!ok)throw Error(msg)};
@@ -17,7 +18,7 @@ export function readCourse(db,b){
  const last=db.one('SELECT lesson FROM learning ORDER BY updated DESC,rowid DESC LIMIT 1');
  const id=b.id||((last&&unitByKey.has(last.lesson))?last.lesson:curriculum.lessons[0].key);
  openLesson(db,id);
- return {id,draft:JSON.parse(db.one('SELECT draft FROM learning WHERE lesson=?',id).draft),
+ return {id,judgePlan:profile({lessonKey:id}),draft:JSON.parse(db.one('SELECT draft FROM learning WHERE lesson=?',id).draft),
     progress:db.all('SELECT lesson,choice,quiz,passed,bookmark,cleared FROM learning ORDER BY updated DESC'),
     plans:db.all('SELECT qid FROM learning_plan WHERE plan<>?','').map(x=>x.qid)};
 }
@@ -90,11 +91,11 @@ export function courseTask(b){
  const u=unit(b.id);
  requireValue(['demo','custom','judge'].includes(b.mode),'无效的练习模式。');
  const tests=u.cases.map((t,i)=>({...t,source:'教程自测',name:'本地自测 '+(i+1)}));
- return {mode:b.mode==='judge'?'judge':'custom',q:{samples:[],tests,localDriver:b.mode==='demo'?undefined:u.driver}};
+ return {mode:b.mode==='judge'?'judge':'custom',q:{lessonKey:u.key,samples:[],tests,localDriver:b.mode==='demo'?undefined:u.driver}};
 }
 export function courseResult(db,b,result){
  db.visit(b.id,b.mode==='demo'?'example':'work');
- if(b.mode==='judge'&&result.verdict==='AC'&&result.passed===unit(b.id).cases.length){
+ if(b.mode==='judge'&&result.verdict==='AC'&&result.passed===fullCount(courseTask(b).q)&&result.total===result.passed){
    db.run('UPDATE learning SET cleared=0,passed=1 WHERE lesson=?',b.id);
  }
  return {result,item:record(db,b.id)};
